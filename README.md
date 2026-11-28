@@ -383,6 +383,11 @@ StudyHub/
 
 </details>
 
+## Contributors
+
+- [Vamsee](https://www.vamsee.tech/) — author
+- [Cursor Grok 4.6](https://cursor.com) — DSA and Programming Fundamentals practice banks
+
 <div align="center">
 <br/>
 <img src="frontend/public/logo-mark.svg" width="48" alt="" />

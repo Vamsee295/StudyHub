@@ -6,10 +6,12 @@ import { verbalBanks } from "./verbal";
 import { pseudocodeGenerators } from "./pseudocode";
 import { diGenerators } from "./di";
 import { CS_BANKS, csBank } from "./cs";
+import { dsaGenerators } from "./dsa";
+import { pfGenerators } from "./pf";
 
 export type { PracticeQ } from "./core";
 
-export const PRACTICE_COURSES = ["quantitative-aptitude", "logical-reasoning", "verbal-ability", "pseudocode", "data-interpretation", "dbms", "os", "computer-networks", "oop", "sql"] as const;
+export const PRACTICE_COURSES = ["quantitative-aptitude", "logical-reasoning", "verbal-ability", "pseudocode", "data-interpretation", "dbms", "os", "computer-networks", "oop", "sql", "dsa", "programming-fundamentals"] as const;
 
 const cache = new Map<string, PracticeQ[]>();
 
@@ -24,6 +26,8 @@ export function practiceFor(course: string, lesson: string): PracticeQ[] {
   else if (course === "verbal-ability" && verbalBanks[lesson]) set = bankSet(key, verbalBanks[lesson]);
   else if (course === "pseudocode" && pseudocodeGenerators[lesson]) set = buildSet(key, pseudocodeGenerators[lesson]);
   else if (course === "data-interpretation" && diGenerators[lesson]) set = buildSet(key, diGenerators[lesson]);
+  else if (course === "dsa" && dsaGenerators[lesson]) set = buildSet(key, dsaGenerators[lesson]);
+  else if (course === "programming-fundamentals" && pfGenerators[lesson]) set = buildSet(key, pfGenerators[lesson]);
   else if (CS_BANKS[course]?.[lesson]) set = bankSet(key, csBank(CS_BANKS[course][lesson]));
   cache.set(key, set);
   return set;
