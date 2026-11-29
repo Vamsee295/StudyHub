@@ -16,6 +16,7 @@ In both modes stdout/stderr are capped and the process is killed on timeout
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -51,6 +52,19 @@ _SAFE_ENV_KEYS = ("PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", 
 
 def _clean_env(cwd: str) -> dict:
     env = {k: os.environ[k] for k in _SAFE_ENV_KEYS if k in os.environ}
+    # If custom jdk-21 directory was downloaded during build, prepend it to PATH
+    backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    jdk_dirs = [
+        os.path.join(os.getcwd(), "jdk-21"),
+        os.path.join(backend_dir, "jdk-21"),
+        os.path.expanduser("~/.jdk-21"),
+    ]
+    for jdk in jdk_dirs:
+        bin_dir = os.path.join(jdk, "bin")
+        if os.path.isdir(bin_dir):
+            env["JAVA_HOME"] = jdk
+            env["PATH"] = bin_dir + os.pathsep + env.get("PATH", "")
+            break
     env["HOME"] = cwd
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -60,6 +74,19 @@ def _clean_env(cwd: str) -> dict:
 def _local_cmd(cmd: List[str], cwd: str) -> List[str]:
     if cmd[0] == "python":
         return [sys.executable] + cmd[1:]
+    if cmd[0] in ("javac", "java"):
+        which_path = shutil.which(cmd[0])
+        if which_path:
+            return [which_path] + cmd[1:]
+        backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        candidates = [
+            os.path.join(os.getcwd(), "jdk-21", "bin", cmd[0]),
+            os.path.join(backend_dir, "jdk-21", "bin", cmd[0]),
+            os.path.expanduser(f"~/.jdk-21/bin/{cmd[0]}"),
+        ]
+        for candidate in candidates:
+            if os.path.isfile(candidate):
+                return [candidate] + cmd[1:]
     if cmd[0].startswith("./"):
         exe = os.path.join(cwd, cmd[0][2:])
         if sys.platform == "win32" and not exe.endswith(".exe"):
