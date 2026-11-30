@@ -1,5 +1,6 @@
 // Generated practice for Quantitative Aptitude. Every answer is computed from the numbers chosen.
-import { fact, fmt, frac, gcd, isPrime, lcm, nCr, nPr, num, type Generator, type RawQ, type Rng } from "./core";
+import { quantPlus } from "./quant-plus";
+import { fact, fmt, frac, gcd, isPrime, lcm, nCr, nPr, num, type Generator, type RawQ, type Rng, ord } from "./core";
 
 const rupee = (x: number) => `₹${fmt(x)}`;
 const pickDistinct = (r: Rng, xs: number[], n: number) => r.shuffle(xs).slice(0, n);
@@ -30,7 +31,7 @@ const divisorCount = (n: number) => {
 };
 const choice = (q: string, correct: string, wrong: string[], explanation: string): RawQ => ({ q, correct, wrong, explanation });
 
-export const quantGenerators: Record<string, Generator> = {
+const baseQuantGenerators: Record<string, Generator> = {
   "number-system": {
     Easy: [
       (r) => {
@@ -475,7 +476,7 @@ export const quantGenerators: Record<string, Generator> = {
     Easy: [
       (r) => {
         const a = r.int(1, 20), d = r.int(2, 9), n = r.int(10, 30);
-        return num(r, `Find the ${n}th term of the AP ${a}, ${a + d}, ${a + 2 * d}, …`, a + (n - 1) * d, `aₙ = a + (n − 1)d = ${a} + ${n - 1} × ${d} = ${a + (n - 1) * d}.`, { step: d, extra: [a + n * d] });
+        return num(r, `Find the ${ord(n)} term of the AP ${a}, ${a + d}, ${a + 2 * d}, …`, a + (n - 1) * d, `aₙ = a + (n − 1)d = ${a} + ${n - 1} × ${d} = ${a + (n - 1) * d}.`, { step: d, extra: [a + n * d] });
       },
     ],
     Medium: [
@@ -487,7 +488,7 @@ export const quantGenerators: Record<string, Generator> = {
     Hard: [
       (r) => {
         const a = r.int(1, 5), q = r.pick([2, 3]), n = r.int(5, 8);
-        return num(r, `Find the ${n}th term of the GP ${a}, ${a * q}, ${a * q * q}, …`, a * q ** (n - 1), `aₙ = a × r^(n − 1) = ${a} × ${q}^${n - 1} = ${a * q ** (n - 1)}.`, { extra: [a * q ** n] });
+        return num(r, `Find the ${ord(n)} term of the GP ${a}, ${a * q}, ${a * q * q}, …`, a * q ** (n - 1), `aₙ = a × r^(n − 1) = ${a} × ${q}^${n - 1} = ${a * q ** (n - 1)}.`, { extra: [a * q ** n] });
       },
     ],
   },
@@ -921,3 +922,12 @@ export const quantGenerators: Record<string, Generator> = {
     ],
   },
 };
+
+/** Upgraded Medium/Hard templates replace the basic ones; Easy keeps the fundamentals and gains any new scenarios. */
+export const quantGenerators: Record<string, Generator> = Object.fromEntries(
+  Object.entries(baseQuantGenerators).map(([lesson, base]) => {
+    const plus = quantPlus[lesson];
+    if (!plus) return [lesson, base];
+    return [lesson, { Easy: [...(base.Easy ?? []), ...(plus.Easy ?? [])], Medium: plus.Medium ?? base.Medium, Hard: plus.Hard ?? base.Hard } satisfies Generator];
+  }),
+);

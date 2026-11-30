@@ -23,7 +23,7 @@ export function practiceFor(course: string, lesson: string): PracticeQ[] {
   if (course === "quantitative-aptitude" && quantGenerators[lesson]) set = buildSet(key, quantGenerators[lesson]);
   else if (course === "logical-reasoning" && reasoningGenerators[lesson]) set = buildSet(key, reasoningGenerators[lesson]);
   else if (course === "logical-reasoning" && verbalBanks[lesson]) set = bankSet(key, verbalBanks[lesson]);
-  else if (course === "verbal-ability" && verbalBanks[lesson]) set = bankSet(key, verbalBanks[lesson]);
+  else if (course === "verbal-ability" && verbalBanks[lesson]) set = bankSet(key, verbalBanks[lesson], 45);
   else if (course === "pseudocode" && pseudocodeGenerators[lesson]) set = buildSet(key, pseudocodeGenerators[lesson]);
   else if (course === "data-interpretation" && diGenerators[lesson]) set = buildSet(key, diGenerators[lesson]);
   else if (course === "dsa" && dsaGenerators[lesson]) set = buildSet(key, dsaGenerators[lesson]);

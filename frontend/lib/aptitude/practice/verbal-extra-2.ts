@@ -2,7 +2,7 @@
 type Fill = [string, string, string[], string];
 
 export const MORE_JUDGMENTS: Fill[] = [
-  ["Definition: 'Negligence' is failing to take reasonable care, causing harm. Which is an example?", "A shop leaves a wet floor unmarked and a customer slips", ["A customer trips while running on a dry floor", "A shop mops and puts up a warning sign", "A customer buys the wrong item"], "Only the first shows a lack of reasonable care that caused harm."],
+  ["Definition: 'Negligence' is failing to take reasonable care, causing harm. Which is an example?", "A shop leaves a wet floor unmarked and a customer slips", ["A customer trips while running on a dry floor", "A shop mops and puts up a warning sign", "A customer buys the wrong item"], "Only that one shows a lack of reasonable care that caused harm."],
   ["Definition: 'Delegation' is assigning a task while keeping responsibility for the result. Which is an example?", "A manager asks a colleague to draft a report and reviews it before sending", ["A manager writes every report alone", "A manager quits the project", "A manager ignores a report"], "The task is assigned and the manager keeps responsibility."],
   ["Rule: free entry for students OR senior citizens. Who pays?", "A 30-year-old who isn't a student", ["A 20-year-old student", "A 70-year-old", "A 68-year-old student"], "'Or' needs only one condition; the 30-year-old meets neither."],
   ["Rule: a loan is approved if income exceeds ₹5 lakh AND there are no unpaid loans. Ravi earns ₹6 lakh but has an unpaid loan. Approved?", "No", ["Yes", "Partly", "Can't be determined"], "'And' needs both conditions; the second fails."],
@@ -12,7 +12,7 @@ export const MORE_JUDGMENTS: Fill[] = [
   ["Definition: 'Feedback' is information about performance used to improve it. Which is an example?", "A coach tells a player how to fix her serve", ["A fan cheers loudly", "A player buys new shoes", "A referee ends the game"], "Only the coach's comment gives information for improvement."],
   ["Definition: 'Vandalism' is deliberately damaging public or private property. Which fits?", "Spray-painting a bus stop on purpose", ["A car scratched in an accident", "Cleaning a wall", "Repairing a bench"], "Deliberate damage, not an accident."],
   ["Definition: 'Mentoring' is an experienced person guiding a less experienced one. Which fits?", "A senior engineer meets a new hire weekly to advise her", ["Two new hires chat at lunch", "A manager sends a schedule", "A student reads a book alone"], "Guidance from experienced to less experienced."],
-  ["Rule: a parcel ships free if it weighs under 2 kg AND costs over ₹500. Which ships free?", "1.5 kg, ₹800", ["3 kg, ₹900", "1 kg, ₹300", "2.5 kg, ₹400"], "Only the first meets both conditions."],
+  ["Rule: a parcel ships free if it weighs under 2 kg AND costs over ₹500. Which ships free?", "1.5 kg, ₹800", ["3 kg, ₹900", "1 kg, ₹300", "2.5 kg, ₹400"], "Only that parcel meets both conditions (under 2 kg and over ₹500)."],
   ["Definition: 'Inflation' is a general rise in prices. Which is evidence of it?", "Most goods cost more than a year ago", ["One shop runs a sale", "A new phone launches", "Salaries are paid on time"], "A general rise across most goods."],
   ["Definition: 'Teamwork' is people working together towards a shared goal. Which fits?", "Classmates split up a project and combine their parts", ["Each student does a different unrelated assignment", "One student does the project alone", "Students compete against each other"], "Shared goal, combined effort."],
   ["Definition: 'Punctuality' is being on time. Which shows it?", "Arriving at 9:55 for a 10:00 meeting", ["Arriving at 10:20 for a 10:00 meeting", "Skipping the meeting", "Leaving early without notice"], "Arriving before the start time."],
@@ -28,7 +28,7 @@ export const MORE_COMPLETE: Fill[] = [
   ["Hardly had she sat down …", "when the phone rang", ["than the phone rang", "then the phone rang", "the phone rang"], "'Hardly' pairs with 'when'."],
   ["Either you apologise now …", "or you face the consequences", ["nor you face the consequences", "and you face the consequences", "but you face the consequences"], "'Either' pairs with 'or'."],
   ["As the prices rose sharply, …", "people bought less", ["people bought more cheaply", "the prices fell", "although people shopped"], "'As' (because) needs a result of rising prices."],
-  ["Neither the manager nor the staff …", "were aware of the change", ["was aware of the change, and", "or the change", "but the change"], "Neither … nor; verb agrees with 'staff' (nearer subject)."],
+  ["Neither the manager nor the engineers …", "were aware of the change", ["was aware of the change, and", "or the change", "but the change"], "Neither … nor; the verb agrees with 'engineers' (the nearer subject), so 'were'."],
   ["She studied late every night, …", "so she was well prepared for the exam", ["although she was well prepared", "but she studied", "unless she prepared"], "'So' introduces a result."],
   ["Although the restaurant was expensive, …", "the food was not worth the price", ["the food was expensive too", "therefore it was costly", "because the food was good"], "'Although' needs a contrast with the expectation."],
 ];
@@ -77,8 +77,8 @@ export const MORE_ORDER: string[][] = [
 ];
 
 export const MORE_ESSENTIAL: [string, string, string[]][] = [
-  ["garden", "plants", ["fountain", "fence", "bench"]], ["lecture", "speaker", ["projector", "notes", "microphone"]], ["vehicle", "wheels", ["radio", "mirror", "seat cover"]],
-  ["library", "books", ["computers", "chairs", "librarian's desk"]], ["map", "scale", ["colours", "pictures", "a compass rose"]], ["orchestra", "musicians", ["conductor's stand", "audience", "stage lights"]],
+  ["garden", "plants", ["fountain", "fence", "bench"]], ["lecture", "speaker", ["projector", "notes", "microphone"]], ["car", "wheels", ["radio", "mirror", "seat cover"]],
+  ["library", "books", ["computers", "chairs", "librarian's desk"]], ["orchestra", "musicians", ["conductor's stand", "audience", "stage lights"]],
 ];
 
 export const MORE_SEQUENCES: string[][] = [

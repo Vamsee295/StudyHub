@@ -29,6 +29,8 @@ export interface RawQ {
   correct: string;
   wrong: string[];
   explanation: string;
+  /** Independent re-check of the answer (a different method from the one that produced it); run by scripts/verify-quant-plus.ts, never shipped. */
+  proof?: () => boolean;
 }
 
 export type Maker = (r: Rng) => RawQ;
@@ -98,6 +100,8 @@ export function num(r: Rng, q: string, ans: number, explanation: string, o: { st
   return { q, correct: show(ans), wrong: near(r, ans, o).map(show), explanation };
 }
 
+/** 1 -> "1st", 12 -> "12th", 23 -> "23rd" (a hard-coded "th" suffix reads wrong for 1, 2, 3, 21...). */
+export const ord = (n: number) => { const m = n % 100, s = ["th", "st", "nd", "rd"]; return `${n}${s[(m - 20) % 10] ?? s[m] ?? s[0]}`; };
 export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 export const lcm = (a: number, b: number) => (a / gcd(a, b)) * b;
 export const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1));

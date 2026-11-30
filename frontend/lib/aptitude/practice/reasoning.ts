@@ -1,5 +1,6 @@
 // Generated practice for Logical Reasoning. Every answer is computed from the generated puzzle.
-import { num, type Generator, type RawQ, type Rng } from "./core";
+import { reasoningPlus } from "./reasoning-plus";
+import { num, type Generator, type RawQ, type Rng, ord } from "./core";
 
 const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const at = (i: number) => L[((i % 26) + 26) % 26];
@@ -62,7 +63,7 @@ function chain(r: Rng) {
   return { letters, text, rel };
 }
 
-export const reasoningGenerators: Record<string, Generator> = {
+const baseReasoningGenerators: Record<string, Generator> = {
   "number-series": {
     Easy: [
       (r) => {
@@ -267,19 +268,19 @@ export const reasoningGenerators: Record<string, Generator> = {
     Easy: [
       (r) => {
         const t = r.int(3, 25), b = r.int(3, 25), n = names(r, 1)[0];
-        return num(r, `${n} is ${t}th from the top and ${b}th from the bottom in a class. How many students are there?`, t + b - 1, `Total = top + bottom − 1 = ${t} + ${b} − 1 = ${t + b - 1} (${n} is counted twice).`, { step: 1, extra: [t + b] });
+        return num(r, `${n} is ${ord(t)} from the top and ${ord(b)} from the bottom in a class. How many students are there?`, t + b - 1, `Total = top + bottom − 1 = ${t} + ${b} − 1 = ${t + b - 1} (${n} is counted twice).`, { step: 1, extra: [t + b] });
       },
     ],
     Medium: [
       (r) => {
         const total = r.int(20, 60), left = r.int(3, total - 2), n = names(r, 1)[0];
-        return num(r, `In a row of ${total} people, ${n} is ${left}th from the left. What is ${n}'s position from the right?`, total - left + 1, `From the right = total − left + 1 = ${total} − ${left} + 1 = ${total - left + 1}.`, { step: 1, extra: [total - left] });
+        return num(r, `In a row of ${total} people, ${n} is ${ord(left)} from the left. What is ${n}'s position from the right?`, total - left + 1, `From the right = total − left + 1 = ${total} − ${left} + 1 = ${total - left + 1}.`, { step: 1, extra: [total - left] });
       },
     ],
     Hard: [
       (r) => {
         const total = r.int(30, 60), a = r.int(5, 12), bRight = r.int(5, 12), bLeft = total - bRight + 1, [x, y] = names(r, 2);
-        return num(r, `In a row of ${total}, ${x} is ${a}th from the left and ${y} is ${bRight}th from the right. How many people sit between them?`, bLeft - a - 1, `${y} is ${bLeft}th from the left. Between positions ${a} and ${bLeft}: ${bLeft} − ${a} − 1 = ${bLeft - a - 1}.`, { step: 1, min: 0 });
+        return num(r, `In a row of ${total}, ${x} is ${ord(a)} from the left and ${y} is ${ord(bRight)} from the right. How many people sit between them?`, bLeft - a - 1, `${y} is ${ord(bLeft)} from the left. Between positions ${a} and ${bLeft}: ${bLeft} − ${a} − 1 = ${bLeft - a - 1}.`, { step: 1, min: 0 });
       },
     ],
   },
@@ -558,3 +559,12 @@ export const reasoningGenerators: Record<string, Generator> = {
   },
 };
 
+
+/** Upgraded Medium/Hard templates replace the basic ones; Easy keeps the fundamentals and gains any new scenarios. */
+export const reasoningGenerators: Record<string, Generator> = Object.fromEntries(
+  Object.entries(baseReasoningGenerators).map(([lesson, base]) => {
+    const plus = reasoningPlus[lesson];
+    if (!plus) return [lesson, base];
+    return [lesson, { Easy: [...(base.Easy ?? []), ...(plus.Easy ?? [])], Medium: plus.Medium ?? base.Medium, Hard: plus.Hard ?? base.Hard } satisfies Generator];
+  }),
+);

@@ -4,6 +4,7 @@ import type { Level } from "./core";
 import { CLOZE, MORE_ASSUMPTIONS, MORE_CONCLUSIONS, MORE_CORRECTION, MORE_FILL, MORE_PARAS, MORE_POS, MORE_SPEECH, MORE_SVA, MORE_TENSES, MORE_VOICE, PASSAGES } from "./verbal-extra";
 import { CLOZE_3, MORE_COMPLETE, MORE_ERRORS, MORE_ESSENTIAL, MORE_IMPROVE, MORE_JUDGMENTS, MORE_ORDER, MORE_PARAS_2, MORE_SEQUENCES, MORE_TRUTH } from "./verbal-extra-2";
 import { CLOZE_4, PASSAGES_3, SPEECH_3, VOICE_3 } from "./verbal-extra-3";
+import { RC_REMOTE, oneWordBank, verbalAdd, vocabAnt, vocabCtx, vocabSyn } from "./verbal-plus";
 
 export interface BankQ { level: Level; q: string; o: string[]; e: string } // o[0] is correct
 
@@ -17,17 +18,6 @@ function fromList<T>(items: T[], make: (it: T, others: T[], i: number) => BankQ)
     return make(it, [...new Set(pick)].length === 3 ? pick : others.slice(0, 3), i);
   });
 }
-
-// word, synonym, antonym (Easy → Hard)
-const WORDS: [string, string, string][] = [
-  ["happy", "joyful", "sad"], ["begin", "start", "end"], ["rapid", "quick", "slow"], ["brave", "courageous", "cowardly"], ["huge", "enormous", "tiny"],
-  ["ancient", "old", "modern"], ["generous", "liberal", "stingy"], ["honest", "truthful", "deceitful"], ["abundant", "plentiful", "scarce"], ["fragile", "delicate", "sturdy"],
-  ["diligent", "hard-working", "lazy"], ["candid", "frank", "evasive"], ["prudent", "wise", "reckless"], ["obscure", "unclear", "evident"], ["hostile", "unfriendly", "amicable"],
-  ["lucid", "clear", "confusing"], ["meticulous", "careful", "careless"], ["benevolent", "kind", "malevolent"], ["frugal", "thrifty", "extravagant"], ["tranquil", "calm", "agitated"],
-  ["verbose", "wordy", "concise"], ["ephemeral", "short-lived", "permanent"], ["ambiguous", "vague", "explicit"], ["affluent", "wealthy", "poor"], ["candour", "openness", "secrecy"],
-  ["obstinate", "stubborn", "flexible"], ["pragmatic", "practical", "idealistic"], ["zealous", "eager", "apathetic"], ["mitigate", "lessen", "aggravate"], ["laconic", "brief", "talkative"],
-  ["exacerbate", "worsen", "alleviate"], ["innocuous", "harmless", "harmful"], ["ubiquitous", "everywhere", "rare"], ["gregarious", "sociable", "reclusive"], ["impeccable", "flawless", "faulty"],
-];
 
 const ONE_WORD: [string, string][] = [
   ["A person who loves books", "bibliophile"], ["Fear of heights", "acrophobia"], ["One who cannot read or write", "illiterate"], ["A speech made without preparation", "extempore"],
@@ -127,7 +117,7 @@ const ARTICLES_PREPS: Fill[] = [
   ["She is good ___ maths.", "at", ["in", "on", "with"], "The fixed pair is 'good at'."], ["He is senior ___ me.", "to", ["than", "from", "over"], "Senior and junior take 'to'."],
   ["I prefer tea ___ coffee.", "to", ["than", "over", "from"], "The pattern is 'prefer X to Y'."], ["She has lived here ___ 2019.", "since", ["for", "from", "by"], "since + a point in time."],
   ["He has worked here ___ five years.", "for", ["since", "from", "by"], "for + a length of time."], ["The book is ___ the table.", "on", ["in", "at", "into"], "Use 'on' for something resting on a surface."],
-  ["We reached ___ time for the show.", "in", ["on", "at", "by"], "'In time' means early enough."], ["He is afraid ___ dogs.", "of", ["from", "with", "by"], "The fixed pair is 'afraid of'."],
+  ["She is allergic ___ peanuts.", "to", ["with", "from", "against"], "The fixed pair is 'allergic to'."], ["He is afraid ___ dogs.", "of", ["from", "with", "by"], "The fixed pair is 'afraid of'."],
   ["___ honesty is the best policy.", "No article", ["The", "An", "A"], "Abstract nouns used generally take no article."], ["She is interested ___ music.", "in", ["on", "at", "for"], "The fixed pair is 'interested in'."],
   ["It's ___ unique opportunity.", "a", ["an", "the", "no article"], "Unique starts with a 'y' sound."], ["He was married ___ a doctor.", "to", ["with", "by", "from"], "The fixed pair is 'married to'."],
   ["___ sun rises in the east.", "The", ["A", "An", "No article"], "Unique things take 'the'."], ["The decision depends ___ you.", "on", ["of", "from", "at"], "The fixed pair is 'depend on'."],
@@ -135,8 +125,8 @@ const ARTICLES_PREPS: Fill[] = [
 
 const SVA: Fill[] = [
   ["Each of the students ___ a laptop.", "has", ["have", "are having", "were having"], "'Each' is singular."], ["Neither the teacher nor the students ___ present.", "were", ["was", "is", "has been"], "With neither…nor, the verb agrees with the nearer subject (students)."],
-  ["The news ___ good today.", "is", ["are", "were", "have been"], "'News' is singular."], ["Bread and butter ___ my breakfast.", "is", ["are", "were", "have"], "A single dish joined by 'and' takes a singular verb."],
-  ["The team ___ practising hard.", "is", ["are", "were", "have"], "A collective noun acting as one unit is singular."], ["One of my friends ___ in Delhi.", "lives", ["live", "are living", "have lived"], "The subject is 'one', singular."],
+  ["The news ___ good today.", "is", ["are", "were", "have been"], "'News' is singular."], ["Aman and Rahul ___ best friends.", "are", ["is", "was", "has been"], "Two subjects joined by 'and' take a plural verb."],
+  ["The books on the top shelf ___ mine.", "are", ["is", "was", "has been"], "The subject 'books' is plural, so the verb is 'are'."], ["One of my friends ___ in Delhi.", "lives", ["live", "are living", "have lived"], "The subject is 'one', singular."],
   ["Mathematics ___ my favourite subject.", "is", ["are", "were", "have been"], "Subjects ending in -ics are singular."], ["The number of applicants ___ grown.", "has", ["have", "are", "were"], "'The number of' is singular; 'a number of' is plural."],
   ["A number of students ___ absent.", "were", ["was", "is", "has been"], "'A number of' means many: plural."], ["Either you or he ___ to go.", "has", ["have", "are", "were"], "The verb agrees with the nearer subject, 'he'."],
   ["Ten kilometres ___ a long walk.", "is", ["are", "were", "have been"], "A distance as one amount is singular."], ["The scissors ___ on the table.", "are", ["is", "was", "has been"], "'Scissors' is plural."],
@@ -232,7 +222,7 @@ const FILL_WORDS: Fill[] = [
   ["The scientist made an important ___ in the field of medicine.", "discovery", ["discover", "discovered", "discovering"], "After 'an important', a noun is needed."], ["Despite the rain, the match ___ on time.", "began", ["begun", "begin", "beginning"], "Past simple of 'begin'."],
   ["Her ___ to detail made her an excellent editor.", "attention", ["attend", "attentive", "attending"], "A noun after the possessive 'her'."], ["The new policy will ___ thousands of farmers.", "benefit", ["beneficial", "benefited", "beneficiary"], "A verb after 'will'."],
   ["He was ___ for his rude behaviour.", "reprimanded", ["rewarded", "praised", "promoted"], "Rude behaviour leads to a scolding."], ["The two friends had a ___ argument and stopped talking.", "bitter", ["sweet", "gentle", "friendly"], "'Stopped talking' signals a harsh argument."],
-  ["The company ___ a profit for the first time this year.", "made", ["did", "took", "gave"], "The collocation is 'make a profit'."], ["Please ___ attention to the instructions.", "pay", ["give", "make", "take"], "The collocation is 'pay attention'."],
+  ["The company ___ a profit for the first time this year.", "made", ["did", "took", "gave"], "The collocation is 'make a profit'."], ["Please ___ attention to the instructions.", "pay", ["hold", "make", "take"], "The collocation is 'pay attention'."],
   ["She ___ a decision after much thought.", "made", ["did", "took on", "gave"], "The collocation is 'make a decision' ('take a decision' is also used in Indian English, but 'made' is the safe choice)."], ["The evidence was ___, so the case was dismissed.", "insufficient", ["abundant", "conclusive", "strong"], "A case is dismissed when evidence falls short."],
   ["He is so ___ that he never shares his things.", "selfish", ["generous", "kind", "humble"], "Never sharing signals selfishness."], ["The medicine had an immediate ___ on the patient.", "effect", ["affect", "effort", "affection"], "'Effect' is the noun; 'affect' is usually a verb."],
 ];
@@ -248,12 +238,12 @@ const COMPLETE: Fill[] = [
 const CONCLUSIONS: Fill[] = [
   ["Statement: All the students who scored above 90% got scholarships. Ravi scored 95%. Conclusion?", "Ravi got a scholarship.", ["Ravi didn't get a scholarship.", "Only Ravi got a scholarship.", "Nothing can be concluded."], "Ravi belongs to the group that got scholarships."],
   ["Statement: The library is closed on Sundays. Today the library is open. Conclusion?", "Today is not Sunday.", ["Today is Monday.", "Today is Sunday.", "The library is always open."], "If it were Sunday, it would be closed."],
-  ["Statement: Some mangoes are sour. Conclusion?", "Not all mangoes are sweet.", ["All mangoes are sour.", "No mango is sweet.", "Most mangoes are sour."], "'Some are sour' means not every mango is sweet."],
-  ["Statement: Smoking is injurious to health. Conclusion?", "Smoking can harm people's health.", ["Non-smokers never fall ill.", "All smokers die young.", "Smoking is illegal."], "Only the first restates the statement without adding extremes."],
+  ["Statement: Some mangoes are sour. Conclusion?", "At least one mango is sour.", ["All mangoes are sour.", "No mango is sweet.", "Most mangoes are sour."], "'Some' means at least one; the other options claim more than the statement supports."],
+  ["Statement: Smoking is injurious to health. Conclusion?", "Smoking can harm people's health.", ["Non-smokers never fall ill.", "All smokers die young.", "Smoking is illegal."], "It restates the statement without adding extremes; the others add claims the statement never makes."],
   ["Statement: The government has raised the price of petrol. Conclusion?", "Petrol will cost consumers more.", ["People will stop driving.", "The government wants fewer cars.", "Petrol will become scarce."], "Higher price means higher cost; the others go beyond the statement."],
   ["Statement: Only graduates can apply for the post. Meera applied. Conclusion?", "Meera is a graduate.", ["Meera is a postgraduate.", "Meera will get the post.", "Meera is not a graduate."], "Applicants must be graduates."],
   ["Statement: Every player in the team is fit. Arjun is in the team. Conclusion?", "Arjun is fit.", ["Arjun is the captain.", "Arjun is the fittest.", "Arjun may be unfit."], "Arjun is one of 'every player'."],
-  ["Statement: The bus is late by 20 minutes every day this week. Conclusion?", "The bus has been running late this week.", ["The driver is careless.", "The bus will be late forever.", "The bus company will shut down."], "Only the first stays within the facts."],
+  ["Statement: The bus is late by 20 minutes every day this week. Conclusion?", "The bus has been running late this week.", ["The driver is careless.", "The bus will be late forever.", "The bus company will shut down."], "It stays within the stated facts; the others predict or blame beyond what is said."],
   ["Statement: No fruit in the basket is rotten. Conclusion?", "All fruits in the basket are fit to eat in terms of rot.", ["Some fruits are rotten.", "The basket is new.", "All fruits are ripe."], "'No fruit is rotten' means every fruit is free of rot; ripeness isn't mentioned."],
   ["Statement: Most students in the class like cricket. Conclusion?", "Some students in the class like cricket.", ["All students like cricket.", "No student likes football.", "Cricket is the best sport."], "'Most' guarantees at least some."],
 ];
@@ -270,12 +260,12 @@ const ASSUMPTIONS: Fill[] = [
 ];
 
 const JUDGMENTS: Fill[] = [
-  ["Definition: 'Plagiarism' is presenting someone else's work as your own. Which is an example?", "Submitting a copied essay under your name", ["Quoting a source with credit", "Writing your own essay", "Reading a book for ideas"], "Only the first passes off another's work as yours."],
+  ["Definition: 'Plagiarism' is presenting someone else's work as your own. Which is an example?", "Submitting a copied essay under your name", ["Quoting a source with credit", "Writing your own essay", "Reading a book for ideas"], "Only that one passes off another's work as yours."],
   ["Definition: A 'conflict of interest' is when personal gain could affect a professional decision. Which is an example?", "A judge hearing a case involving her own company", ["A judge reading a law book", "A judge taking a holiday", "A judge praising a lawyer"], "Her personal stake could sway her decision."],
-  ["Definition: 'Procrastination' is delaying tasks without a good reason. Which is an example?", "Watching videos instead of starting an assignment due tomorrow", ["Resting after finishing work", "Postponing a trip because of a storm", "Planning a study timetable"], "Only the first delays without good reason."],
+  ["Definition: 'Procrastination' is delaying tasks without a good reason. Which is an example?", "Watching videos instead of starting an assignment due tomorrow", ["Resting after finishing work", "Postponing a trip because of a storm", "Planning a study timetable"], "Only that one delays without a good reason; the others are planned or justified."],
   ["Definition: 'Constructive criticism' points out problems and suggests improvements. Which is an example?", "'Your report is clear; adding a summary would help.'", ["'This report is useless.'", "'Great job, no changes.'", "'I don't like your style.'"], "It names an issue and how to fix it."],
-  ["Definition: 'Empathy' is understanding another person's feelings. Which is an example?", "Comforting a friend who failed an exam", ["Laughing at a friend's mistake", "Ignoring a friend's message", "Competing with a friend"], "Only the first shows understanding of feelings."],
-  ["Definition: 'Inflation' is a general rise in prices over time. Which is an example?", "A loaf of bread costing more each year", ["A shop giving a discount", "Salaries being cut", "A new phone launch"], "Prices rising over time."],
+  ["Definition: 'Empathy' is understanding another person's feelings. Which is an example?", "Comforting a friend who failed an exam", ["Laughing at a friend's mistake", "Ignoring a friend's message", "Competing with a friend"], "Only that one shows understanding of another person's feelings."],
+  ["Definition: 'Inflation' is a general rise in prices over time. Which is an example?", "Most everyday goods costing more each year", ["A shop giving a discount", "Salaries being cut", "A new phone launch"], "A general rise in prices across goods over time; a discount, a pay cut or a launch is not that."],
 ];
 
 // logical sequence: items in the right order
@@ -289,7 +279,7 @@ const SEQUENCES: string[][] = [
 const ESSENTIAL: [string, string, string[]][] = [
   ["book", "pages", ["pictures", "cover art", "index"]], ["river", "water", ["fish", "boats", "bridge"]], ["school", "students", ["uniform", "bus", "canteen"]], ["fire", "oxygen", ["smoke", "flame colour", "wood"]],
   ["song", "melody", ["guitar", "singer", "album"]], ["election", "voters", ["posters", "speeches", "rallies"]], ["computer", "processor", ["printer", "mouse", "speaker"]], ["dictionary", "words", ["pictures", "maps", "stories"]],
-  ["shoe", "sole", ["laces", "buckle", "polish"]], ["hospital", "patients", ["parking", "garden", "canteen"]], ["race", "competitors", ["spectators", "trophy", "referee"]], ["language", "words", ["grammar book", "teacher", "alphabet chart"]],
+  ["shoe", "sole", ["laces", "buckle", "polish"]], ["hospital", "doctors", ["parking", "garden", "canteen"]], ["race", "competitors", ["spectators", "trophy", "referee"]], ["language", "words", ["grammar book", "teacher", "alphabet chart"]],
   ["game", "rules", ["referee", "spectators", "trophy"]], ["bank", "money", ["building", "guard", "queue"]], ["cloud", "water vapour", ["rain", "sky", "lightning"]], ["newspaper", "news", ["advertisements", "photographs", "crossword"]],
 ];
 
@@ -312,15 +302,12 @@ ${text}`, o: [c, ...w], e }))
   return out;
 }
 
-const SYN: BankQ[] = fromList(WORDS, (w, others, i) => ({ level: lv(i, WORDS.length), q: `Choose the word closest in meaning to '${w[0].toUpperCase()}'.`, o: [w[1], w[2], others[0][1], others[1][1]], e: `'${w[0]}' means ${w[1]}; '${w[2]}' is its opposite.` }));
-const ANT: BankQ[] = fromList(WORDS, (w, others, i) => ({ level: lv(i, WORDS.length), q: `Choose the word opposite in meaning to '${w[0].toUpperCase()}'.`, o: [w[2], w[1], others[0][2], others[1][2]], e: `The opposite of '${w[0]}' is ${w[2]}; '${w[1]}' is a synonym, a common trap.` }));
-const CONTEXT: BankQ[] = fromList(WORDS.slice(10), (w, others, i) => ({ level: lv(i, WORDS.length - 10), q: `"The report was ${w[0]}." Here '${w[0]}' most nearly means…`, o: [w[1], w[2], others[0][1], others[1][2]], e: `'${w[0]}' means ${w[1]}. Substitute it into the sentence to check.` }));
 
-export const verbalBanks: Record<string, BankQ[]> = {
-  synonyms: SYN,
-  antonyms: ANT,
-  "vocabulary-in-context": CONTEXT,
-  "one-word-substitution": fromList(ONE_WORD, ([phrase, word], others, i) => ({ level: lv(i, ONE_WORD.length), q: `One word for: "${phrase}"`, o: [word, ...others.map((x) => x[1])], e: `${phrase}: ${word}.` })),
+const baseVerbalBanks: Record<string, BankQ[]> = {
+  synonyms: vocabSyn,
+  antonyms: vocabAnt,
+  "vocabulary-in-context": vocabCtx,
+  "one-word-substitution": oneWordBank(ONE_WORD),
   "idioms-and-phrases": fromList(IDIOMS, ([idiom, meaning], others, i) => ({ level: lv(i, IDIOMS.length), q: `What does "${idiom}" mean?`, o: [meaning, ...others.map((x) => x[1])], e: `"${idiom}" means ${meaning}.` })),
   spellings: SPELL.map((s, i) => ({ level: lv(i, SPELL.length), q: "Choose the correctly spelt word.", o: s, e: `The correct spelling is '${s[0]}'.` })),
   "verbal-analogies": ANALOGIES.map(([a, b, c, d, wrong, rel], i) => ({ level: lv(i, ANALOGIES.length), q: `${a} : ${b} :: ${c} : ?`, o: [d, ...wrong], e: `The relationship is ${rel}: ${a} → ${b}, so ${c} → ${d}.` })),
@@ -338,7 +325,7 @@ export const verbalBanks: Record<string, BankQ[]> = {
   "fill-in-the-blanks": fills([...FILL_WORDS, ...MORE_FILL]),
   "completing-statements": fills([...COMPLETE, ...MORE_COMPLETE]),
   "cloze-test": passageQs([...CLOZE, CLOZE_3, ...CLOZE_4], "Read the passage and choose the word for"),
-  "reading-comprehension": passageQs([...PASSAGES, ...PASSAGES_3], "Read the passage and answer:"),
+  "reading-comprehension": passageQs([...PASSAGES, ...PASSAGES_3, RC_REMOTE], "Read the passage and answer:"),
   // judgment-type reasoning (logical-reasoning course)
   "statements-conclusions": fills([...CONCLUSIONS, ...MORE_CONCLUSIONS]),
   "statements-and-assumptions": fills([...ASSUMPTIONS, ...MORE_ASSUMPTIONS]),
@@ -350,5 +337,15 @@ export const verbalBanks: Record<string, BankQ[]> = {
     const wrong = [[...order.split(", ")].reverse().join(", "), shown.map((_, k) => k + 1).join(", "), [order.split(", ")[1], order.split(", ")[0], ...order.split(", ").slice(2)].join(", ")];
     return { level: lv(i, SEQUENCES.length + MORE_SEQUENCES.length), q: `Arrange in a logical order: ${shown.map((s, k) => `${k + 1}. ${s}`).join("  ")}`, o: [order, ...[...new Set(wrong.filter((w) => w !== order)), "4, 3, 2, 1", "2, 1, 4, 3"].filter((w, k, a) => w !== order && a.indexOf(w) === k).slice(0, 3)], e: `The natural order is ${seq.join(" → ")}.` };
   }),
-  "essential-part": [...ESSENTIAL, ...MORE_ESSENTIAL].map(([thing, part, wrong], i) => ({ level: lv(i, ESSENTIAL.length + MORE_ESSENTIAL.length), q: `Which is an essential part of a ${thing}?`, o: [part, ...wrong], e: `A ${thing} can exist without the others, but not without ${part}.` })),
+  "essential-part": [...ESSENTIAL, ...MORE_ESSENTIAL].map(([thing, part, wrong], i) => ({ level: lv(i, ESSENTIAL.length + MORE_ESSENTIAL.length), q: `Which is an essential part of ${/^[aeiou]/i.test(thing) ? "an" : "a"} ${thing}?`, o: [part, ...wrong], e: `${/^[aeiou]/i.test(thing) ? "An" : "A"} ${thing} can exist without the others, but not without ${part}.` })),
 };
+
+// Append the newer, harder questions, drop repeated stems (same question + same correct answer), and keep Easy → Hard order.
+const LEVEL_ORDER: Record<Level, number> = { Easy: 0, Medium: 1, Hard: 2 };
+export const verbalBanks: Record<string, BankQ[]> = Object.fromEntries(
+  Object.entries(baseVerbalBanks).map(([lesson, bank]) => {
+    const seen = new Set<string>();
+    const merged = [...bank, ...(verbalAdd[lesson] ?? [])].filter((q) => { const key = `${q.q.trim().toLowerCase()}|${q.o[0].trim().toLowerCase()}`; if (seen.has(key)) return false; seen.add(key); return true; });
+    return [lesson, merged.map((q, i) => ({ q, i })).sort((a, b) => LEVEL_ORDER[a.q.level] - LEVEL_ORDER[b.q.level] || a.i - b.i).map((x) => x.q)];
+  }),
+);
