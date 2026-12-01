@@ -7,7 +7,8 @@ import { ArrowLeft, ArrowUpRight, Check, Copy, Download, Lightbulb, RotateCcw } 
 import { buttonClass } from "@/components/ui/Button";
 import { askConfirm } from "@/components/ui/AskDialog";
 import { getTemplate, TEMPLATE_CATEGORIES } from "@/lib/data/templatesData";
-import { ResumeStudio } from "@/components/templates/ResumeStudio";
+import { LatexStudio } from "@/components/templates/LatexStudio";
+import { resumeToLatex } from "@/lib/resumeLatex";
 import { getSampleResume } from "@/lib/data/sampleResumes";
 import { boldRuns, deleteSavedTemplate, fillTemplate, getSavedTemplates, saveTemplate, toBlocks, toPlainText } from "@/lib/templates";
 
@@ -45,8 +46,8 @@ export default function TemplateEditorPage({ params }: { params: Promise<{ id: s
   const { id } = use(params);
   const t = getTemplate(id);
   const sample = getSampleResume(id);
-  // resumes open as a complete sample to edit; other templates fill in fields
-  if (t && sample) return <ResumeStudio t={t} sample={sample} />;
+  // resumes open in the LaTeX studio, starting from the role's sample; other templates fill in fields
+  if (t && sample) return <LatexStudio id={id} title={t.title} template={resumeToLatex(sample.doc)} />;
   return <FieldsEditor id={id} />;
 }
 

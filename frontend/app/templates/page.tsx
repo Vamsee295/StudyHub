@@ -9,7 +9,7 @@ import { askConfirm } from "@/components/ui/AskDialog";
 import { GITHUB_TEMPLATE_REPOS, TEMPLATE_CATEGORIES, TEMPLATES, type TemplateCategory, type TemplateDef } from "@/lib/data/templatesData";
 import { ResumePage } from "@/components/templates/ResumePage";
 import { getSampleResume } from "@/lib/data/sampleResumes";
-import { readSavedResume } from "@/lib/resume";
+import { getLatexDocMeta } from "@/lib/latex";
 import { deleteSavedTemplate, fetchRepoStats, getSavedTemplates, type RepoStats, type SavedTemplate } from "@/lib/templates";
 
 function timeAgo(ms: number) {
@@ -24,14 +24,17 @@ function timeAgo(ms: number) {
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
 
-function TemplateCard({ t, saved }: { t: TemplateDef; saved?: SavedTemplate }) {
+function TemplateCard({ t, saved: savedFields }: { t: TemplateDef; saved?: SavedTemplate }) {
   const sample = getSampleResume(t.id);
+  // resumes are edited as LaTeX in the studio; other templates keep their filled-in fields
+  const latex = sample ? getLatexDocMeta(t.id) : null;
+  const saved = latex ? ({ values: {}, updatedAt: latex.updatedAt } as SavedTemplate) : sample ? undefined : savedFields;
   return (
     <Link href={`/templates/${t.id}`} className="brut brut-hover no-press group flex h-full flex-col rounded-2xl bg-card p-5">
       {sample && (
         // the top of the actual sample page, so students see what they get before opening it
         <span aria-hidden className="pointer-events-none -mx-5 -mt-5 mb-4 block aspect-[8.5/6] overflow-hidden rounded-t-2xl border-b-[1.5px] border-hair bg-paper-2 px-5 pt-5">
-          <ResumePage doc={readSavedResume(saved?.values) ?? sample.doc} thumb />
+          <ResumePage doc={sample.doc} thumb />
         </span>
       )}
       <span className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-wider text-mute">
@@ -46,7 +49,7 @@ function TemplateCard({ t, saved }: { t: TemplateDef; saved?: SavedTemplate }) {
         Based on {t.sources.map((s) => s.label.split(":")[0]).filter((v, i, a) => a.indexOf(v) === i).join(", ")}
       </span>
       <span className="label-cond mt-3 inline-flex items-center gap-1 text-[16px]">
-        {saved ? "Continue" : sample ? "Edit this resume" : "Fill it in"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        {saved ? "Continue" : sample ? "Open in LaTeX editor" : "Fill it in"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
     </Link>
   );

@@ -199,3 +199,69 @@ async def process_analysis_stream(analysis_id: str, user_id: str = Depends(get_e
             "X-Accel-Buffering": "no",
         },
     )
+
+
+# --- LaTeX Resume Studio --------------------------------------------------------------------------
+import time
+from collections import defaultdict, deque
+
+from fastapi import Request
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, Field
+
+from app.services import latex_service
+
+_COMPILE_WINDOW_S = 60
+_COMPILE_PER_WINDOW = 40          # the editor debounces, so this only stops runaway clients
+_compile_hits: dict[str, deque] = defaultdict(deque)
+
+
+class LatexIn(BaseModel):
+    source: str = Field(..., min_length=1, max_length=latex_service.MAX_SOURCE_BYTES)
+
+
+@router.post("/latex/compile")
+async def compile_latex(data: LatexIn, user_id: str = Depends(get_effective_user_id)):
+    """Compile LaTeX to PDF. 200: application/pdf with X-Page-Count. 422: {errors:[{line,message}], log}."""
+    hits, now = _compile_hits[user_id], time.monotonic()
+    while hits and now - hits[0] > _COMPILE_WINDOW_S:
+        hits.popleft()
+    if len(hits) >= _COMPILE_PER_WINDOW:
+        raise HTTPException(status_code=429, detail="Too many compiles. Wait a moment and try again.")
+    hits.append(now)
+
+    try:
+        result = await latex_service.compile_latex(data.source)
+    except latex_service.CompilerUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    if not result.ok:
+        return JSONResponse(
+            status_code=422,
+            content={"errors": [{"line": e.line, "message": e.message} for e in result.errors], "log": result.log},
+        )
+    return Response(
+        content=result.pdf,
+        media_type="application/pdf",
+        headers={"X-Page-Count": str(result.pages), "Cache-Control": "no-store"},
+    )
+
+
+@router.get("/latex/status")
+async def latex_status():
+    """Whether this server can compile LaTeX (the Studio shows a notice when it cannot)."""
+    return {"available": latex_service.tectonic_path() is not None}
+
+
+# --- Resume knowledge base (RAG) ------------------------------------------------------------------
+from app.ai import resume_kb
+
+
+@router.get("/knowledge/search")
+async def knowledge_search(q: str, role: Optional[str] = None, topic: Optional[str] = None, k: int = 4, user_id: str = Depends(get_effective_user_id)):
+    """Passages of StudyHub's resume guidance that answer a question, with ids to cite."""
+    if not q.strip() or len(q) > 300:
+        raise HTTPException(status_code=422, detail="q must be 1 to 300 characters")
+    if role and role not in resume_kb.ROLES:
+        raise HTTPException(status_code=422, detail=f"role must be one of {', '.join(resume_kb.ROLES)}")
+    hits = resume_kb.search(q, role=role, topic=topic, k=max(1, min(k, 8)))
+    return {"results": [{"id": c.id, "title": c.title, "text": c.text, "topic": c.topic} for c in hits]}

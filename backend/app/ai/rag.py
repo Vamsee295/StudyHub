@@ -28,7 +28,7 @@ APP_GUIDE: list[tuple[str, str, str]] = [
     ("Roadmaps", "/roadmaps", "Step-by-step study paths per subject (DSA, programming, CS fundamentals) explaining what to learn in which order."),
     ("Labs", "/labs", "Interactive labs that teach a concept from theory to visualizer: Big-O growth, CPU scheduling (FCFS, SJF, Round Robin), page replacement (FIFO, LRU, Optimal), subnet calculator, and system-design capacity estimator."),
     ("Tools", "/tools", "Placement tools: aptitude timer, CGPA to percentage converter, company prep guides, DSA visualizer, interview simulator, placement readiness calculator, SQL playground, STAR answer builder for behavioural questions, and technical interview questions."),
-    ("Templates", "/templates", "Ready-made, ATS-friendly resumes for roles like software engineer, frontend, backend, data analyst and fresher; edit them with your own details, check the ATS match against a job description, rewrite with AI, then download PDF or LaTeX or open in Overleaf. Also cover letters, emails and other placement templates."),
+    ("Templates", "/templates", "Resume Studio: an Overleaf-style LaTeX editor with the real compiled PDF beside it. One-page A4, ATS-friendly resume templates for software engineer, frontend, backend, full stack, data analyst, machine learning, business analyst / BDE and fresher roles; edit the LaTeX, see the PDF update, then Download PDF or Download TXT (the .tex source). Also cover letters, emails and other placement templates."),
     ("Resources", "/resources", "Curated study links and materials, plus your saved resources."),
     ("Community", "/community", "Discussion board: ask questions, share wins and resources, upvote what helps, reply and @-mention people. Daily study logs live here too."),
     ("Companies", "/companies", "Company pages with hiring process and preparation notes."),
@@ -89,8 +89,13 @@ _WORD = re.compile(r"[a-z0-9+#]+")
 _STOP = set("a an the and or of to in is are was be for on with as by it this that at from how what why when which do does can i you we".split())
 
 
+def _stem(w: str) -> str:
+    """Strip a plural 's' ("freshers" -> "fresher") so singular and plural queries match. Leaves "ss", "us", "is" endings."""
+    return w[:-1] if len(w) > 3 and w.endswith("s") and w[-2] not in "suis" else w
+
+
 def _tokens(s: str) -> list[str]:
-    return [w for w in _WORD.findall(s.lower()) if w not in _STOP]
+    return [_stem(w) for w in _WORD.findall(s.lower()) if w not in _STOP]
 
 
 class Index:

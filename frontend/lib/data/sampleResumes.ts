@@ -23,8 +23,11 @@ export const SAMPLE_RESUMES: SampleResume[] = [
     doc: {
       name: "Aarav Mehta",
       contacts: ["aarav.mehta@example.com", "+91 98765 43210", "linkedin.com/in/aarav-mehta", "github.com/aaravmehta"],
+      summary: "Computer science student with a backend internship in Java and Spring Boot. Builds reliable, measurable services and practises competitive programming daily.",
       sections: [
-        edu("National Institute of Technology, Trichy", "B.Tech, Computer Science and Engineering · CGPA 8.7 / 10", "2022 – 2026"),
+        edu("National Institute of Technology, Trichy", "B.Tech, Computer Science and Engineering · CGPA 8.7 / 10", "2022 – 2026", [
+          "Relevant coursework: Data Structures and Algorithms, Operating Systems, DBMS, Computer Networks, System Design",
+        ]),
         {
           title: "Experience",
           entries: [
@@ -50,6 +53,7 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               bullets: [
                 "Designed an online judge that runs C++, Java and Python submissions in isolated Docker containers with time and memory limits",
                 "Scaled to 1,200 users during a college contest by queueing submissions with BullMQ across three worker processes",
+                "Added a plagiarism check using token-based similarity that flagged 23 copied submissions for review",
               ],
             },
             {
@@ -77,6 +81,7 @@ export const SAMPLE_RESUMES: SampleResume[] = [
           lines: [
             { text: "Codeforces Expert (max rating 1720); solved 650+ problems across LeetCode and Codeforces" },
             { text: "Finalist, Smart India Hackathon 2024 (top 5 of 210 teams in the software track)" },
+            { text: "Teaching assistant for the Data Structures lab: mentored 60 second-year students through weekly assignments" },
           ],
         },
       ],
@@ -91,7 +96,9 @@ export const SAMPLE_RESUMES: SampleResume[] = [
       contacts: ["diya.sharma@example.com", "+91 98765 43211", "linkedin.com/in/diya-sharma", "github.com/diyasharma", "diyasharma.dev"],
       summary: "Frontend developer who builds fast, accessible React interfaces; shipped two production apps used by 10,000+ people.",
       sections: [
-        edu("Vellore Institute of Technology", "B.Tech, Information Technology · CGPA 8.9 / 10", "2022 – 2026"),
+        edu("Vellore Institute of Technology", "B.Tech, Information Technology · CGPA 8.9 / 10", "2022 – 2026", [
+          "Relevant coursework: Web Technologies, Human-Computer Interaction, Data Structures, Software Engineering",
+        ]),
         {
           title: "Experience",
           entries: [
@@ -123,7 +130,10 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               title: "Pixel Perfect",
               date: "2024",
               subtitle: "React, Canvas API, Vite",
-              bullets: ["Built a browser image editor with layers, undo history and export, handling 20 MP images at 60 fps"],
+              bullets: [
+                "Built a browser image editor with layers, undo history and export, handling 20 MP images at 60 fps",
+                "Kept the bundle under 120 KB gzipped with code splitting and covered core tools with 40+ Vitest unit tests",
+              ],
             },
           ],
         },
@@ -137,7 +147,11 @@ export const SAMPLE_RESUMES: SampleResume[] = [
         },
         {
           title: "Achievements",
-          lines: [{ text: "Winner, HackVIT 2024 (best UI) out of 150 teams" }, { text: "Speaker on web accessibility at the college developer club, 120 attendees" }],
+          lines: [
+            { text: "Winner, HackVIT 2024 (best UI) out of 150 teams" },
+            { text: "Speaker on web accessibility at the college developer club, 120 attendees" },
+            { text: "Meta Front-End Developer Professional Certificate (2024)" },
+          ],
         },
       ],
     },
@@ -149,8 +163,11 @@ export const SAMPLE_RESUMES: SampleResume[] = [
     doc: {
       name: "Rohan Iyer",
       contacts: ["rohan.iyer@example.com", "+91 98765 43212", "linkedin.com/in/rohan-iyer", "github.com/rohaniyer"],
+      summary: "Backend-focused engineering student who designs APIs, data models and event pipelines in Python and Java, with production internship experience at scale.",
       sections: [
-        edu("PES University, Bengaluru", "B.E., Computer Science · CGPA 8.4 / 10", "2022 – 2026"),
+        edu("PES University, Bengaluru", "B.E., Computer Science · CGPA 8.4 / 10", "2022 – 2026", [
+          "Relevant coursework: Database Management Systems, Distributed Systems, Operating Systems, Computer Networks",
+        ]),
         {
           title: "Experience",
           entries: [
@@ -182,7 +199,10 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               title: "Expense Splitter API",
               date: "2024",
               subtitle: "Node.js, Express, MongoDB",
-              bullets: ["Implemented a debt-simplification algorithm that reduces settlements from O(n²) to at most n − 1 transfers per group"],
+              bullets: [
+                "Implemented a debt-simplification algorithm that reduces settlements from O(n²) to at most n − 1 transfers per group",
+                "Documented 14 endpoints with OpenAPI and added Redis-backed rate limiting to block abusive clients",
+              ],
             },
           ],
         },
@@ -194,7 +214,14 @@ export const SAMPLE_RESUMES: SampleResume[] = [
             { label: "Data and infra", text: "PostgreSQL, MongoDB, Redis, Kafka, Docker, GitHub Actions, AWS" },
           ],
         },
-        { title: "Achievements", lines: [{ text: "LeetCode Knight (rating 1950); 500+ problems solved" }, { text: "AWS Certified Cloud Practitioner (2025)" }] },
+        {
+          title: "Achievements",
+          lines: [
+            { text: "LeetCode Knight (rating 1950); 500+ problems solved" },
+            { text: "AWS Certified Cloud Practitioner (2025)" },
+            { text: "Open-source contributor: 6 merged pull requests to FastAPI ecosystem libraries" },
+          ],
+        },
       ],
     },
   },
@@ -205,8 +232,11 @@ export const SAMPLE_RESUMES: SampleResume[] = [
     doc: {
       name: "Sneha Reddy",
       contacts: ["sneha.reddy@example.com", "+91 98765 43213", "linkedin.com/in/sneha-reddy", "github.com/snehareddy"],
+      summary: "Full stack developer who ships features end to end, from React interfaces to Node.js APIs and cloud deployment, with a startup internship behind her.",
       sections: [
-        edu("Jawaharlal Nehru Technological University, Hyderabad", "B.Tech, Computer Science · CGPA 8.2 / 10", "2022 – 2026"),
+        edu("Jawaharlal Nehru Technological University, Hyderabad", "B.Tech, Computer Science · CGPA 8.2 / 10", "2022 – 2026", [
+          "Relevant coursework: Web Technologies, DBMS, Software Engineering, Cloud Computing",
+        ]),
         {
           title: "Experience",
           entries: [
@@ -217,6 +247,7 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               bullets: [
                 "Shipped a seller onboarding flow end to end (React form, Express API, MongoDB schema) that grew active sellers from 140 to 410",
                 "Cut image upload failures by 90% by moving uploads to pre-signed S3 URLs with client-side compression",
+                "Added Jest and Supertest integration tests for 22 API routes, catching three authorisation bugs before launch",
               ],
             },
           ],
@@ -237,7 +268,10 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               title: "DevLog",
               date: "2024",
               subtitle: "MERN stack, Docker",
-              bullets: ["Created a markdown blogging platform with full-text search, deployed on a single VPS behind Nginx"],
+              bullets: [
+                "Created a markdown blogging platform with full-text search, deployed on a single VPS behind Nginx",
+                "Implemented JWT authentication with refresh tokens and image uploads with server-side validation",
+              ],
             },
           ],
         },
@@ -249,7 +283,13 @@ export const SAMPLE_RESUMES: SampleResume[] = [
             { label: "Tools", text: "MongoDB, PostgreSQL, Docker, Git, AWS S3, Nginx, Postman" },
           ],
         },
-        { title: "Achievements", lines: [{ text: "Google Developer Student Club lead, organised 8 workshops for 400+ students" }] },
+        {
+          title: "Achievements",
+          lines: [
+            { text: "Google Developer Student Club lead, organised 8 workshops for 400+ students" },
+            { text: "Winner, Smart India Hackathon 2024 internal round (web track)" },
+          ],
+        },
       ],
     },
   },
@@ -260,9 +300,11 @@ export const SAMPLE_RESUMES: SampleResume[] = [
     doc: {
       name: "Kavya Nair",
       contacts: ["kavya.nair@example.com", "+91 98765 43214", "linkedin.com/in/kavya-nair", "github.com/kavyanair"],
-      summary: "Analytics student who turns messy data into decisions with SQL, Python and Power BI.",
+      summary: "Analytics student who turns messy data into decisions with SQL, Python and Power BI; internship experience in retail operations analytics.",
       sections: [
-        edu("Manipal Institute of Technology", "B.Tech, Electronics and Communication · Minor in Data Science · CGPA 8.6 / 10", "2022 – 2026"),
+        edu("Manipal Institute of Technology", "B.Tech, Electronics and Communication · Minor in Data Science · CGPA 8.6 / 10", "2022 – 2026", [
+          "Relevant coursework: Probability and Statistics, Data Mining, Database Systems, Linear Algebra",
+        ]),
         {
           title: "Experience",
           entries: [
@@ -285,13 +327,19 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               title: "IPL Win Predictor",
               date: "2025",
               subtitle: "Python, Pandas, scikit-learn, Tableau",
-              bullets: ["Cleaned 15 seasons of ball-by-ball data and built a logistic regression model with 78% accuracy on held-out matches"],
+              bullets: [
+                "Cleaned 15 seasons of ball-by-ball data and built a logistic regression model with 78% accuracy on held-out matches",
+                "Visualised win probability by over in Tableau to explain the model's predictions to non-technical viewers",
+              ],
             },
             {
               title: "Air Quality Explorer",
               date: "2024",
               subtitle: "SQL, Tableau Public",
-              bullets: ["Published an interactive dashboard of CPCB data for 50 cities, viewed 3,000+ times on Tableau Public"],
+              bullets: [
+                "Published an interactive dashboard of CPCB data for 50 cities, viewed 3,000+ times on Tableau Public",
+                "Joined pollution and weather tables in SQL to show PM2.5 rises about 40% in winter across northern cities",
+              ],
             },
           ],
         },
@@ -314,8 +362,11 @@ export const SAMPLE_RESUMES: SampleResume[] = [
     doc: {
       name: "Arjun Kapoor",
       contacts: ["arjun.kapoor@example.com", "+91 98765 43215", "linkedin.com/in/arjun-kapoor", "github.com/arjunkapoor"],
+      summary: "Machine learning student who trains, evaluates and deploys models with measured results, from computer vision to NLP and retrieval-augmented generation.",
       sections: [
-        edu("Indian Institute of Information Technology, Allahabad", "B.Tech, Information Technology · CGPA 9.0 / 10", "2022 – 2026"),
+        edu("Indian Institute of Information Technology, Allahabad", "B.Tech, Information Technology · CGPA 9.0 / 10", "2022 – 2026", [
+          "Relevant coursework: Machine Learning, Deep Learning, Probability and Statistics, Linear Algebra, NLP",
+        ]),
         {
           title: "Experience",
           entries: [
@@ -338,13 +389,19 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               title: "Hindi–English Code-Mix Sentiment",
               date: "2025",
               subtitle: "Python, Hugging Face Transformers",
-              bullets: ["Fine-tuned a multilingual BERT on 12,000 labelled tweets, reaching 0.81 macro-F1 versus 0.69 for a TF-IDF baseline"],
+              bullets: [
+                "Fine-tuned a multilingual BERT on 12,000 labelled tweets, reaching 0.81 macro-F1 versus 0.69 for a TF-IDF baseline",
+                "Handled class imbalance with focal loss and published the model and dataset card on Hugging Face",
+              ],
             },
             {
               title: "RAG Study Assistant",
               date: "2024",
               subtitle: "LangChain, FAISS, Llama 3",
-              bullets: ["Built a retrieval-augmented chatbot over 300 pages of lecture notes; answers cite the source page for every claim"],
+              bullets: [
+                "Built a retrieval-augmented chatbot over 300 pages of lecture notes; answers cite the source page for every claim",
+                "Evaluated retrieval on 120 hand-written questions; hybrid BM25 and embedding search raised accuracy from 64% to 82%",
+              ],
             },
           ],
         },
@@ -356,7 +413,13 @@ export const SAMPLE_RESUMES: SampleResume[] = [
             { label: "MLOps", text: "MLflow, Docker, FastAPI, ONNX, Git, Linux, AWS SageMaker" },
           ],
         },
-        { title: "Achievements", lines: [{ text: "Kaggle Competitions Expert; top 4% in the RSNA Screening Mammography challenge" }] },
+        {
+          title: "Achievements",
+          lines: [
+            { text: "Kaggle Competitions Expert; top 4% in the RSNA Screening Mammography challenge" },
+            { text: "DeepLearning.AI Deep Learning Specialization (2024)" },
+          ],
+        },
       ],
     },
   },
@@ -389,13 +452,19 @@ export const SAMPLE_RESUMES: SampleResume[] = [
               title: "Real-time Chat App",
               date: "2024",
               subtitle: "Node.js, Socket.IO, MongoDB",
-              bullets: ["Developed chat rooms with typing indicators and message history; load-tested with 200 simultaneous users"],
+              bullets: [
+                "Developed chat rooms with typing indicators and message history; load-tested with 200 simultaneous users",
+                "Stored messages in MongoDB with indexes on room and time, keeping history loads under 100 ms",
+              ],
             },
             {
               title: "Sorting Visualiser",
               date: "2023",
               subtitle: "JavaScript, HTML, CSS",
-              bullets: ["Animated six sorting algorithms step by step to show comparisons and swaps; 150+ stars on GitHub"],
+              bullets: [
+                "Animated six sorting algorithms step by step to show comparisons and swaps; 150+ stars on GitHub",
+                "Added speed controls and a side-by-side mode to compare time complexity on the same input",
+              ],
             },
           ],
         },
@@ -412,6 +481,74 @@ export const SAMPLE_RESUMES: SampleResume[] = [
             { text: "Solved 350+ problems on LeetCode; 3-star on CodeChef" },
             { text: "Coordinator, college coding club: ran weekly contests for 80 members" },
             { text: "NPTEL Elite certificate in Data Structures and Algorithms using Java" },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: "business-analyst-resume",
+    title: "Business Analyst / BDE",
+    description: "Market research, CRM and metrics with clear business outcomes. For business analyst and business development roles.",
+    doc: {
+      name: "Ananya Gupta",
+      contacts: ["ananya.gupta@example.com", "+91 98765 43217", "linkedin.com/in/ananya-gupta", "Delhi, India"],
+      summary: "Business administration student who combines market research, Excel modelling and CRM discipline to grow pipelines, with two internships in sales operations and analytics.",
+      sections: [
+        edu("Shaheed Sukhdev College of Business Studies, University of Delhi", "Bachelor of Management Studies (BMS) · CGPA 8.3 / 10", "2022 – 2025", [
+          "Relevant coursework: Marketing Management, Business Statistics, Financial Accounting, Operations Research",
+        ]),
+        {
+          title: "Experience",
+          entries: [
+            {
+              title: "Business Development Intern, EduSprint",
+              date: "Jan 2025 – Apr 2025",
+              subtitle: "Noida · HubSpot CRM, Excel, LinkedIn Sales Navigator",
+              bullets: [
+                "Researched and qualified 600+ school and coaching-centre leads, booking 74 demos and closing 19 paid pilots",
+                "Built an Excel pipeline tracker with stage conversion rates that the sales head used in weekly reviews",
+                "Wrote follow-up email sequences in HubSpot that lifted reply rates from 9% to 17%",
+              ],
+            },
+            {
+              title: "Business Analyst Intern, UrbanCart",
+              date: "May 2024 – Jul 2024",
+              subtitle: "Gurugram · SQL, Excel, Google Data Studio",
+              bullets: [
+                "Analysed six months of order data to find that free-delivery thresholds drove 22% of cart abandonment",
+                "Presented a pricing recommendation to the category team that raised average order value by 8% in a two-week test",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Projects",
+          entries: [
+            {
+              title: "Market Entry Study: Tier-2 Quick Commerce",
+              date: "2024",
+              subtitle: "Primary research, Excel, PowerPoint",
+              bullets: [
+                "Surveyed 320 households in Jaipur and Lucknow and sized the addressable market with a bottom-up model",
+                "Recommended a dark-store rollout sequence; ranked first among 40 teams in the college strategy competition",
+              ],
+            },
+          ],
+        },
+        {
+          title: "Skills",
+          lines: [
+            { label: "Business", text: "Market research, lead generation, sales pipeline management, stakeholder communication, presentations" },
+            { label: "Tools", text: "Excel (pivot tables, VLOOKUP, Power Query), SQL, HubSpot CRM, Salesforce basics, Power BI, Google Data Studio" },
+            { label: "Analysis", text: "KPI tracking, funnel and cohort analysis, A/B testing, financial modelling" },
+          ],
+        },
+        {
+          title: "Achievements and Activities",
+          lines: [
+            { text: "Google Analytics Certification and HubSpot Inbound Sales Certification (2024)" },
+            { text: "Head of Corporate Relations, college business society: secured sponsorships worth Rs 3.2 lakh" },
           ],
         },
       ],

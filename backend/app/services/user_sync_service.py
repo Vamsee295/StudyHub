@@ -31,6 +31,7 @@ ALLOWED_KEY = re.compile(
     r"|studyhub_problem_statuses"
     r"|studyhub_problem_solved_at"
     r"|studyhub_settings_v1"
+    r"|studyhub_latex_docs_v1"
     r"|pathward_tracked_companies_list)$"
 )
 MAX_VALUE_BYTES = 200_000

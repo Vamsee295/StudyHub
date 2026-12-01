@@ -25,6 +25,7 @@ const RULES: [RegExp, Strategy][] = [
   [/^studyhub_problem_statuses$/, "union-statuses"],
   [/^studyhub_problem_solved_at$/, "union-solved-at"],
   [/^studyhub_settings_v1$/, "lww"],
+  [/^studyhub_latex_docs_v1$/, "lww"],
   [/^pathward_tracked_companies_list$/, "lww"],
 ];
 const strategyFor = (key: string) => RULES.find(([re]) => re.test(key))?.[1];

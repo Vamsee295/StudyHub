@@ -34,7 +34,7 @@ const PREAMBLE = String.raw`%-------------------------
 % https://github.com/jakegut/resume
 %-------------------------
 
-\documentclass[letterpaper,11pt]{article}
+\documentclass[a4paper,11pt]{article}
 
 \usepackage{latexsym}
 \usepackage[empty]{fullpage}
@@ -47,7 +47,7 @@ const PREAMBLE = String.raw`%-------------------------
 \usepackage{fancyhdr}
 \usepackage[english]{babel}
 \usepackage{tabularx}
-\input{glyphtounicode}
+\usepackage{iftex}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -69,9 +69,15 @@ const PREAMBLE = String.raw`%-------------------------
 \titleformat{\section}{
   \vspace{-4pt}\scshape\raggedright\large
 }{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+% \sectiongap sits before each section and stretches, so a resume that is a little short still spreads
+% evenly over the whole A4 page. Remove gaps or trim content if the preview reports two pages.
+\newcommand{\sectiongap}{\vspace{4pt plus 1fill}}
 
-% make the PDF machine readable (ATS)
-\pdfgentounicode=1
+% make the PDF machine readable (ATS): pdfLaTeX needs glyph-to-Unicode maps; XeLaTeX and Tectonic do this natively
+\ifPDFTeX
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
 
 \newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
 \newcommand{\resumeSubheading}[4]{
@@ -100,10 +106,11 @@ export function resumeToLatex(doc: ResumeDoc): string {
   out.push(`    \\textbf{\\Huge \\scshape ${tex(doc.name)}} \\\\ \\vspace{1pt}`);
   if (doc.contacts.length) out.push(`    \\small ${doc.contacts.map(contact).join(" $|$ ")}`);
   out.push("\\end{center}", "");
-  if (doc.summary) out.push(`\\small ${tex(doc.summary)}`, "");
+  // "Summary" is a standard heading ATS parsers recognise
+  if (doc.summary) out.push("\\sectiongap", "\\section{Summary}", `\\small ${tex(doc.summary)}`, "");
 
   for (const s of doc.sections) {
-    out.push(`\\section{${tex(s.title)}}`);
+    out.push("\\sectiongap", `\\section{${tex(s.title)}}`);
     if (s.entries?.length) {
       out.push("  \\resumeSubHeadingListStart");
       for (const e of s.entries) {
