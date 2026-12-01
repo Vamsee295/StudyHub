@@ -37,18 +37,18 @@ only after checking it, and write the question in new words.
 
 ## Done
 
-DSA Stack and Queue modules: stack-basics, balanced-parentheses, monotonic-stack, expression-evaluation,
-queue-basics-circular-queue, deque-sliding-window-maximum, queue-using-stacks: 84 questions, 60 proven by
-computation, 12 executed on Java or Python, 12 conceptual. They replace the generated sets for those lessons; the
-old generators stay in the code (archived) so nothing referenced by progress data breaks.
+Every Data Structures and Algorithms lesson (47 lessons, 564 questions) now uses a rebuilt set: fundamentals, arrays,
+strings, linked lists, stack, queue, hashing, trees, heaps, graphs, recursion and dynamic programming.
+Verification: 405 answers recomputed by independent code (reference solvers, brute force), 99 questions executed on
+real Java 21 or Python, 60 conceptual (checked by reading only, no machine proof). The old generators stay in the
+code (archived) so nothing referenced by progress data breaks.
 
 ## Next (in this order)
 
-1. Remaining DSA lessons (40): arrays, strings, linked lists, hashing, trees, heaps, graphs, recursion, DP.
-2. Pseudocode and Programming Fundamentals: code-output and tracing questions, verified by running the code.
-3. DBMS, OS, Networks, OOP, SQL: replace definition recall with worked problems (normalisation, schedules, subnetting,
+1. Pseudocode and Programming Fundamentals: code-output and tracing questions, verified by running the code.
+2. DBMS, OS, Networks, OOP, SQL: replace definition recall with worked problems (normalisation, schedules, subnetting,
    query output on a given table), each answer recomputed by script (SQL on a real database).
-4. Quantitative, Logical Reasoning, Data Interpretation: keep numeric variety but write distinct problem types, not
+3. Quantitative, Logical Reasoning, Data Interpretation: keep numeric variety but write distinct problem types, not
    one template with new numbers; verbal banks need reading by hand.
 
 Each lesson takes 12 questions at about this level of verification; the bank is about 420 lessons, so this is a
