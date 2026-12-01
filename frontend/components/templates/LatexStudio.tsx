@@ -9,10 +9,11 @@ import { buttonClass } from "@/components/ui/Button";
 import { askConfirm } from "@/components/ui/AskDialog";
 import { PdfPreview } from "@/components/templates/PdfPreview";
 import { AtsReportPanel } from "@/components/templates/AtsReportPanel";
+import { AiAssistPanel } from "@/components/templates/AiAssistPanel";
 import { parseResume, pdfLines, type ParsedResume } from "@/lib/ats";
 import { MONACO_THEME } from "@/lib/monacoTheme";
 import { editorFontCss, useEditorPrefs } from "@/lib/prefs";
-import { compileLatex, deleteLatexDoc, downloadBlob, getLatexDoc, saveLatexDoc, setupLatexMonaco, SYNCED_EVENT, type CompileFail } from "@/lib/latex";
+import { compileLatex, deleteLatexDoc, downloadBlob, getLatexDoc, latexToText, saveLatexDoc, setupLatexMonaco, SYNCED_EVENT, type CompileFail } from "@/lib/latex";
 
 const COMPILE_DELAY_MS = 1200;
 type Editor = Parameters<OnMount>[0];
@@ -30,8 +31,8 @@ export function LatexStudio({ id, title, template }: { id: string; title: string
   const [errors, setErrors] = useState<CompileFail["errors"]>([]);
   const [saved, setSaved] = useState(true);
   const [split, setSplit] = useState(50); // left panel width, %
-  const [mobileTab, setMobileTab] = useState<"code" | "pdf" | "ats">("code");
-  const [rightTab, setRightTab] = useState<"pdf" | "ats">("pdf"); // desktop right panel
+  const [mobileTab, setMobileTab] = useState<"code" | "pdf" | "ats" | "ai">("code");
+  const [rightTab, setRightTab] = useState<"pdf" | "ats" | "ai">("pdf"); // desktop right panel
   const [parsed, setParsed] = useState<{ resume: ParsedResume; pages: number } | null>(null);
   const [prefs] = useEditorPrefs();
 
@@ -166,7 +167,9 @@ export function LatexStudio({ id, title, template }: { id: string; title: string
   };
 
   const pages = status.pages ?? 0;
-  const showAts = mobileTab === "ats" || (mobileTab !== "pdf" && rightTab === "ats");
+  const tabNow = mobileTab === "ats" || mobileTab === "ai" ? mobileTab : mobileTab === "pdf" ? "pdf" : rightTab;
+  const showAts = tabNow === "ats";
+  const showAi = tabNow === "ai";
 
   // the ATS report reads the compiled PDF's text, exactly what a parser sees
   const readDocument = useCallback(async (doc: Parameters<typeof pdfLines>[0] & { numPages: number }) => {
@@ -264,7 +267,7 @@ export function LatexStudio({ id, title, template }: { id: string; title: string
 
       {/* mobile: switch between code, PDF and the ATS report */}
       <div className="flex border-b-[1.5px] border-hair md:hidden" role="tablist">
-        {(["code", "pdf", "ats"] as const).map((t) => (
+        {(["code", "pdf", "ats", "ai"] as const).map((t) => (
           <button
             key={t}
             role="tab"
@@ -272,7 +275,7 @@ export function LatexStudio({ id, title, template }: { id: string; title: string
             onClick={() => setMobileTab(t)}
             className={clsx("label-cond flex-1 py-2 text-[15px]", mobileTab === t ? "bg-ink text-paper" : "text-ink/70")}
           >
-            {t === "code" ? "LaTeX" : t === "pdf" ? "PDF" : "ATS"}
+            {t === "code" ? "LaTeX" : t === "pdf" ? "PDF" : t === "ats" ? "ATS" : "AI"}
           </button>
         ))}
       </div>
@@ -319,7 +322,7 @@ export function LatexStudio({ id, title, template }: { id: string; title: string
 
         <div className={clsx("min-w-0 flex-1 flex-col", mobileTab === "code" ? "hidden" : "flex", "md:flex")}>
           <div className="hidden border-b-[1.5px] border-hair md:flex" role="tablist" aria-label="Right panel">
-            {(["pdf", "ats"] as const).map((t) => (
+            {(["pdf", "ats", "ai"] as const).map((t) => (
               <button
                 key={t}
                 role="tab"
@@ -327,16 +330,19 @@ export function LatexStudio({ id, title, template }: { id: string; title: string
                 onClick={() => setRightTab(t)}
                 className={clsx("label-cond px-4 py-1.5 text-[14px]", rightTab === t ? "border-b-2 border-ink text-ink" : "text-ink/60 hover:text-ink")}
               >
-                {t === "pdf" ? "PDF preview" : "ATS report"}
+                {t === "pdf" ? "PDF preview" : t === "ats" ? "ATS report" : "AI assistant"}
               </button>
             ))}
           </div>
           {/* the preview stays mounted so its PDF (and the report's text) survive switching tabs */}
-          <div className={clsx("min-h-0 flex-1", showAts ? "hidden" : "block")}>
+          <div className={clsx("min-h-0 flex-1", showAts || showAi ? "hidden" : "block")}>
             <PdfPreview pdf={pdf} onDocument={readDocument} />
           </div>
           <div className={clsx("min-h-0 flex-1", showAts ? "block" : "hidden")}>
             <AtsReportPanel templateId={id} resume={parsed?.resume ?? null} pages={parsed?.pages ?? 0} onJump={jumpToText} />
+          </div>
+          <div className={clsx("min-h-0 flex-1", showAi ? "block" : "hidden")}>
+            <AiAssistPanel templateId={id} getEditor={() => editorRef.current} resumeText={parsed?.resume.text ?? latexToText(source)} />
           </div>
         </div>
 

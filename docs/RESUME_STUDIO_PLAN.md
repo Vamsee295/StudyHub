@@ -59,9 +59,17 @@ without depending on Overleaf or outside resume tools.
      passage length, valid roles), role-filter checks, and a guard that the guidance never tells students to invent.
      Add a case here whenever a real question is answered badly.
    - To extend the knowledge: add or edit a `.md` file, run `python -m pytest tests/test_resume_kb.py`.
-5. **AI resume assistant in the studio**: improve a selected bullet, write a summary, match a JD,
-   suggest one-page cuts. Always shown as a diff the student accepts or rejects; never silent edits;
-   never invents experience.
+5. **AI resume assistant in the studio**: done (`backend/app/ai/resume_assist.py`, route `POST /api/ai/resume/assist`,
+   UI `frontend/components/templates/AiAssistPanel.tsx`, `frontend/lib/resumeAi.ts`).
+   - Actions: improve a bullet (cursor line), shorten (a bullet, or the three longest), write the summary.
+   - The model only proposes. Each proposal is checked server-side against the student's own text and dropped if
+     it adds a number, a skill from the dictionary (including skills that appear only in the job description), a
+     stock claim ("scalable", "enhanced user experience"...), first person, or is unchanged/too long/not shorter.
+     `[placeholders]` in brackets are allowed; missing figures come back as questions in `notes`.
+   - Retrieval from the knowledge base supplies guidance and the sources are shown ("Guidance used").
+   - The student sees original and suggestion with a word diff and accepts or rejects each one; accepting edits
+     exactly that LaTeX line (escaped), Ctrl+Z undoes it, and a stale suggestion (line edited since) is refused.
+   - Tests: `backend/tests/test_resume_assist.py` drives the guard with a model that tries to invent facts.
 6. **Quality and deploy**: Render image now installs Tectonic and pre-fetches packages at build
    (`backend/Dockerfile`). Check Render memory/disk after deploy; move compile to its own service only
    if it competes with the API.

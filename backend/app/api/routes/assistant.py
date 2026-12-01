@@ -254,3 +254,18 @@ async def resume_bullet(body: BulletIn, user: Any = Depends(limited)):
     ]
     out = await _ask_json(msgs, BulletOut, max_tokens=600)
     return BulletOut(options=[o.strip() for o in out.options if o.strip()][:3])
+
+
+# ---------- Resume Studio assistant: proposals the student accepts or rejects ----------
+from app.ai.resume_assist import AssistIn, AssistOut, ModelOut, assist  # noqa: E402
+
+
+@router.post("/resume/assist", response_model=AssistOut)
+async def resume_assist(body: AssistIn, user: Any = Depends(limited)):
+    """Improve or shorten one bullet, or write a summary. Proposals that add numbers, skills or claims the student
+    did not state are dropped server-side; the studio shows the rest as a diff to accept or reject."""
+
+    async def ask(messages: list[dict[str, str]]) -> ModelOut:
+        return await _ask_json(messages, ModelOut, max_tokens=700)
+
+    return await assist(body, ask)
