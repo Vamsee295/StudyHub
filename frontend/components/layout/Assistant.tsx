@@ -7,6 +7,10 @@ import { Loader2, MessageCircleQuestion, SendHorizontal, Trash2, X } from "lucid
 import { clsx } from "clsx";
 import { aiApi, type ChatMessage, type ChatReply } from "@/lib/api/ai";
 import { getAuthToken } from "@/lib/api/client";
+import { useAiPrefs } from "@/lib/prefs";
+
+export const AI_CHAT_STORAGE_KEY = "studyhub_ai_turns_v1";
+export const AI_CHAT_CLEAR_EVENT = "studyhub:ai-clear";
 
 /** Inline markdown the assistant uses: **bold**, *italic*, `code`, [text](/path). Built as React nodes, never HTML. */
 function inline(text: string): ReactNode[] {
@@ -111,17 +115,54 @@ const suggestionsFor = (path: string) =>
 
 type Turn = ChatMessage & { sources?: ChatReply["sources"] };
 
+const MODE_LABELS = {
+  socratic: "Socratic",
+  interviewer: "Interviewer",
+  detailed: "Detailed",
+} as const;
+
+function readStoredTurns(): Turn[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = sessionStorage.getItem(AI_CHAT_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 /** "Ask StudyHub": a chat panel that answers from StudyHub's own lessons (backend RAG) and links to them. */
 export function Assistant() {
   const pathname = usePathname();
+  const [aiPrefs] = useAiPrefs();
   const [open, setOpen] = useState(false);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] = useState<Turn[]>(() => (aiPrefs.persistChat ? readStoredTurns() : []));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!aiPrefs.persistChat) {
+      try { sessionStorage.removeItem(AI_CHAT_STORAGE_KEY); } catch {}
+      return;
+    }
+    try {
+      sessionStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(turns.slice(-20)));
+    } catch {}
+  }, [turns, aiPrefs.persistChat]);
+
+  useEffect(() => {
+    const onClear = () => {
+      setTurns([]);
+      try { sessionStorage.removeItem(AI_CHAT_STORAGE_KEY); } catch {}
+    };
+    window.addEventListener(AI_CHAT_CLEAR_EVENT, onClear);
+    return () => window.removeEventListener(AI_CHAT_CLEAR_EVENT, onClear);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -155,7 +196,8 @@ export function Assistant() {
     try {
       const r = await aiApi.chat(
         next.map(({ role, content }) => ({ role, content })),
-        pathname
+        pathname,
+        aiPrefs.mode
       );
       setTurns([...next, { role: "assistant", content: r.reply, sources: r.sources }]);
     } catch (e) {
@@ -193,11 +235,24 @@ export function Assistant() {
           <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-hair px-4 py-3">
             <div>
               <p className="label-cond text-[18px] leading-none">Ask StudyHub</p>
-              <p className="mt-1 font-mono text-[10.5px] uppercase tracking-wider text-mute">Answers from StudyHub lessons · AI can be wrong</p>
+              <p className="mt-1 font-mono text-[10.5px] uppercase tracking-wider text-mute">
+                {MODE_LABELS[aiPrefs.mode]} mode ·{" "}
+                <Link href="/settings?tab=assistant" onClick={() => setOpen(false)} className="underline hover:text-ink">
+                  Tune
+                </Link>
+              </p>
             </div>
             <div className="flex items-center gap-1">
               {turns.length > 0 && (
-                <button type="button" onClick={() => setTurns([])} aria-label="Clear conversation" className="tap rounded-lg p-2 text-mute hover:text-ink">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTurns([]);
+                    try { sessionStorage.removeItem(AI_CHAT_STORAGE_KEY); } catch {}
+                  }}
+                  aria-label="Clear conversation"
+                  className="tap rounded-lg p-2 text-mute hover:text-ink"
+                >
                   <Trash2 className="size-4" />
                 </button>
               )}

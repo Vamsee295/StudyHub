@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { DailyCard } from "@/components/learn/DailyCard";
 import { courseProgress } from "@/lib/learn/progress";
+import { getStoredProgress } from "@/lib/services/learnService";
+import { problemStorage } from "@/lib/problems/problemStorage";
 import { PageHeader, Section, Progress } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { dashboardApi } from "@/lib/api/dashboard";
@@ -92,6 +94,20 @@ export default function DashboardPage() {
   const [studyPrefs] = useStudyPrefs();
   const hiringNews = !studyPrefs.mutedNotifications.includes("PLACEMENT_UPDATE");
 
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+  const dayStartMs = startOfDay.getTime();
+  const todayProblems = Object.values(problemStorage.getSolvedAt()).filter((t) => t >= dayStartMs).length;
+  const todayLessons = Object.values(getStoredProgress()).filter(
+    (p) => p.status === "completed" && p.updatedAt && Date.parse(p.updatedAt) >= dayStartMs
+  ).length;
+  const driveDaysLeft = (() => {
+    if (!studyPrefs.driveDate) return null;
+    const targetMs = Date.parse(`${studyPrefs.driveDate}T00:00:00`);
+    if (!Number.isFinite(targetMs)) return null;
+    return Math.ceil((targetMs - dayStartMs) / 86_400_000);
+  })();
+
   const toggleTask = async (taskId: number) => {
     setData((prev: any) => {
       if (!prev?.today_plan?.tasks) return prev;
@@ -158,6 +174,34 @@ export default function DashboardPage() {
 
         <aside className="flex min-w-0 flex-col gap-6">
           <DailyCard />
+
+          <section className="rounded-2xl border-[1.5px] border-hair bg-card p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="eyebrow">Daily goals</h3>
+              <Link href="/settings?tab=learning" className="font-mono text-[11px] uppercase tracking-wider text-accent-ink hover:underline">
+                Edit
+              </Link>
+            </div>
+            <div className="space-y-3.5">
+              <Progress
+                value={Math.min(100, (todayProblems / Math.max(1, studyPrefs.dailyProblemGoal)) * 100)}
+                label={`Problems · ${todayProblems}/${studyPrefs.dailyProblemGoal}`}
+              />
+              <Progress
+                value={Math.min(100, (todayLessons / Math.max(1, studyPrefs.dailyLessonGoal)) * 100)}
+                label={`Lessons · ${todayLessons}/${studyPrefs.dailyLessonGoal}`}
+              />
+            </div>
+            {driveDaysLeft !== null && (
+              <p className="mt-4 border-t-[1.5px] border-hair pt-3 font-mono text-[11.5px] uppercase tracking-wider text-ink">
+                {driveDaysLeft > 0
+                  ? `${driveDaysLeft} day${driveDaysLeft === 1 ? "" : "s"} to placement drive`
+                  : driveDaysLeft === 0
+                    ? "Target placement drive is today"
+                    : "Target placement drive passed"}
+              </p>
+            )}
+          </section>
 
           <section className="rounded-2xl border-[1.5px] border-hair bg-card p-5">
             <h3 className="eyebrow mb-3">Today&apos;s plan</h3>

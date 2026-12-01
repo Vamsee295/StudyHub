@@ -106,6 +106,12 @@ export interface ReviewItem { id: string; box: number; due: number }
 
 const DAY = 86_400_000;
 export const BOX_INTERVAL_DAYS = [0, 0, 1, 3, 7, 14, 30]; // index = box (1..6); box 1 = due now
+export const ACCELERATED_INTERVAL_DAYS = [0, 0, 1, 2, 4, 7, 14];
+
+export function getActiveIntervals(): number[] {
+  const pref = read<{ reviewPace?: string }>("sh-study", {});
+  return pref?.reviewPace === "accelerated" ? ACCELERATED_INTERVAL_DAYS : BOX_INTERVAL_DAYS;
+}
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -132,19 +138,26 @@ export const getReviewItems = (subject: string) => read<ReviewItem[]>(reviewKey(
 
 // Leitner scheduling: a wrong answer goes to box 1 (due now); a right answer moves up a box.
 // Leaving the last box with a right answer retires the item.
-export function schedule(items: ReviewItem[], id: string, correct: boolean, now = Date.now()): ReviewItem[] {
+export function schedule(
+  items: ReviewItem[],
+  id: string,
+  correct: boolean,
+  now = Date.now(),
+  intervals: number[] = BOX_INTERVAL_DAYS
+): ReviewItem[] {
   const existing = items.find((x) => x.id === id);
   const rest = items.filter((x) => x.id !== id);
-  if (!correct) return [...rest, { id, box: 1, due: now + BOX_INTERVAL_DAYS[1] * DAY }];
+  if (!correct) return [...rest, { id, box: 1, due: now + intervals[1] * DAY }];
   if (!existing) return rest;                       // right on first sight: nothing to review
   const box = existing.box + 1;
-  if (box >= BOX_INTERVAL_DAYS.length) return rest; // mastered
-  return [...rest, { id, box, due: now + BOX_INTERVAL_DAYS[box] * DAY }];
+  if (box >= intervals.length) return rest; // mastered
+  return [...rest, { id, box, due: now + intervals[box] * DAY }];
 }
 
 export function recordAnswers(subject: string, results: { id: string; correct: boolean }[], now = Date.now()) {
   let items = getReviewItems(subject);
-  for (const r of results) items = schedule(items, r.id, r.correct, now);
+  const intervals = getActiveIntervals();
+  for (const r of results) items = schedule(items, r.id, r.correct, now, intervals);
   write(reviewKey(subject), items);
 }
 

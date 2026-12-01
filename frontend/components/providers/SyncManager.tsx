@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { flush, pull, setSyncEnabled } from "@/lib/sync/userSync";
+import { initSettingsSync } from "@/lib/settingsSync";
 
 const REFOCUS_PULL_MS = 60_000;
 
@@ -20,6 +21,7 @@ export function SyncManager() {
     }
     if (!userId) return;
 
+    const stopSettings = initSettingsSync();
     let lastPull = Date.now();
     void pull();
 
@@ -32,6 +34,7 @@ export function SyncManager() {
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      stopSettings();
       void flush();
     };
   }, [userId, loading]);

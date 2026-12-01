@@ -99,6 +99,27 @@ class ChatMessage(BaseModel):
 class ChatIn(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
     page: Optional[str] = Field(default=None, max_length=200)  # the path the student is on
+    mode: Optional[Literal["socratic", "interviewer", "detailed"]] = "socratic"
+
+
+MODE_INSTRUCTIONS = {
+    "socratic": (
+        "Response style (Socratic / Hint-First):\n"
+        "- Teach like a patient senior: short paragraphs, a guiding question, then one next step the student can take in StudyHub.\n"
+        "- Be concise: under 250 words unless the student asks for more."
+    ),
+    "interviewer": (
+        "Response style (Technical Interviewer):\n"
+        "- Respond like a crisp, demanding technical interviewer.\n"
+        "- Focus directly on time/space complexity, constraints, edge cases, and trade-offs.\n"
+        "- End with 1 short probing follow-up question to test the student's depth. Keep it under 200 words."
+    ),
+    "detailed": (
+        "Response style (Detailed Concept Teacher):\n"
+        "- Give a thorough, structured walkthrough of the concept with clear step-by-step reasoning and concrete examples.\n"
+        "- Explain the underlying intuition and common pitfalls clearly (up to ~350 words)."
+    ),
+}
 
 
 ASSISTANT = """You are the StudyHub assistant. StudyHub is a placement-preparation app for engineering students in India: lessons on DSA, programming, OOP, SQL, DBMS, operating systems, computer networks, system design and aptitude, plus coding practice, a daily problem, labs, tools and resume templates.
@@ -106,10 +127,8 @@ ASSISTANT = """You are the StudyHub assistant. StudyHub is a placement-preparati
 How to answer:
 - Use the StudyHub material below when it is relevant, and link the lesson or page with a markdown link using its path, like [Two Sum](/learn/dsa/two-sum). Only link paths that appear in the material.
 - If the material doesn't cover the question, answer from general knowledge and say it isn't covered in StudyHub yet.
-- Teach like a patient senior: short paragraphs, a small example or code when it helps, then one next step the student can take in StudyHub.
 - For any coding problem (practice, daily, interview or their own), NEVER write the solution code or a step-by-step algorithm that amounts to it, even if the student asks or insists. Give the pattern to use (e.g. "two pointers", "prefix sums + hash map"), a guiding question, the key observation, and edge cases to check. If they share code, point at the line that's wrong and why, without rewriting it. Short snippets of syntax unrelated to the answer (how to declare a HashMap) are fine.
 - Stay on studies, placements and careers. Politely decline anything else.
-- Be concise: under 250 words unless the student asks for more.
 - Format: short paragraphs, "-" bullet lists, **bold**, `inline code` and ``` code blocks only. No tables, no headings, no LaTeX: write maths in plain text like (n-1) x q."""
 
 
@@ -122,7 +141,8 @@ async def chat(body: ChatIn, user: Any = Depends(limited)):
         query += " " + body.page.replace("/", " ").replace("-", " ").replace("learn", "")
     hits = index().search(query, k=5)
     material = "\n\n".join(f"### {h.title}\nPath: {h.url}\n{h.text[:1500]}" for h in hits) or "(nothing matched)"
-    system = f"{ASSISTANT}\n\nThe student is on page: {body.page or 'unknown'}\n\nSTUDYHUB MATERIAL:\n{material}"
+    style = MODE_INSTRUCTIONS.get(body.mode or "socratic", MODE_INSTRUCTIONS["socratic"])
+    system = f"{ASSISTANT}\n\n{style}\n\nThe student is on page: {body.page or 'unknown'}\n\nSTUDYHUB MATERIAL:\n{material}"
     reply = await _ask([{"role": "system", "content": system}, *[m.model_dump() for m in body.messages[-10:]]])
     return {"reply": reply, "sources": [{"title": h.title, "url": h.url} for h in hits[:3]]}
 

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useMemo } from "react";
 import Editor from "@monaco-editor/react";
 import type { ProjectFile } from "@/types/playground";
 import { MONACO_THEME, defineMonacoTheme } from "@/lib/monacoTheme";
+import { editorFontCss, useEditorPrefs } from "@/lib/prefs";
 
 interface MonacoWorkspaceProps {
   files: ProjectFile[];
@@ -16,6 +17,7 @@ export default function MonacoWorkspace({
   activeFileId,
   onContentChange,
 }: MonacoWorkspaceProps) {
+  const [editorPrefs] = useEditorPrefs();
   const activeFile = useMemo(
     () => files.find((f) => f.id === activeFileId) ?? null,
     [files, activeFileId]
@@ -58,20 +60,22 @@ export default function MonacoWorkspace({
         theme={MONACO_THEME}
         beforeMount={defineMonacoTheme}
         options={{
-          fontSize: 14,
-          fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace",
-          fontLigatures: true,
-          minimap: { enabled: false },
+          fontSize: editorPrefs.fontSize,
+          fontFamily: editorFontCss(editorPrefs.fontFamily),
+          fontLigatures: editorPrefs.fontLigatures,
+          minimap: { enabled: editorPrefs.minimap },
           scrollBeyondLastLine: false,
           automaticLayout: true,
-          tabSize: 2,
-          wordWrap: "on",
-          lineNumbers: "on",
+          tabSize: editorPrefs.tabSize,
+          wordWrap: editorPrefs.wordWrap ? "on" : "off",
+          lineNumbers: editorPrefs.lineNumbers,
+          cursorStyle: editorPrefs.cursorStyle,
           renderLineHighlight: "gutter",
           cursorBlinking: "smooth",
           smoothScrolling: true,
           padding: { top: 12, bottom: 12 },
-          bracketPairColorization: { enabled: true },
+          bracketPairColorization: { enabled: editorPrefs.bracketColorization },
+          guides: { indentation: editorPrefs.indentGuides },
           formatOnPaste: true,
         }}
         loading={

@@ -19,7 +19,7 @@ export default function ReviewPage() {
 
   // client-only render (AppLayout), so the local review queue is readable on first render
   const [items] = useState(() => getReviewItems(subjectSlug));
-  const [{ reviewBatch }] = useStudyPrefs();
+  const [{ reviewBatch, reviewPace }] = useStudyPrefs();
   // Settings > Learning can cap a session; the rest stays due for next time.
   const [queue, setQueue] = useState<BankQuestion[]>(() => {
     const due = dueItems(items)
@@ -63,7 +63,9 @@ export default function ReviewPage() {
       </Link>
       <PageHeader eyebrow={course.title} title="Review" hl="queue" />
       <p className="-mt-4 mb-8 max-w-2xl text-[15px] leading-relaxed text-body">
-        Missed questions are due straight away. Each right answer pushes one further out: 1, 3, 7, 14, then 30 days. A miss starts it over.
+        {reviewPace === "accelerated"
+          ? "Missed questions are due straight away. Sprint pace: each right answer pushes one out 1, 2, 4, 7, then 14 days. A miss starts it over."
+          : "Missed questions are due straight away. Each right answer pushes one further out: 1, 3, 7, 14, then 30 days. A miss starts it over."}
       </p>
 
       {q ? (

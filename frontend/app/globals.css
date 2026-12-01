@@ -44,6 +44,16 @@ html[data-theme="dark"] {
   --night: #0b0a09;
   color-scheme: dark;
 }
+html[data-dots="crisp"] {
+  --dots: rgb(25 22 20 / 0.16);
+}
+html.theme-dark[data-dots="crisp"],
+html[data-theme="dark"][data-dots="crisp"] {
+  --dots: rgb(245 239 230 / 0.11);
+}
+html[data-dots="off"] {
+  --dots: transparent;
+}
 :root {
   --body: color-mix(in oklab, var(--ink) 78%, transparent);
   --mute: color-mix(in oklab, var(--ink) 62%, transparent); /* 4.9:1 on cards: AA for small text */

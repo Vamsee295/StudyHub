@@ -38,6 +38,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${fonts} theme-paper`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Code editor fonts under their real family names, so Monaco can use the choice made in Settings > Coding.
+            (next/font renames its families, so the JetBrains Mono above is not addressable by name.) */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@400;600&family=Fira+Code:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        />
       </head>
       <body className="antialiased">
         <Providers>{children}</Providers>

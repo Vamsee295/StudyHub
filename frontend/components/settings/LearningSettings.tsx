@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { clsx } from "clsx";
-import { EDITOR_DEFAULTS, useEditorPrefs, useStudyPrefs, type EditorPrefs } from "@/lib/prefs";
+import { EDITOR_DEFAULTS, editorFontCss, useEditorPrefs, useStudyPrefs, type EditorFontFamily, type EditorPrefs } from "@/lib/prefs";
 import { clearReviewQueues } from "@/lib/learn/study";
 import { askConfirm } from "@/components/ui/AskDialog";
 import { buttonClass } from "@/components/ui/Button";
@@ -52,18 +52,50 @@ function Row({ title, hint, children }: { title: string; hint: string; children:
   );
 }
 
-/** Code editor defaults for the problem set. Saved on this device. */
+const fontFamilies: { id: EditorFontFamily; label: string }[] = [
+  { id: "JetBrains Mono", label: "JetBrains Mono" },
+  { id: "Fira Code", label: "Fira Code" },
+  { id: "Cascadia Code", label: "Cascadia Code" },
+  { id: "monospace", label: "System" },
+];
+
+const lineNumberOptions: { id: EditorPrefs["lineNumbers"]; label: string }[] = [
+  { id: "on", label: "Standard" },
+  { id: "relative", label: "Relative" },
+  { id: "off", label: "Off" },
+];
+
+const cursorOptions: { id: EditorPrefs["cursorStyle"]; label: string }[] = [
+  { id: "line", label: "Line" },
+  { id: "block", label: "Block" },
+  { id: "underline", label: "Underline" },
+];
+
+/** Code editor defaults for the problem set, SQL lab, and web IDE. Saved to your account and synced across your devices. */
 export function CodingSettings() {
   const [prefs, setPrefs] = useEditorPrefs();
   return (
     <div className="space-y-6">
       <div>
         <h2 className="display text-[32px]">Coding</h2>
-        <p className="mt-1 text-sm text-body">Defaults for the problem editor. Saved on this device.</p>
+        <p className="mt-1 text-sm text-body">Defaults for the problem editor, SQL Lab, and Web IDE. Saved to your account and synced across your devices.</p>
       </div>
 
       <Row title="Default language" hint="New problems open in this language. You can still switch per problem.">
         <Segmented label="Default language" value={prefs.language} options={languages} onChange={(language) => setPrefs({ language })} />
+      </Row>
+
+      <Row title="Editor font" hint="Monospace typeface used across code editors.">
+        <select
+          value={prefs.fontFamily}
+          onChange={(e) => setPrefs({ fontFamily: e.target.value as EditorFontFamily })}
+          aria-label="Editor font"
+          className="h-9 cursor-pointer rounded-xl border-[1.5px] border-hair bg-card px-3 text-[14px] font-medium text-ink focus:border-accent"
+        >
+          {fontFamilies.map((f) => (
+            <option key={f.id} value={f.id}>{f.label}</option>
+          ))}
+        </select>
       </Row>
 
       <Row title="Editor font size" hint={`${prefs.fontSize}px`}>
@@ -82,6 +114,38 @@ export function CodingSettings() {
       <Row title="Tab size" hint="Spaces inserted for one indent.">
         <Segmented label="Tab size" value={prefs.tabSize} options={[{ id: 2, label: "2" }, { id: 4, label: "4" }]} onChange={(tabSize) => setPrefs({ tabSize })} />
       </Row>
+
+      <Row title="Line numbers" hint="Relative numbers show distance from your cursor.">
+        <Segmented label="Line numbers" value={prefs.lineNumbers} options={lineNumberOptions} onChange={(lineNumbers) => setPrefs({ lineNumbers })} />
+      </Row>
+
+      <Row title="Cursor style" hint="Shape of the text cursor inside the editor.">
+        <Segmented label="Cursor style" value={prefs.cursorStyle} options={cursorOptions} onChange={(cursorStyle) => setPrefs({ cursorStyle })} />
+      </Row>
+
+      <label className="flex cursor-pointer items-center justify-between gap-4 border-t-[1.5px] border-hair pt-5">
+        <span>
+          <span className="block font-semibold">Font ligatures</span>
+          <span className="block text-[13px] text-mute">Combines operators like <span className="font-mono">!=</span>, <span className="font-mono">=&gt;</span>, and <span className="font-mono">&lt;=</span> into single glyphs.</span>
+        </span>
+        <input type="checkbox" checked={prefs.fontLigatures} onChange={(e) => setPrefs({ fontLigatures: e.target.checked })} className="size-5 shrink-0 cursor-pointer accent-ink" />
+      </label>
+
+      <label className="flex cursor-pointer items-center justify-between gap-4 border-t-[1.5px] border-hair pt-5">
+        <span>
+          <span className="block font-semibold">Bracket pair colorization</span>
+          <span className="block text-[13px] text-mute">Colors matching brackets so nested blocks are easier to scan.</span>
+        </span>
+        <input type="checkbox" checked={prefs.bracketColorization} onChange={(e) => setPrefs({ bracketColorization: e.target.checked })} className="size-5 shrink-0 cursor-pointer accent-ink" />
+      </label>
+
+      <label className="flex cursor-pointer items-center justify-between gap-4 border-t-[1.5px] border-hair pt-5">
+        <span>
+          <span className="block font-semibold">Indentation guides</span>
+          <span className="block text-[13px] text-mute">Draws subtle vertical lines along each indent level.</span>
+        </span>
+        <input type="checkbox" checked={prefs.indentGuides} onChange={(e) => setPrefs({ indentGuides: e.target.checked })} className="size-5 shrink-0 cursor-pointer accent-ink" />
+      </label>
 
       <label className="flex cursor-pointer items-center justify-between gap-4 border-t-[1.5px] border-hair pt-5">
         <span>
@@ -103,9 +167,16 @@ export function CodingSettings() {
         <pre
           aria-label="Preview"
           className="overflow-x-auto rounded-xl bg-night p-4 font-mono text-[#f5efe6]"
-          style={{ fontSize: prefs.fontSize, lineHeight: 1.7, tabSize: prefs.tabSize, whiteSpace: prefs.wordWrap ? "pre-wrap" : "pre" }}
+          style={{
+            fontSize: prefs.fontSize,
+            fontFamily: editorFontCss(prefs.fontFamily),
+            fontVariantLigatures: prefs.fontLigatures ? "normal" : "none",
+            lineHeight: 1.7,
+            tabSize: prefs.tabSize,
+            whiteSpace: prefs.wordWrap ? "pre-wrap" : "pre",
+          }}
         >
-          {`for (int i = 0; i < n; i++) {\n\tif (nums[i] == target) return i;  // a long comment to show how wrapping behaves in the editor\n}`}
+          {`for (int i = 0; i <= n; i++) {\n\tif (nums[i] != target) continue;  // long comment => checks wrapping, ligatures & tabs\n\treturn i;\n}`}
         </pre>
         <button type="button" onClick={() => setPrefs(EDITOR_DEFAULTS)} className="mt-3 text-[13px] font-semibold text-accent-ink hover:underline">
           Reset to defaults
@@ -176,7 +247,19 @@ const batches = [
   { id: 50, label: "50" },
 ];
 
-/** Study behaviour and notification choices. Saved on this device. */
+const paceOptions = [
+  { id: "standard", label: "Standard (1–30d)" },
+  { id: "accelerated", label: "Sprint (1–14d)" },
+] as const;
+
+const goalCounts = [
+  { id: 1, label: "1" },
+  { id: 2, label: "2" },
+  { id: 3, label: "3" },
+  { id: 5, label: "5" },
+];
+
+/** Study behaviour, daily goals and notification choices. Saved to your account and synced across your devices. */
 export function StudySettings() {
   const [prefs, setPrefs] = useStudyPrefs();
   const muted = new Set(prefs.mutedNotifications);
@@ -199,8 +282,48 @@ export function StudySettings() {
     <div className="space-y-8">
       <div>
         <h2 className="display text-[32px]">Learning</h2>
-        <p className="mt-1 text-sm text-body">How lessons, reviews and notifications behave. Saved on this device.</p>
+        <p className="mt-1 text-sm text-body">Daily targets, spaced review pace and notifications. Saved to your account and synced across your devices.</p>
       </div>
+
+      <section className="space-y-5">
+        <h3 className="eyebrow">Daily goals &amp; timeline</h3>
+        <Row title="Problems per day" hint="Shown in your dashboard daily goal tracker.">
+          <Segmented
+            label="Daily problem goal"
+            value={prefs.dailyProblemGoal}
+            options={goalCounts}
+            onChange={(dailyProblemGoal) => setPrefs({ dailyProblemGoal })}
+          />
+        </Row>
+        <Row title="Lessons per day" hint="Minimum lessons you aim to complete daily.">
+          <Segmented
+            label="Daily lesson goal"
+            value={prefs.dailyLessonGoal}
+            options={goalCounts}
+            onChange={(dailyLessonGoal) => setPrefs({ dailyLessonGoal })}
+          />
+        </Row>
+        <Row title="Target placement drive" hint="Optional date for your upcoming campus or off-campus drive.">
+          <div className="flex items-center gap-2">
+            <input
+              type="date"
+              value={prefs.driveDate || ""}
+              onChange={(e) => setPrefs({ driveDate: e.target.value })}
+              aria-label="Target placement drive date"
+              className="h-9 rounded-xl border-[1.5px] border-hair bg-card px-3 text-[14px] text-ink focus:border-accent"
+            />
+            {prefs.driveDate && (
+              <button
+                type="button"
+                onClick={() => setPrefs({ driveDate: "" })}
+                className="text-[13px] font-semibold text-mute hover:text-ink"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </Row>
+      </section>
 
       <section className="space-y-5">
         <h3 className="eyebrow">Lessons</h3>
@@ -215,6 +338,14 @@ export function StudySettings() {
 
       <section className="space-y-5">
         <h3 className="eyebrow">Review queue</h3>
+        <Row title="Spaced repetition pace" hint="Sprint repeats missed questions faster for upcoming interviews.">
+          <Segmented
+            label="Spaced repetition pace"
+            value={prefs.reviewPace}
+            options={[...paceOptions]}
+            onChange={(reviewPace) => setPrefs({ reviewPace })}
+          />
+        </Row>
         <Row title="Questions per review session" hint="The rest stay due for your next session.">
           <Segmented label="Questions per review session" value={prefs.reviewBatch} options={batches} onChange={(reviewBatch) => setPrefs({ reviewBatch })} />
         </Row>

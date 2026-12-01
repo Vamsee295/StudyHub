@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { clsx } from "clsx";
 import { Check } from "lucide-react";
-import { useTheme, type Theme } from "@/lib/theme";
+import { applyTheme, useTheme, type DotGrid, type Theme } from "@/lib/theme";
+import { DOT_GRID_KEY } from "@/lib/theme-script";
 import { READING_SCALE, useReadingSize, type ReadingSize } from "@/lib/prefs";
 
 const options: { id: Theme; label: string; hint: string; swatch: [string, string, string] }[] = [
@@ -18,15 +20,45 @@ const sizes: { id: ReadingSize; label: string }[] = [
   { id: "xl", label: "Extra large" },
 ];
 
-/** Theme, reading size + motion. Saved on this device (localStorage), applied before first paint by THEME_SCRIPT. */
+const dotOptions: { id: DotGrid; label: string }[] = [
+  { id: "subtle", label: "Subtle" },
+  { id: "crisp", label: "Crisp" },
+  { id: "off", label: "Off" },
+];
+
+function applyDotGridFallback(g: DotGrid) {
+  try {
+    localStorage.setItem(DOT_GRID_KEY, g);
+  } catch {}
+  document.documentElement.setAttribute("data-dots", g);
+  applyTheme();
+}
+
+/** Theme, dot grid, reading size + motion. Saved on this device (localStorage), applied before first paint by THEME_SCRIPT. */
 export function AppearanceSettings() {
-  const { theme, setTheme, reduceMotion, setReduceMotion } = useTheme();
+  const { theme, setTheme, dotGrid, setDotGrid, reduceMotion, setReduceMotion } = useTheme();
   const [readingSize, setReadingSize] = useReadingSize();
+  const [fallbackGrid, setFallbackGrid] = useState<DotGrid>(() => {
+    try {
+      return (localStorage.getItem(DOT_GRID_KEY) as DotGrid) || "subtle";
+    } catch {
+      return "subtle";
+    }
+  });
+  const activeDotGrid: DotGrid = dotGrid ?? fallbackGrid;
+  const updateDotGrid = (g: DotGrid) => {
+    if (typeof setDotGrid === "function") {
+      setDotGrid(g);
+      return;
+    }
+    setFallbackGrid(g);
+    applyDotGridFallback(g);
+  };
   return (
     <div className="space-y-8">
       <div>
         <h2 className="display text-[32px]">Appearance</h2>
-        <p className="mt-1 text-sm text-body">Saved on this device.</p>
+        <p className="mt-1 text-sm text-body">Saved to your account and synced across your devices.</p>
       </div>
 
       <fieldset>
@@ -88,6 +120,29 @@ export function AppearanceSettings() {
         <p className="mt-3 rounded-xl bg-paper-2 px-4 py-3 text-[16px] leading-relaxed" style={{ zoom: READING_SCALE[readingSize] }}>
           A variable is a named storage location that holds a value your program can read and change.
         </p>
+      </fieldset>
+
+      <fieldset className="border-t-[1.5px] border-hair pt-6">
+        <legend className="sr-only">Paper dot grid</legend>
+        <p className="font-semibold">Paper dot grid</p>
+        <p className="mb-3 text-[13px] text-mute">Controls the subtle dot matrix texture on the page background.</p>
+        <div role="radiogroup" aria-label="Paper dot grid" className="inline-flex flex-wrap gap-1 rounded-xl border-[1.5px] border-hair p-1">
+          {dotOptions.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              role="radio"
+              aria-checked={activeDotGrid === d.id}
+              onClick={() => updateDotGrid(d.id)}
+              className={clsx(
+                "label-cond rounded-lg px-3 py-1.5 text-[15px] transition-colors",
+                activeDotGrid === d.id ? "bg-ink text-paper" : "text-ink/70 hover:bg-ink/[0.06] hover:text-ink"
+              )}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
       </fieldset>
 
       <label className="flex cursor-pointer items-center justify-between gap-4 border-t-[1.5px] border-hair pt-6">

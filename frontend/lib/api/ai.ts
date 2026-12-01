@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import type { ResumeDoc } from '@/lib/resume';
+import type { AiMode } from '@/lib/prefs';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -29,7 +30,8 @@ export const aiApi = {
     return apiClient.post('/ai/generate-plan', {});
   },
   status: (): Promise<AiStatus> => apiClient.get('/ai/status'),
-  chat: (messages: ChatMessage[], page?: string): Promise<ChatReply> => apiClient.post('/ai/chat', { messages, page }),
+  chat: (messages: ChatMessage[], page?: string, mode?: AiMode): Promise<ChatReply> =>
+    apiClient.post('/ai/chat', { messages, page, mode }),
   resumeBuild: async (details: string, template: ResumeDoc): Promise<ResumeResult> => {
     const r: ResumeResult = await apiClient.post('/ai/resume/build', { details, template });
     return { ...r, doc: clean(r.doc) };

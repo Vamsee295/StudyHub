@@ -24,18 +24,29 @@ const RULES: [RegExp, Strategy][] = [
   [/^studyhub_problem_notes_v1$/, "lww"],
   [/^studyhub_problem_statuses$/, "union-statuses"],
   [/^studyhub_problem_solved_at$/, "union-solved-at"],
+  [/^studyhub_settings_v1$/, "lww"],
   [/^pathward_tracked_companies_list$/, "lww"],
 ];
 const strategyFor = (key: string) => RULES.find(([re]) => re.test(key))?.[1];
 
 const META_KEY = "studyhub_sync_meta_v1";         // { [key]: last local change, ms }
 const PROGRESS_KEY = "studyhub_learn_progress_v2";  // learnService's lesson progress cache
+const LAST_SYNC_KEY = "studyhub_last_sync_at";
 export const SYNCED_EVENT = "studyhub:synced";
+export const SYNC_STATUS_EVENT = "studyhub:sync-status";
 const PUSH_DELAY_MS = 2000;
 
 let enabled = false;                 // true only while a user is signed in
+let isSyncing = false;
+let lastSyncError: string | null = null;
 const dirty = new Set<string>();
 let timer: ReturnType<typeof setTimeout> | null = null;
+
+function emitStatus() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SYNC_STATUS_EVENT));
+  }
+}
 
 function readJSON<T>(key: string, fallback: T): T {
   try {
@@ -59,8 +70,12 @@ function setMeta(key: string, t: number) {
 export function markChanged(key: string) {
   if (typeof window === "undefined" || !strategyFor(key)) return;
   setMeta(key, Date.now());
-  if (!enabled) return;           // signed out: kept locally, pushed on next sign-in
+  if (!enabled) {
+    emitStatus();
+    return;           // signed out: kept locally, pushed on next sign-in
+  }
   dirty.add(key);
+  emitStatus();
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => { void flush(); }, PUSH_DELAY_MS);
 }
@@ -81,12 +96,20 @@ export async function flush() {
   if (!enabled || !dirty.size) return;
   const keys = [...dirty];
   dirty.clear();
+  isSyncing = true;
+  lastSyncError = null;
+  emitStatus();
   const m = meta();
   try {
     const results = await push(keys.map((key) => ({ key, value: readJSON(key, null), updated_at: m[key] ?? Date.now() })));
     adoptNewer(results);
-  } catch {
+    writeRaw(LAST_SYNC_KEY, Date.now());
+  } catch (err) {
     keys.forEach((k) => dirty.add(k));   // retry on the next change or pull
+    lastSyncError = err instanceof Error ? err.message : "Sync failed";
+  } finally {
+    isSyncing = false;
+    emitStatus();
   }
 }
 
@@ -186,6 +209,9 @@ let pulling: Promise<void> | null = null;
 export function pull(): Promise<void> {
   if (!enabled) return Promise.resolve();
   pulling ??= (async () => {
+    isSyncing = true;
+    lastSyncError = null;
+    emitStatus();
     try {
       const res: { items: Item[]; learn_progress: ServerProgress } = await apiClient.get("/sync");
       const server = new Map(res.items.map((i) => [i.key, i]));
@@ -235,11 +261,15 @@ export function pull(): Promise<void> {
       if (progress.changed) { writeRaw(PROGRESS_KEY, progress.merged); changed = true; }
 
       if (toPush.length) adoptNewer(await push(toPush));
+      writeRaw(LAST_SYNC_KEY, Date.now());
       if (changed) notify();
-    } catch {
+    } catch (err) {
       // Offline or signed out on the server: local data stays as it is; the next pull retries.
+      lastSyncError = err instanceof Error ? err.message : "Could not reach sync server";
     } finally {
+      isSyncing = false;
       pulling = null;
+      emitStatus();
     }
   })();
   return pulling;
@@ -304,5 +334,177 @@ export function setSyncEnabled(userId: string | null): boolean {
     return !!owner || restored;
   } catch {
     return false; // storage blocked: nothing local to protect
+  } finally {
+    emitStatus();
   }
+}
+
+export interface SyncStatusSnapshot {
+  enabled: boolean;
+  isSyncing: boolean;
+  pendingCount: number;
+  lastSyncAt: number | null;
+  error: string | null;
+}
+
+const SERVER_SNAPSHOT: SyncStatusSnapshot = {
+  enabled: false,
+  isSyncing: false,
+  pendingCount: 0,
+  lastSyncAt: null,
+  error: null,
+};
+
+let cachedSnapshot: SyncStatusSnapshot = SERVER_SNAPSHOT;
+
+function computeSnapshot(): SyncStatusSnapshot {
+  if (typeof window === "undefined") return SERVER_SNAPSHOT;
+  const lastSyncAt = readJSON<number | null>(LAST_SYNC_KEY, null);
+  return {
+    enabled,
+    isSyncing,
+    pendingCount: dirty.size,
+    lastSyncAt: typeof lastSyncAt === "number" ? lastSyncAt : null,
+    error: lastSyncError,
+  };
+}
+
+export function getSyncStatus(): SyncStatusSnapshot {
+  const next = computeSnapshot();
+  if (
+    next.enabled === cachedSnapshot.enabled &&
+    next.isSyncing === cachedSnapshot.isSyncing &&
+    next.pendingCount === cachedSnapshot.pendingCount &&
+    next.lastSyncAt === cachedSnapshot.lastSyncAt &&
+    next.error === cachedSnapshot.error
+  ) {
+    return cachedSnapshot;
+  }
+  cachedSnapshot = next;
+  return cachedSnapshot;
+}
+
+export function subscribeSyncStatus(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onUpdate = () => listener();
+  window.addEventListener(SYNC_STATUS_EVENT, onUpdate);
+  window.addEventListener(SYNCED_EVENT, onUpdate);
+  return () => {
+    window.removeEventListener(SYNC_STATUS_EVENT, onUpdate);
+    window.removeEventListener(SYNCED_EVENT, onUpdate);
+  };
+}
+
+/** Immediately pushes any pending changes and pulls updates from the server. */
+export async function forceSync(): Promise<{ ok: boolean; error?: string }> {
+  if (!enabled) {
+    return { ok: false, error: "Sign in to sync with your account." };
+  }
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  await flush();
+  await pull();
+  if (lastSyncError) {
+    return { ok: false, error: lastSyncError };
+  }
+  return { ok: true };
+}
+
+const SAFE_PREF_KEYS = new Set([
+  "sh-theme",
+  "sh-reduce-motion",
+  "sh-dot-grid",
+  "sh-reading-size",
+  "sh-editor",
+  "sh-study",
+  "sh-ai",
+]);
+
+/** Validates and merges an exported StudyHub JSON backup into local storage and schedules sync. */
+export function importBackup(rawPayload: unknown): { ok: true; restoredKeys: number } | { ok: false; error: string } {
+  if (typeof window === "undefined") return { ok: false, error: "Import is only available in the browser." };
+  if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) {
+    return { ok: false, error: "This file does not look like a StudyHub export." };
+  }
+  const obj = rawPayload as Record<string, unknown>;
+  const device = obj.device;
+  if (!device || typeof device !== "object" || Array.isArray(device)) {
+    return { ok: false, error: "Missing device data in backup file." };
+  }
+
+  let restoredKeys = 0;
+  for (const [key, val] of Object.entries(device as Record<string, unknown>)) {
+    if (!key || /token|session/i.test(key) || key === META_KEY || key === LAST_SYNC_KEY || key === OWNER_KEY || key.startsWith(VAULT_PREFIX)) {
+      continue;
+    }
+
+    if (SAFE_PREF_KEYS.has(key)) {
+      if (typeof val === "string") localStorage.setItem(key, val);
+      else if (val !== null && val !== undefined) writeRaw(key, val);
+      restoredKeys++;
+      continue;
+    }
+
+    if (!isAccountKey(key)) continue;
+
+    if (key === PROGRESS_KEY && val && typeof val === "object" && !Array.isArray(val)) {
+      const current = readJSON<LocalProgress>(PROGRESS_KEY, {});
+      const incoming = val as LocalProgress;
+      const merged = { ...current };
+      for (const [slug, item] of Object.entries(incoming)) {
+        if (!item || typeof item !== "object") continue;
+        const prev = merged[slug];
+        const incTime = item.updatedAt ? Date.parse(item.updatedAt) : 0;
+        const prevTime = prev?.updatedAt ? Date.parse(prev.updatedAt) : 0;
+        if (!prev || (item.status === "completed" && prev.status !== "completed") || incTime > prevTime || (item.progress ?? 0) > (prev.progress ?? 0)) {
+          merged[slug] = item;
+        }
+      }
+      writeRaw(PROGRESS_KEY, merged);
+      restoredKeys++;
+      continue;
+    }
+
+    const strategy = strategyFor(key);
+    if (strategy && strategy !== "lww") {
+      const current = readJSON<unknown>(key, null);
+      const merged =
+        strategy === "union-statuses"
+          ? mergeStatuses(current as Statuses | null, val as Statuses | null)
+          : strategy === "union-solved-at"
+            ? mergeSolvedAt(current as Record<string, number> | null, val as Record<string, number> | null)
+            : strategy === "union-submissions"
+              ? mergeSubmissions(current as Submission[] | null, val as Submission[] | null)
+              : strategy === "union-tests"
+                ? mergeTests(current as Attempt[] | null, val as Attempt[] | null)
+                : strategy === "union-daily-code"
+                  ? mergeDailyCode(current as Record<string, DailyCodeEntry> | null, val as Record<string, DailyCodeEntry> | null)
+                  : mergeDaily(current as Record<string, DailyEntry> | null, val as Record<string, DailyEntry> | null);
+      writeRaw(key, merged);
+      markChanged(key);
+      restoredKeys++;
+      continue;
+    }
+
+    if (val !== null && val !== undefined) {
+      if (typeof val === "string") localStorage.setItem(key, val);
+      else writeRaw(key, val);
+      if (strategy === "lww") markChanged(key);
+      restoredKeys++;
+    }
+  }
+
+  if (restoredKeys === 0) {
+    return { ok: false, error: "No StudyHub data entries were found in this file." };
+  }
+
+  // Bundle the restored preferences into the synced settings key before notify(), or notify() would reload the old bundle over them.
+  window.dispatchEvent(new Event("studyhub:pref-changed"));
+  notify();
+  window.dispatchEvent(new Event("studyhub:prefs-hydrated"));  // refresh anything showing the restored preferences
+  emitStatus();
+  if (enabled) void flush();
+  return { ok: true, restoredKeys };
 }

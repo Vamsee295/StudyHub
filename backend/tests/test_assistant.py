@@ -13,8 +13,10 @@ class _User:
 
 class _Fake:
     provider_name, default_model = "fake", "m"
+    last_system = ""
 
     async def generate(self, messages, **_):
+        self.last_system = messages[0]["content"]
         assert "/learn/dsa/" in messages[0]["content"], "lesson material should be in the system prompt"
         return "See [Two Sum](/learn/dsa/two-sum-lesson)", {}
 
@@ -31,12 +33,17 @@ def test_retrieval_finds_lessons_and_app_pages():
 
 def test_routes(monkeypatch):
     app.dependency_overrides[get_current_user] = lambda: _User()
-    monkeypatch.setattr(assistant, "get_ai_provider", lambda: _Fake())
+    fake = _Fake()
+    monkeypatch.setattr(assistant, "get_ai_provider", lambda: fake)
     assistant._calls.clear()
     c = TestClient(app)
     try:
         r = c.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "two sum hash map"}]})
         assert r.status_code == 200 and r.json()["sources"]
+        assert "Socratic" in fake.last_system
+        r_int = c.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "two sum hash map"}], "mode": "interviewer"})
+        assert r_int.status_code == 200 and "Technical Interviewer" in fake.last_system
+        assistant._calls.clear()
         doc = {"name": "S", "sections": []}
         assert c.post("/api/ai/resume/build", json={"details": "B.Tech student at XYZ, built a todo app", "template": doc}).json()["doc"]["name"] == "A"
         assert c.post("/api/ai/resume/tailor", json={"doc": doc, "job": "Frontend developer"}).status_code == 200

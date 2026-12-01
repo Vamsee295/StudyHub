@@ -2,24 +2,27 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Code2, Database, Download, Keyboard, Lock, LogOut, MonitorSmartphone, Sun, User } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Code2, Database, Keyboard, Lock, LogOut, MonitorSmartphone, Sparkles, Sun, User } from "lucide-react";
 import { clsx } from "clsx";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useProfile } from "@/components/providers/ProfileProvider";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
+import { AiSettings } from "@/components/settings/AiSettings";
+import { DataSettings } from "@/components/settings/DataSettings";
 import { PageHeader } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { askConfirm } from "@/components/ui/AskDialog";
-import { DeleteAccount, PasswordForm } from "@/components/settings/AccountSecurity";
+import { PasswordForm } from "@/components/settings/AccountSecurity";
 import { CodingSettings, ShortcutsSettings, StudySettings } from "@/components/settings/LearningSettings";
 
-type TabType = "account" | "appearance" | "learning" | "coding" | "shortcuts" | "password" | "data";
+type TabType = "account" | "appearance" | "learning" | "coding" | "assistant" | "shortcuts" | "password" | "data";
 
 const tabs: { id: TabType; name: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "account", name: "Account", icon: User },
   { id: "appearance", name: "Appearance", icon: Sun },
   { id: "learning", name: "Learning", icon: BookOpenCheck },
   { id: "coding", name: "Coding", icon: Code2 },
+  { id: "assistant", name: "AI Assistant", icon: Sparkles },
   { id: "shortcuts", name: "Shortcuts", icon: Keyboard },
   { id: "password", name: "Password", icon: Lock },
   { id: "data", name: "Your data", icon: Database },
@@ -33,50 +36,6 @@ export default function SettingsPage() {
     const t = new URLSearchParams(window.location.search).get("tab");
     return tabs.some((x) => x.id === t) ? (t as TabType) : "account";
   });
-
-  // Profile plus everything StudyHub keeps on this device (progress, notes, bookmarks, review queue,
-  // preferences). Sign-in tokens are left out so the file is safe to keep or share.
-  const exportData = () => {
-    const device: Record<string, unknown> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)!;
-      if (/^sb-.*-auth-token/.test(k) || /token|session/i.test(k)) continue;
-      const v = localStorage.getItem(k);
-      try {
-        device[k] = JSON.parse(v ?? "null");
-      } catch {
-        device[k] = v;
-      }
-    }
-    const payload = { exportedAt: new Date().toISOString(), profile, device };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `studyhub_export_${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
-  };
-
-  // Signs out and wipes this browser's StudyHub data. It does not delete the account on the server.
-  const signOutAndClear = async () => {
-    const ok = await askConfirm("Sign out and clear this device?", {
-      body: "Your local progress, notes and settings on this browser are removed. Your account itself is not deleted.",
-      ok: "Sign out and clear",
-      danger: true,
-    });
-    if (!ok) return;
-    try {
-      const { supabase } = await import("@/lib/supabase/client");
-      await supabase.auth.signOut();
-    } catch {}
-    document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
-    document.cookie = "onboarding-complete=; path=/; max-age=0; SameSite=Lax";
-    localStorage.clear();
-    sessionStorage.clear();
-    window.location.replace("/login");
-  };
 
   // Ends the session on every browser and phone, e.g. after signing in on a shared computer.
   const signOutEverywhere = async () => {
@@ -162,6 +121,7 @@ export default function SettingsPage() {
           {activeTab === "appearance" && <AppearanceSettings />}
           {activeTab === "learning" && <StudySettings />}
           {activeTab === "coding" && <CodingSettings />}
+          {activeTab === "assistant" && <AiSettings />}
           {activeTab === "shortcuts" && <ShortcutsSettings />}
 
           {activeTab === "password" && (
@@ -171,30 +131,7 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {activeTab === "data" && (
-            <div className="space-y-8">
-              <h2 className="display text-[32px]">Your data</h2>
-              <div className="flex flex-col justify-between gap-3 border-t-[1.5px] border-hair pt-5 sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="font-semibold">Download your data</h3>
-                  <p className="max-w-prose text-[14px] text-body">Your profile plus the progress, notes, bookmarks, review queue and settings stored on this device, as one JSON file. Sign-in tokens are not included.</p>
-                </div>
-                <button onClick={exportData} className={buttonClass("secondary", "sm")}>
-                  <Download className="size-4" /> Export JSON
-                </button>
-              </div>
-              <div className="flex flex-col justify-between gap-3 border-t-[1.5px] border-hair pt-5 sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="font-semibold">Sign out and clear this device</h3>
-                  <p className="max-w-prose text-[14px] text-body">Removes StudyHub&apos;s local data from this browser. Your account stays.</p>
-                </div>
-                <button onClick={signOutAndClear} className={buttonClass("danger", "sm")}>
-                  <LogOut className="size-4" /> Sign out and clear
-                </button>
-              </div>
-              <DeleteAccount email={user?.email} />
-            </div>
-          )}
+          {activeTab === "data" && <DataSettings email={user?.email} profile={profile} />}
         </section>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEditorPrefs } from "@/lib/prefs";
+import { editorFontCss, useEditorPrefs } from "@/lib/prefs";
 import { useState, useCallback, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -794,7 +794,12 @@ export function ProblemWorkspace({
                   fontSize: editorPrefs.fontSize,
                   tabSize: editorPrefs.tabSize,
                   wordWrap: editorPrefs.wordWrap ? "on" : "off",
-                  fontFamily: "JetBrains Mono, monospace",
+                  fontFamily: editorFontCss(editorPrefs.fontFamily),
+                  fontLigatures: editorPrefs.fontLigatures,
+                  bracketPairColorization: { enabled: editorPrefs.bracketColorization },
+                  guides: { indentation: editorPrefs.indentGuides },
+                  lineNumbers: editorPrefs.lineNumbers,
+                  cursorStyle: editorPrefs.cursorStyle,
                   lineHeight: Math.round(editorPrefs.fontSize * 1.7),
                   padding: { top: 16 },
                   scrollBeyondLastLine: false,

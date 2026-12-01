@@ -25,12 +25,14 @@ import SQLFileExplorer from "./SQLFileExplorer";
 import SQLSchemaExplorer from "./SQLSchemaExplorer";
 import SQLResults from "./SQLResults";
 import { MONACO_THEME, defineMonacoTheme } from "@/lib/monacoTheme";
+import { editorFontCss, useEditorPrefs } from "@/lib/prefs";
 import "../playground/WebIDE.css"; // Reuse IDE layout classes if possible, or we define custom styles
 
 // Helper to generate IDs
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
 export default function SQLLab() {
+  const [editorPrefs] = useEditorPrefs();
   const [mounted, setMounted] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
   
@@ -489,9 +491,16 @@ export default function SQLLab() {
                 onChange={handleEditorChange}
                 onMount={(editor) => { editorRef.current = editor; }}
                 options={{ 
-                  minimap: { enabled: false }, 
-                  fontSize: 13, 
-                  wordWrap: "on", 
+                  minimap: { enabled: editorPrefs.minimap }, 
+                  fontSize: editorPrefs.fontSize, 
+                  fontFamily: editorFontCss(editorPrefs.fontFamily),
+                  fontLigatures: editorPrefs.fontLigatures,
+                  tabSize: editorPrefs.tabSize,
+                  wordWrap: editorPrefs.wordWrap ? "on" : "off", 
+                  bracketPairColorization: { enabled: editorPrefs.bracketColorization },
+                  guides: { indentation: editorPrefs.indentGuides },
+                  lineNumbers: editorPrefs.lineNumbers,
+                  cursorStyle: editorPrefs.cursorStyle,
                   padding: { top: 16 },
                   scrollBeyondLastLine: false,
                   renderWhitespace: "selection"
