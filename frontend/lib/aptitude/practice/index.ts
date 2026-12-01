@@ -8,6 +8,8 @@ import { diGenerators } from "./di";
 import { CS_BANKS, csBank } from "./cs";
 import { dsaGenerators } from "./dsa";
 import { pfGenerators } from "./pf";
+import { CURATED } from "./curated";
+import { curatedSet } from "./curated/types";
 
 export type { PracticeQ } from "./core";
 
@@ -20,7 +22,9 @@ export function practiceFor(course: string, lesson: string): PracticeQ[] {
   const key = `${course}/${lesson}`;
   if (cache.has(key)) return cache.get(key)!;
   let set: PracticeQ[] = [];
-  if (course === "quantitative-aptitude" && quantGenerators[lesson]) set = buildSet(key, quantGenerators[lesson]);
+  // hand-written, individually verified questions replace the older set for a lesson once it has been rebuilt
+  if (CURATED[key]) set = curatedSet(key, CURATED[key]);
+  else if (course === "quantitative-aptitude" && quantGenerators[lesson]) set = buildSet(key, quantGenerators[lesson]);
   else if (course === "logical-reasoning" && reasoningGenerators[lesson]) set = buildSet(key, reasoningGenerators[lesson]);
   else if (course === "logical-reasoning" && verbalBanks[lesson]) set = bankSet(key, verbalBanks[lesson]);
   else if (course === "verbal-ability" && verbalBanks[lesson]) set = bankSet(key, verbalBanks[lesson], 45);

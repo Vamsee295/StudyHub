@@ -2,6 +2,7 @@
 // a valid answer index, an explanation, and a balance of answer positions.
 // Usage: npx tsx scripts/check-practice.ts [--show slug]
 import assert from "node:assert/strict";
+import { CURATED } from "../lib/aptitude/practice/curated";
 import { practiceFor, PRACTICE_COURSES } from "../lib/aptitude/practice/index";
 import { getCourseBySlug } from "../lib/data/courses/index";
 import { CS_BANKS } from "../lib/aptitude/practice/cs";
@@ -24,7 +25,7 @@ for (const course of PRACTICE_COURSES) {
   for (const m of c!.modules) for (const l of m.lessons) {
     const set = practiceFor(course, l.slug);
     lessons++;
-    if (set.length < (course in CS_BANKS ? 15 : 20)) thin.push(`${course}/${l.slug} (${set.length})`);
+    if (set.length < (CURATED[`${course}/${l.slug}`] ? 10 : course in CS_BANKS ? 15 : 20)) thin.push(`${course}/${l.slug} (${set.length})`);
     const ids = new Set<string>();
     for (const q of set) {
       const where = `${course}/${l.slug}: ${q.q.slice(0, 60)}`;

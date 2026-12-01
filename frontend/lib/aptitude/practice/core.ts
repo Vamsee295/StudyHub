@@ -19,7 +19,24 @@ export interface PracticeQ {
   options: string[]; // four, shuffled
   answer: number; // index into options
   explanation: string; // the worked solution
+  // Set on curated questions (see ./curated): what kind of question it is and what it teaches.
+  type?: QuestionType;
+  subtopic?: string;
+  objective?: string; // what the student can do after answering it
+  source?: string; // provenance, e.g. "Original" or "Original, pattern from the GATE CSE syllabus"
 }
+
+export type QuestionType =
+  | "conceptual"
+  | "application"
+  | "scenario"
+  | "numerical"
+  | "code-output"
+  | "debugging"
+  | "logical"
+  | "analytical"
+  | "multi-step"
+  | "exam-pattern";
 
 /** A question before shuffling: the correct option first, then distractors. */
 export interface RawQ {

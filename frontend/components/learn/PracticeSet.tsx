@@ -46,14 +46,48 @@ export function PracticeSet({ course, lesson }: { course: string; lesson: string
   );
 }
 
+const TYPE_LABEL: Record<string, string> = {
+  conceptual: "Concept",
+  application: "Application",
+  scenario: "Scenario",
+  numerical: "Numerical",
+  "code-output": "Code output",
+  debugging: "Debugging",
+  logical: "Logical",
+  analytical: "Analytical",
+  "multi-step": "Multi-step",
+  "exam-pattern": "Exam pattern",
+};
+
+/** Text with `code` spans shown as inline code. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(`[^`]+`)/g).map((part, i) =>
+        part.startsWith("`") && part.endsWith("`") ? (
+          <code key={i} className="rounded bg-card px-1 py-0.5 font-mono text-[0.9em]">
+            {part.slice(1, -1)}
+          </code>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 function Question({ q, n, pick, onPick }: { q: PracticeQ; n: number; pick?: number; onPick: (i: number) => void }) {
   const done = pick !== undefined;
   return (
     <li className="rounded-xl border-[1.5px] border-hair bg-paper p-3">
       <p className="font-mono text-[11px] uppercase tracking-wider text-mute">
         Q{n} · {q.level}
+        {q.type && ` · ${TYPE_LABEL[q.type] ?? q.type}`}
+        {q.subtopic && ` · ${q.subtopic}`}
       </p>
-      <p className="mt-1 whitespace-pre-wrap text-[15px]">{q.q}</p>
+      <p className="mt-1 whitespace-pre-wrap text-[15px]">
+        <Rich text={q.q} />
+      </p>
       {q.code && <pre className="mt-2 overflow-x-auto rounded-lg border-[1.5px] border-hair bg-card p-3 font-mono text-[13px] leading-relaxed">{q.code}</pre>}
       {q.data && <DataView data={q.data} />}
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -72,6 +106,12 @@ function Question({ q, n, pick, onPick }: { q: PracticeQ; n: number; pick?: numb
         <p className={clsx("mt-2 flex gap-1.5 text-[13.5px]", pick === q.answer ? "text-note" : "text-danger")}>
           {pick === q.answer ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <XCircle className="mt-0.5 size-4 shrink-0" />}
           <span className="text-body">{q.explanation}</span>
+        </p>
+      )}
+      {done && (q.objective || q.source) && (
+        <p className="mt-2 border-t-[1.5px] border-hair pt-2 text-[12.5px] text-mute">
+          {q.objective && <span>You can now: {q.objective.charAt(0).toLowerCase() + q.objective.slice(1)}. </span>}
+          {q.source && <span>Source: {q.source}.</span>}
         </p>
       )}
     </li>
