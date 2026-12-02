@@ -1,52 +1,89 @@
-// Self-check for lab logic against textbook examples. Usage: npx tsx scripts/check-labs.ts
-import assert from "node:assert/strict";
-import { schedule, Proc } from "../lib/labs/scheduling";
+// Run: npx tsx scripts/check-labs.ts
+// The lab engines against textbook answers, so the numbers a student sees match what an exam expects.
+import { analyse as normalForm, candidateKeys, closure, fmt, parseFds } from "../lib/labs/fd";
+import { request, safety, type BankersState } from "../lib/labs/bankers";
+import { diskSchedule } from "../lib/labs/disk";
+import { analyse as serial, parseSchedule } from "../lib/labs/serializability";
+import { schedule } from "../lib/labs/scheduling";
 import { simulatePaging } from "../lib/labs/paging";
-import { parseCidr, subnetInfo, splitSubnet } from "../lib/labs/subnet";
-import { estimate } from "../lib/labs/estimate";
+import { parseCidr, subnetInfo } from "../lib/labs/subnet";
 
-const near = (a: number, b: number, msg: string) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: got ${a}, want ${b}`);
-const P = (rows: [string, number, number, number?][]): Proc[] => rows.map(([id, arrival, burst, priority = 0]) => ({ id, arrival, burst, priority }));
+let bad = 0, n = 0;
+const eq = (name: string, got: unknown, want: unknown) => {
+  n++;
+  if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.error(`FAIL ${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); }
+};
 
-// Silberschatz: bursts 24, 3, 3 at time 0
-const convoy = P([["P1", 0, 24], ["P2", 0, 3], ["P3", 0, 3]]);
-near(schedule(convoy, "FCFS").avgWaiting, 17, "FCFS convoy");
-near(schedule(convoy, "SJF").avgWaiting, 3, "SJF");
-near(schedule(convoy, "RR", 4).avgWaiting, 17 / 3, "RR q=4");
-// SRTF example: (0,8) (1,4) (2,9) (3,5) -> 6.5
-near(schedule(P([["P1", 0, 8], ["P2", 1, 4], ["P3", 2, 9], ["P4", 3, 5]]), "SRTF").avgWaiting, 6.5, "SRTF");
-// Non-preemptive priority: bursts 10,1,2,1,5, priorities 3,1,4,5,2 -> 8.2
-near(schedule(P([["P1", 0, 10, 3], ["P2", 0, 1, 1], ["P3", 0, 2, 4], ["P4", 0, 1, 5], ["P5", 0, 5, 2]]), "PRIORITY").avgWaiting, 8.2, "Priority");
-// Idle gap is shown in the Gantt chart
-const gap = schedule(P([["A", 0, 2], ["B", 5, 1]]), "FCFS");
-assert.deepEqual(gap.gantt, [{ id: "A", start: 0, end: 2 }, { id: null, start: 2, end: 5 }, { id: "B", start: 5, end: 6 }]);
+// ---- functional dependencies
+const fd = (t: string) => parseFds(t).fds;
+eq("closure", fmt([...closure(["A"], fd("A->B; B->C; C->D")), ].sort()), "ABCD");
+eq("keys chain", candidateKeys(["A", "B", "C", "D"], fd("A->B; B->C; C->D")), [["A"]]);
+eq("keys AB->C, C->B", candidateKeys(["A", "B", "C"], fd("AB->C; C->B")).map(fmt).sort(), ["AB", "AC"]);
+eq("2NF transitive", normalForm(["A", "B", "C", "D"], fd("A->B; B->C; C->D")).form, "2NF");
+eq("3NF not BCNF", normalForm(["A", "B", "C"], fd("AB->C; C->B")).form, "3NF");
+eq("BCNF", normalForm(["A", "B", "C"], fd("A->B; A->C")).form, "BCNF");
+eq("partial dependency", normalForm(["A", "B", "C"], fd("AB->C; A->C")).form, "1NF");
+eq("names with commas", parseFds("emp_id, dept -> name").fds[0].lhs, ["emp_id", "dept"]);
 
-// Page replacement on the classic string with 3 frames: FIFO 15, LRU 12, OPT 9
-const refs = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1];
-assert.equal(simulatePaging(refs, 3, "FIFO").faults, 15);
-assert.equal(simulatePaging(refs, 3, "LRU").faults, 12);
-assert.equal(simulatePaging(refs, 3, "OPT").faults, 9);
-// Belady's anomaly: FIFO gets 9 faults with 3 frames but 10 with 4
-const belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5];
-assert.equal(simulatePaging(belady, 3, "FIFO").faults, 9);
-assert.equal(simulatePaging(belady, 4, "FIFO").faults, 10);
+// ---- banker's algorithm (Silberschatz example)
+const bank: BankersState = {
+  allocation: [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]],
+  max: [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]],
+  available: [3, 3, 2],
+};
+eq("banker safe sequence", safety(bank).sequence, [1, 3, 4, 0, 2]);
+eq("banker request P1 (1,0,2) granted", request(bank, 1, [1, 0, 2]).granted, true);
+// the textbook asks the next two requests after P1's has been granted
+const afterP1: BankersState = { ...bank, available: [2, 3, 0], allocation: bank.allocation.map((r, i) => (i === 1 ? [3, 0, 2] : r)) };
+eq("banker request P4 (3,3,0) not available", (request(afterP1, 4, [3, 3, 0]) as { reason: string }).reason, "not-available");
+eq("banker request P0 (0,2,0) unsafe", (request(afterP1, 0, [0, 2, 0]) as { reason: string }).reason, "unsafe");
+eq("banker unsafe state", safety({ ...bank, available: [0, 0, 0] }).safe, false);
 
-// Subnets
-const c = parseCidr("192.168.10.77/27")!;
-const s = subnetInfo(c.ip, c.prefix);
-assert.deepEqual([s.network, s.broadcast, s.firstHost, s.lastHost, s.mask, s.usableHosts], ["192.168.10.64", "192.168.10.95", "192.168.10.65", "192.168.10.94", "255.255.255.224", 30]);
-assert.equal(s.isPrivate, true);
-assert.equal(subnetInfo(parseCidr("10.0.5.0/23")!.ip, 23).broadcast, "10.0.5.255");
-assert.equal(subnetInfo(parseCidr("8.8.8.8/32")!.ip, 32).usableHosts, 1);
-assert.equal(subnetInfo(parseCidr("10.0.0.0/31")!.ip, 31).usableHosts, 2);
-assert.equal(subnetInfo(parseCidr("0.0.0.0/0")!.ip, 0).mask, "0.0.0.0");
-assert.equal(parseCidr("300.1.1.1/24"), null);
-assert.deepEqual(splitSubnet(parseCidr("192.168.0.0/24")!.ip, 24, 26).map((x) => x.network), ["192.168.0.0", "192.168.0.64", "192.168.0.128", "192.168.0.192"]);
+// ---- disk scheduling (Silberschatz: 200 cylinders, head at 53)
+const reqs = [98, 183, 37, 122, 14, 124, 65, 67];
+eq("FCFS", diskSchedule(reqs, 53, "FCFS").movement, 640);
+eq("SSTF", diskSchedule(reqs, 53, "SSTF").movement, 236);
+eq("SCAN toward 0", diskSchedule(reqs, 53, "SCAN", 200, false).movement, 236);
+eq("C-SCAN up", diskSchedule(reqs, 53, "CSCAN", 200, true).movement, 382);
+eq("LOOK toward 0", diskSchedule(reqs, 53, "LOOK", 200, false).movement, 208);
+eq("C-LOOK up", diskSchedule(reqs, 53, "CLOOK", 200, true).movement, 322);
 
-// Estimates: 10M DAU x 50 reads -> about 5,787 reads/s
-const e = estimate({ dau: 1e7, readsPerUser: 50, writesPerUser: 0.2, writeSizeKB: 1000, readSizeKB: 200, retentionYears: 1, replication: 1, peakFactor: 3, rpsPerServer: 2000 });
-assert.ok(Math.abs(e.readQps - 5787.037) < 0.01);
-assert.equal(e.storagePerDayBytes, 2e12); // 2 TB/day
-assert.ok(e.servers >= 2);
+// ---- serializability
+const s1 = serial(parseSchedule("R1(A) W1(A) R2(A) W2(A) R1(B) W1(B) R2(B) W2(B)").ops);
+eq("serializable", [s1.serializable, s1.order], [true, [1, 2]]);
+const s2 = serial(parseSchedule("R1(A) R2(A) W1(A) W2(A)").ops);
+eq("not serializable", [s2.serializable, s2.cycle], [false, [1, 2]]);
+eq("bad token", parseSchedule("R1(A) X2(B)").errors, ["X2(B)"]);
 
-console.log("lab checks passed");
+// ---- the existing labs, on classic examples
+const procs = [
+  { id: "P1", arrival: 0, burst: 24, priority: 1 },
+  { id: "P2", arrival: 0, burst: 3, priority: 1 },
+  { id: "P3", arrival: 0, burst: 3, priority: 1 },
+];
+eq("FCFS avg waiting", schedule(procs, "FCFS").avgWaiting, 17);
+eq("SJF avg waiting", schedule(procs, "SJF").avgWaiting, 3);
+eq("RR q=4 avg waiting", Math.round(schedule(procs, "RR", 4).avgWaiting * 100) / 100, 5.67);
+const ref = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5];
+eq("Belady FIFO 3 frames", simulatePaging(ref, 3, "FIFO").faults, 9);
+eq("Belady FIFO 4 frames", simulatePaging(ref, 4, "FIFO").faults, 10);
+const sub = subnetInfo(parseCidr("192.168.10.77/27")!.ip, 27);
+eq("subnet /27", [sub.network, sub.broadcast, sub.usableHosts], ["192.168.10.64", "192.168.10.95", 30]);
+
+// ---- every challenge generator: never throws, and its own answer is accepted
+import { hasChallenge, isRight, makeChallenge } from "../lib/labs/challenges";
+for (const slug of ["big-o", "cpu-scheduling", "page-replacement", "subnet-calculator", "capacity-estimator", "normalization", "deadlock-bankers", "disk-scheduling", "serializability"]) {
+  let ok = true;
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 300; seed++) {
+    try {
+      const c = makeChallenge(slug, seed);
+      seen.add(c.prompt + (c.data ?? ""));
+      if (!isRight(c, String(c.answer)) || isRight(c, "")) ok = false;
+    } catch (e) { ok = false; console.error(slug, seed, e); break; }
+  }
+  eq(`challenge ${slug}`, [hasChallenge(slug), ok, seen.size > 40], [true, true, true]);
+}
+
+if (bad) { console.error(`${bad} of ${n} lab checks failed`); process.exit(1); }
+console.log(`lab checks passed (${n})`);

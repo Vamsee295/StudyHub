@@ -52,7 +52,7 @@ export default function PageReplacementLab() {
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
           <h2 className="text-[12px] font-bold uppercase tracking-wider text-ink">Step by step</h2>
           <p className="text-[14px] text-ink tabular-nums">
-            <strong>{run.faults}</strong> faults, {refs.length - run.faults} hits
+            <strong>{run.faults}</strong> {run.faults === 1 ? "fault" : "faults"}, {refs.length - run.faults} {refs.length - run.faults === 1 ? "hit" : "hits"}
             {refs.length > 0 && <> · fault rate {((100 * run.faults) / refs.length).toFixed(0)}%</>}
           </p>
         </div>

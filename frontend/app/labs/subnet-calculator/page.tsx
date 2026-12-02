@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LabShell, cardCls, inputCls } from "@/components/labs/LabShell";
 import { subnetContent } from "@/components/labs/theory/SubnetTheory";
 import { parseCidr, splitSubnet, subnetInfo } from "@/lib/labs/subnet";
+import { num, plural } from "@/lib/labs/format";
 
 const toBinary = (ip: string) => ip.split(".").map((o) => Number(o).toString(2).padStart(8, "0")).join(".");
 
@@ -21,7 +22,7 @@ export default function SubnetLab() {
     ["Network address", info.network], ["Broadcast address", info.broadcast],
     ["First usable host", info.firstHost], ["Last usable host", info.lastHost],
     ["Subnet mask", `${info.mask}  (/${info.prefix})`], ["Wildcard mask", info.wildcard],
-    ["Total addresses", info.totalAddresses.toLocaleString()], ["Usable hosts", info.usableHosts.toLocaleString()],
+    ["Total addresses", num(info.totalAddresses)], ["Usable hosts", num(info.usableHosts)],
     ["Class (historical)", info.ipClass], ["Private (RFC 1918)", info.isPrivate ? "Yes" : "No"],
   ] : [];
 
@@ -33,7 +34,7 @@ export default function SubnetLab() {
           <input value={cidr} onChange={(e) => setCidr(e.target.value)} className={`${inputCls} font-mono`} spellCheck={false} autoComplete="off"
             aria-invalid={!parsed} aria-describedby="cidr-help" />
         </label>
-        <p id="cidr-help" className={`text-[12px] mt-1.5 ${parsed ? "text-mute" : "text-danger"}`}>
+        <p id="cidr-help" role={parsed ? undefined : "alert"} className={`text-[12px] mt-1.5 ${parsed ? "text-mute" : "text-danger"}`}>
           {parsed ? "For example 10.0.5.0/23 or 172.16.4.9/20." : "Enter four numbers from 0 to 255 and a prefix from 0 to 32, like 192.168.1.0/24."}
         </p>
       </section>
@@ -82,7 +83,7 @@ export default function SubnetLab() {
                 New prefix /
                 <input type="number" min={info.prefix} max={32} value={split} onChange={(e) => setSplitTo(Math.min(32, Math.max(info.prefix, Number(e.target.value) || info.prefix)))} className={`${inputCls} w-20`} />
               </label>
-              <span className="text-[13px] text-body tabular-nums">{totalSplits.toLocaleString()} subnets of {subnets[0]?.usableHosts.toLocaleString() ?? 0} usable hosts</span>
+              <span className="text-[13px] text-body tabular-nums">{plural(totalSplits, "subnet")} of {plural(subnets[0]?.usableHosts ?? 0, "usable host")}</span>
             </div>
             <div className="overflow-x-auto max-h-80">
               <table className="w-full text-left text-[13px] font-mono tabular-nums">
@@ -97,7 +98,7 @@ export default function SubnetLab() {
                 </tbody>
               </table>
             </div>
-            {totalSplits > subnets.length && <p className="text-[12px] text-mute mt-2">Showing the first {subnets.length} of {totalSplits.toLocaleString()}.</p>}
+            {totalSplits > subnets.length && <p className="text-[12px] text-mute mt-2">Showing the first {subnets.length} of {num(totalSplits)}.</p>}
           </section>
         </>
       )}

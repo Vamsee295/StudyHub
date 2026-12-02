@@ -20,6 +20,7 @@ const RULES: [RegExp, Strategy][] = [
   [/^studyhub_lesson_bookmarks_v1$/, "lww"],
   [/^studyhub_star_stories_v1$/, "lww"],
   [/^studyhub_aptitude_sessions_v1$/, "lww"],
+  [/^studyhub_lab_progress_v1$/, "lww"],
   [/^studyhub_interview_sessions_v1$/, "lww"],
   [/^studyhub_readiness_subjects_v1$/, "lww"],
   [/^studyhub_recent_tools_v1$/, "lww"],

@@ -65,7 +65,7 @@ const CLASSES: [string, (n: number) => number][] = [
   ["O(n log n)", (n) => n * Math.log2(n)],
   ["O(n²)", (n) => n * n],
 ];
-const fmt = (x: number) => Math.round(x).toLocaleString("en-IN");
+const fmt = (x: number) => Math.round(x).toLocaleString("en-US");
 
 function GrowthTable() {
   const sizes = [10, 1_000, 1_000_000];

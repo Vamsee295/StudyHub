@@ -4,6 +4,7 @@ import { useState } from "react";
 import { clsx } from "clsx";
 import { LabShell, cardCls, focusRing } from "@/components/labs/LabShell";
 import { bigOContent } from "@/components/labs/theory/BigOTheory";
+import { num } from "@/lib/labs/format";
 
 const OPS_PER_SEC = 1e8;
 const CLASSES = [
@@ -15,7 +16,7 @@ const CLASSES = [
   { label: "O(2ⁿ)", f: (n: number) => 2 ** Math.min(n, 1024), color: "var(--danger)" },
 ];
 
-const fmtOps = (x: number) => (x >= 1e15 ? x.toExponential(1) : Math.round(x).toLocaleString());
+const fmtOps = (x: number) => (x >= 1e15 ? x.toExponential(1) : num(Math.round(x)));
 function fmtTime(sec: number) {
   if (!isFinite(sec) || sec > 3.15e9) return "longer than a century";
   if (sec < 1e-6) return "under a microsecond";
@@ -44,7 +45,7 @@ export default function BigOLab() {
     <LabShell slug="big-o" content={bigOContent}>
       <section className={cardCls}>
         <label htmlFor="n" className="text-[13px] font-medium text-ink">
-          Input size n = <span className="font-mono tabular-nums">{n.toLocaleString()}</span>
+          Input size n = <span className="font-mono tabular-nums">{num(n)}</span>
         </label>
         <input id="n" type="range" min={0.3} max={7} step={0.1} value={exp} onChange={(e) => setExp(Number(e.target.value))}
           className="w-full mt-2 accent-accent" aria-valuetext={`n equals ${n}`} />
@@ -71,7 +72,7 @@ export default function BigOLab() {
               <text x={PAD - 6} y={y(10 ** e) + 4} textAnchor="end" fontSize="10" fill="var(--mute)">10^{e}</text>
             </g>
           ))}
-          <text x={W - PAD} y={H - 10} textAnchor="end" fontSize="10" fill="var(--mute)">n = {n.toLocaleString()}</text>
+          <text x={W - PAD} y={H - 10} textAnchor="end" fontSize="10" fill="var(--mute)">n = {num(n)}</text>
           <text x={PAD} y={H - 10} fontSize="10" fill="var(--mute)">1</text>
           {CLASSES.filter((c) => shown.has(c.label)).map((c) => (
             <polyline key={c.label} fill="none" stroke={c.color} strokeWidth="2.5" strokeLinejoin="round"
@@ -82,7 +83,7 @@ export default function BigOLab() {
       </section>
 
       <section className={cardCls}>
-        <h2 className="text-[12px] font-bold uppercase tracking-wider text-ink mb-3">At n = {n.toLocaleString()}, assuming 10⁸ operations per second</h2>
+        <h2 className="text-[12px] font-bold uppercase tracking-wider text-ink mb-3">At n = {num(n)}, assuming 10⁸ operations per second</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[14px]">
             <thead><tr className="border-b border-hair text-body"><th className="py-2 pr-4 font-semibold">Class</th><th className="py-2 pr-4 font-semibold">Operations</th><th className="py-2 pr-4 font-semibold">Time</th><th className="py-2 font-semibold">Fits a 1 s limit?</th></tr></thead>

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, BookOpen, Clock, GraduationCap, MousePointerClick } from "lucide-react";
 import { LABS } from "@/lib/labs/catalog";
-import { Check, type LabContent } from "@/components/labs/LabTheory";
+import type { LabContent } from "@/components/labs/LabTheory";
+import { LabChallenge, OpenTracker, TrackedCheck } from "@/components/labs/LabProgress";
+import { hasChallenge } from "@/lib/labs/challenges";
 
 /** Shared styles for lab controls and panels. */
 export const focusRing = "";
@@ -12,8 +14,10 @@ export const cardCls = "rounded-2xl border-[1.5px] border-hair bg-card p-5";
 export function LabShell({ slug, content, children }: { slug: string; content: LabContent; children: React.ReactNode }) {
   const lab = LABS.find((l) => l.slug === slug)!;
   const { Theory } = content;
+  const related = LABS.filter((l) => l.slug !== slug && l.course === lab.course);
   return (
     <div className="flex w-full max-w-5xl flex-col">
+      <OpenTracker slug={slug} />
       <Link href="/labs" className="mb-5 inline-flex items-center gap-1.5 self-start font-mono text-[12px] uppercase tracking-wider text-mute hover:text-ink">
         <ArrowLeft aria-hidden className="size-3.5" /> Labs
       </Link>
@@ -56,7 +60,7 @@ export function LabShell({ slug, content, children }: { slug: string; content: L
         <h2 id="check" className="display mb-5 text-[28px] md:text-[34px]">
           Check yourself
         </h2>
-        <Check items={content.check} />
+        <TrackedCheck slug={slug} items={content.check} />
       </section>
 
       <section id="visualizer" className="scroll-mt-6 border-t-[2.4px] border-line pt-8" aria-labelledby="viz">
@@ -73,10 +77,16 @@ export function LabShell({ slug, content, children }: { slug: string; content: L
           ))}
         </ol>
         <p className="mt-3 flex items-center gap-1.5 text-[13px] text-mute">
-          <MousePointerClick className="size-3.5" aria-hidden /> Everything updates as you type. Nothing is saved or sent anywhere.
+          <MousePointerClick className="size-3.5" aria-hidden /> Everything updates as you type. The numbers you enter stay on this page; which checks and practice questions you have done is saved to your account.
         </p>
         <div className="mt-6 flex flex-col gap-6">{children}</div>
       </section>
+
+      {hasChallenge(slug) && (
+        <div className="mt-10">
+          <LabChallenge slug={slug} />
+        </div>
+      )}
 
       <section className="mt-10 flex flex-col gap-3 border-t-[1.5px] border-hair pt-6">
         <h2 className="label-cond flex items-center gap-2 text-[20px]">
@@ -94,6 +104,20 @@ export function LabShell({ slug, content, children }: { slug: string; content: L
             </li>
           ))}
         </ul>
+        {related.length > 0 && (
+          <>
+            <h2 className="label-cond mt-4 text-[20px]">Next in {lab.course}</h2>
+            <ul className="flex flex-wrap gap-2">
+              {related.map((l) => (
+                <li key={l.slug}>
+                  <Link href={`/labs/${l.slug}`} className="inline-block rounded-full border-[1.5px] border-hair px-3.5 py-1 text-[14px] font-medium hover:border-line hover:text-accent-ink">
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </div>
   );

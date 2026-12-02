@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LineChart, Cpu, Layers, Network, Gauge, ArrowRight, BookOpen, CircleHelp, MousePointerClick } from "lucide-react";
+import { LineChart, Cpu, Layers, Network, Gauge, Table2, Lock, HardDrive, GitFork, ArrowRight, BookOpen, CircleHelp, MousePointerClick } from "lucide-react";
 import { LABS } from "@/lib/labs/catalog";
 import { PageHeader } from "@/components/ui/Page";
 import type { LabContent } from "@/components/labs/LabTheory";
@@ -8,19 +8,28 @@ import { cpuSchedulingContent } from "@/components/labs/theory/CpuSchedulingTheo
 import { pageReplacementContent } from "@/components/labs/theory/PageReplacementTheory";
 import { subnetContent } from "@/components/labs/theory/SubnetTheory";
 import { capacityContent } from "@/components/labs/theory/CapacityTheory";
+import { normalizationContent } from "@/components/labs/theory/NormalizationTheory";
+import { serializabilityContent } from "@/components/labs/theory/SerializabilityTheory";
+import { bankersContent } from "@/components/labs/theory/BankersTheory";
+import { diskContent } from "@/components/labs/theory/DiskTheory";
+import { LabStatus } from "@/components/labs/LabProgress";
 
-const ICONS = { chart: LineChart, cpu: Cpu, layers: Layers, network: Network, gauge: Gauge };
+const ICONS = { chart: LineChart, cpu: Cpu, layers: Layers, network: Network, gauge: Gauge, table: Table2, lock: Lock, disk: HardDrive, graph: GitFork };
 const CONTENT: Record<string, LabContent> = {
   "big-o": bigOContent,
   "cpu-scheduling": cpuSchedulingContent,
   "page-replacement": pageReplacementContent,
   "subnet-calculator": subnetContent,
   "capacity-estimator": capacityContent,
+  normalization: normalizationContent,
+  serializability: serializabilityContent,
+  "deadlock-bankers": bankersContent,
+  "disk-scheduling": diskContent,
 };
 
 const HOW = [
   { icon: BookOpen, title: "Learn the idea", body: "Plain-language theory from zero, with an everyday comparison, the key words and a worked example." },
-  { icon: CircleHelp, title: "Check yourself", body: "A few quick questions with answers you can reveal, so you know you've got it." },
+  { icon: CircleHelp, title: "Check yourself", body: "A few quick questions with answers you can reveal, so you know you've got it. Practice questions below the lab make a new problem each time." },
   { icon: MousePointerClick, title: "Play with it", body: "A visualizer at the end: change the inputs and watch the algorithm work step by step." },
 ];
 
@@ -72,7 +81,7 @@ export default function LabsIndex() {
                   </span>
                 </span>
                 <span className="label-cond mt-auto inline-flex items-center gap-1 pt-5 text-[16px]">
-                  Start from scratch <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+                  <LabStatus slug={l.slug} checks={c.check.length} /> <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>
             </li>
