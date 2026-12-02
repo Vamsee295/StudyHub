@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LabShell, cardCls, inputCls } from "@/components/labs/LabShell";
 import { subnetContent } from "@/components/labs/theory/SubnetTheory";
-import { parseCidr, splitSubnet, subnetInfo } from "@/lib/labs/subnet";
+import { parseCidr, splitSubnet, subnetInfo, vlsm, type VlsmNeed } from "@/lib/labs/subnet";
 import { num, plural } from "@/lib/labs/format";
 
 const toBinary = (ip: string) => ip.split(".").map((o) => Number(o).toString(2).padStart(8, "0")).join(".");
@@ -12,11 +12,18 @@ export default function SubnetLab() {
   const [cidr, setCidr] = useState("192.168.10.77/27");
   const parsed = parseCidr(cidr);
   const info = parsed ? subnetInfo(parsed.ip, parsed.prefix) : null;
+  const [needs, setNeeds] = useState<{ label: string; hosts: string }[]>([
+    { label: "Sales", hosts: "100" }, { label: "Engineering", hosts: "50" }, { label: "Support", hosts: "25" }, { label: "Lab", hosts: "10" },
+  ]);
   const [splitTo, setSplitTo] = useState(parsed ? Math.min(32, parsed.prefix + 2) : 26);
   // Keep the split prefix valid when the CIDR's own prefix changes.
   const split = parsed ? Math.min(32, Math.max(splitTo, parsed.prefix)) : splitTo;
   const subnets = parsed ? splitSubnet(parsed.ip, parsed.prefix, split) : [];
   const totalSplits = parsed ? 2 ** (split - parsed.prefix) : 0;
+
+  const vlsmInput: VlsmNeed[] = needs.map((n, i) => ({ label: n.label.trim() || `Group ${i + 1}`, hosts: /^\d+$/.test(n.hosts.trim()) ? Number(n.hosts) : 0 }));
+  const vlsmResult = parsed ? vlsm(parsed.ip, parsed.prefix, vlsmInput) : null;
+  const setNeed = (i: number, patch: Partial<{ label: string; hosts: string }>) => setNeeds((cur) => cur.map((n, k) => (k === i ? { ...n, ...patch } : n)));
 
   const rows: [string, string][] = info ? [
     ["Network address", info.network], ["Broadcast address", info.broadcast],
@@ -99,6 +106,45 @@ export default function SubnetLab() {
               </table>
             </div>
             {totalSplits > subnets.length && <p className="text-[12px] text-mute mt-2">Showing the first {subnets.length} of {num(totalSplits)}.</p>}
+          </section>
+
+          <section className={cardCls} aria-labelledby="vlsm-h">
+            <h2 id="vlsm-h" className="text-[12px] font-bold uppercase tracking-wider text-ink">VLSM: give each group the block it needs</h2>
+            <p className="mt-1 text-[13px] text-body">Uses the network above ({info.network}/{info.prefix}). Each group gets the smallest block that holds its hosts plus 2, largest first.</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {needs.map((n, i) => (
+                <li key={i} className="flex flex-wrap items-center gap-2">
+                  <input value={n.label} onChange={(e) => setNeed(i, { label: e.target.value })} aria-label={`Group ${i + 1} name`} className={`${inputCls} w-44`} placeholder={`Group ${i + 1}`} />
+                  <input value={n.hosts} onChange={(e) => setNeed(i, { hosts: e.target.value })} inputMode="numeric" aria-label={`Hosts needed by ${n.label || `group ${i + 1}`}`} className={`${inputCls} w-28 font-mono`} />
+                  <span className="text-[13px] text-mute">hosts</span>
+                  <button type="button" onClick={() => setNeeds((cur) => cur.filter((_, k) => k !== i))} disabled={needs.length <= 1} className="rounded-lg border-[1.5px] border-hair px-2.5 py-1 text-[12.5px] disabled:opacity-40" aria-label={`Remove ${n.label || `group ${i + 1}`}`}>Remove</button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={() => setNeeds((cur) => [...cur, { label: `Group ${cur.length + 1}`, hosts: "10" }])} disabled={needs.length >= 8} className="mt-2 rounded-lg border-[1.5px] border-hair px-3 py-1 text-[13px] font-medium disabled:opacity-40">+ Add a group</button>
+
+            {vlsmResult && vlsmResult.problem && <p role="alert" className="mt-3 text-[13.5px] text-danger">{vlsmResult.problem}</p>}
+            {vlsmResult && vlsmResult.allocations.length > 0 && (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-left text-[13px] font-mono tabular-nums">
+                  <thead><tr className="border-b border-hair font-sans text-body">{["Group", "Needs", "Block", "Network", "Usable range", "Broadcast", "Spare"].map((h) => <th key={h} className="py-1.5 pr-4 font-semibold">{h}</th>)}</tr></thead>
+                  <tbody>
+                    {vlsmResult.allocations.map((a) => (
+                      <tr key={a.label + a.info.network} className="border-b border-hair/60 text-ink">
+                        <td className="py-1.5 pr-4 font-sans">{a.label}</td><td className="py-1.5 pr-4">{num(a.hosts)}</td>
+                        <td className="py-1.5 pr-4">/{a.prefix} ({num(a.info.totalAddresses)})</td><td className="py-1.5 pr-4">{a.info.network}</td>
+                        <td className="py-1.5 pr-4">{a.info.firstHost} – {a.info.lastHost}</td><td className="py-1.5 pr-4">{a.info.broadcast}</td><td className="py-1.5">{num(a.spare)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {vlsmResult && vlsmResult.fits && (
+              <p className="mt-3 text-[13px] text-body">
+                Uses {num(vlsmResult.usedAddresses)} of {num(vlsmResult.totalAddresses)} addresses; {num(vlsmResult.totalAddresses - vlsmResult.usedAddresses)} left free after the last block.
+              </p>
+            )}
           </section>
         </>
       )}

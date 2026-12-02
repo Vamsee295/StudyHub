@@ -7,7 +7,8 @@ import { clsx } from "clsx";
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/courses/index";
 import { useStudyPrefs } from "@/lib/prefs";
-import { BankQuestion, dueItems, getReviewItems, questionBank, recordAnswers } from "@/lib/learn/study";
+import { BankQuestion, dueItems, getReviewItems, recordAnswers } from "@/lib/learn/study";
+import { fullQuestionBank } from "@/lib/learn/fullBank";
 import { PageHeader } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { optionClass } from "@/components/learn/optionClass";
@@ -15,7 +16,7 @@ import { optionClass } from "@/components/learn/optionClass";
 export default function ReviewPage() {
   const subjectSlug = useParams().subject as string;
   const course = getCourseBySlug(subjectSlug);
-  const bank = useMemo(() => new Map(questionBank(subjectSlug).map((q) => [q.id, q])), [subjectSlug]);
+  const bank = useMemo(() => new Map(fullQuestionBank(subjectSlug).map((q) => [q.id, q])), [subjectSlug]);
 
   // client-only render (AppLayout), so the local review queue is readable on first render
   const [items] = useState(() => getReviewItems(subjectSlug));

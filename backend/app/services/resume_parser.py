@@ -85,7 +85,7 @@ def read_columns(page: Any, width: float) -> tuple[str | None, int]:
         return None, 1
 
     def side(c: tuple[float, float, float, str]) -> str:
-        if c[0] < split - 6 and c[2] > split + 6:
+        if c[0] < split - 6 and c[2] > split + width * 0.15:  # the end of a run is only estimated, so allow for over-estimates
             return "span"
         return "left" if c[0] < split - 6 else "right"
 

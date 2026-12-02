@@ -2,7 +2,7 @@
 
 // The client-side parts of a lab page: remembering what the learner has done, the practice questions, and the
 // status line on the labs index.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Check as CheckIcon, ChevronDown, RotateCcw, X } from "lucide-react";
 import { SYNCED_EVENT } from "@/lib/sync/userSync";
@@ -66,7 +66,7 @@ export function LabChallenge({ slug }: { slug: string }) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<null | boolean>(null);
   const [stats, setStats] = useState<LabProgress>(() => loadLab(slug));
-  const c: Challenge = makeChallenge(slug, seed);
+  const c: Challenge = useMemo(() => makeChallenge(slug, seed), [slug, seed]);
 
   const submit = (value: string) => {
     if (result !== null || !value.trim()) return;

@@ -6,7 +6,7 @@ import { diskSchedule } from "../lib/labs/disk";
 import { analyse as serial, parseSchedule } from "../lib/labs/serializability";
 import { schedule } from "../lib/labs/scheduling";
 import { simulatePaging } from "../lib/labs/paging";
-import { parseCidr, subnetInfo } from "../lib/labs/subnet";
+import { parseCidr, prefixFor, subnetInfo, vlsm } from "../lib/labs/subnet";
 
 let bad = 0, n = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -69,6 +69,14 @@ eq("Belady FIFO 3 frames", simulatePaging(ref, 3, "FIFO").faults, 9);
 eq("Belady FIFO 4 frames", simulatePaging(ref, 4, "FIFO").faults, 10);
 const sub = subnetInfo(parseCidr("192.168.10.77/27")!.ip, 27);
 eq("subnet /27", [sub.network, sub.broadcast, sub.usableHosts], ["192.168.10.64", "192.168.10.95", 30]);
+
+// ---- VLSM: 192.168.1.0/24 for 100, 50, 25 and 10 hosts
+const v = vlsm(parseCidr("192.168.1.0/24")!.ip, 24, [{ label: "A", hosts: 10 }, { label: "B", hosts: 100 }, { label: "C", hosts: 25 }, { label: "D", hosts: 50 }]);
+eq("vlsm blocks", v.allocations.map((a) => `${a.label} ${a.info.network}/${a.prefix}`), ["B 192.168.1.0/25", "D 192.168.1.128/26", "C 192.168.1.192/27", "A 192.168.1.224/28"]);
+eq("vlsm used", [v.fits, v.usedAddresses], [true, 240]);
+eq("vlsm spare", v.allocations.map((a) => a.spare), [26, 12, 5, 4]);
+eq("vlsm does not fit", vlsm(parseCidr("192.168.1.0/25")!.ip, 25, [{ label: "A", hosts: 127 }]).fits, false);
+eq("prefixFor", [prefixFor(2), prefixFor(30), prefixFor(31), prefixFor(126), prefixFor(127)], [30, 27, 26, 25, 24]);
 
 // ---- every challenge generator: never throws, and its own answer is accepted
 import { hasChallenge, isRight, makeChallenge } from "../lib/labs/challenges";

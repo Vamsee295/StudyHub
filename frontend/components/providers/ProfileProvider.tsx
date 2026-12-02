@@ -68,6 +68,14 @@ export const ProfileProvider = ({ children }: { children: React.ReactNode }) => 
         console.warn("[PROFILE CACHE READ ERROR]", e);
       }
     }
+    // Stale while revalidate: with this account's cached profile on screen there is nothing to wait for, so open the app now
+    // and let the server copy replace it. Waiting here is what held the whole app behind a spinner while the free-tier
+    // server woke up (up to a minute) on every reload.
+    // (only when it says onboarding is done: a cache that says otherwise may be stale, and acting on it would send the user to onboarding)
+    if (cachedProfile?.profileCompleted) {
+      loadedFor.current = user.id;
+      setIsLoading(false);
+    }
 
     try {
       

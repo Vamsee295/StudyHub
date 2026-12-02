@@ -34,11 +34,15 @@ function Matrix({ title, rows, onChange, label }: { title: string; rows: number[
 export default function BankersLab() {
   const [s, setS] = useState<BankersState>(BANKERS_EXAMPLE);
   const [who, setWho] = useState(1);
+  const [note, setNote] = useState("");
   const [ask, setAsk] = useState<number[]>([1, 0, 2]);
   const n = s.allocation.length, m = s.available.length;
 
   // keep Max at least as large as Allocation, so Need is never negative
-  const setCell = (key: "allocation" | "max") => (i: number, j: number, v: number) =>
+  const setCell = (key: "allocation" | "max") => (i: number, j: number, v: number) => {
+    const raised = key === "allocation" && v > s.max[i][j];
+    const lowered = key === "max" && v < s.allocation[i][j];
+    setNote(raised ? `Max for P${i}, ${RES[j]} was raised to ${v}: a process cannot hold more than its Max.` : lowered ? `Allocation for P${i}, ${RES[j]} was lowered to ${v}: it cannot be above Max.` : "");
     setS((cur) => {
       const next = { ...cur, allocation: cur.allocation.map((r) => [...r]), max: cur.max.map((r) => [...r]) };
       next[key][i][j] = v;
@@ -46,6 +50,7 @@ export default function BankersLab() {
       if (key === "max" && v < next.allocation[i][j]) next.allocation[i][j] = v;
       return next;
     });
+  };
   const addProcess = () => setS((c) => ({ ...c, allocation: [...c.allocation, Array(m).fill(0)], max: [...c.max, Array(m).fill(0)] }));
   const dropProcess = () => setS((c) => (c.allocation.length > 1 ? { ...c, allocation: c.allocation.slice(0, -1), max: c.max.slice(0, -1) } : c));
   const resize = (delta: number) => setS((c) => {
@@ -71,6 +76,7 @@ export default function BankersLab() {
           <button type="button" onClick={() => resize(1)} disabled={m >= 4} className="rounded-lg border-[1.5px] border-hair px-2.5 py-1 text-[13px] font-medium disabled:opacity-40">+ resource</button>
           <button type="button" onClick={() => resize(-1)} disabled={m <= 1} className="rounded-lg border-[1.5px] border-hair px-2.5 py-1 text-[13px] font-medium disabled:opacity-40">− resource</button>
         </div>
+        {note && <p role="status" className="mt-3 text-[13px] text-body">{note}</p>}
         <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <Matrix title={`Allocation (${RES.slice(0, m).join(" ")})`} rows={s.allocation} label="Allocation" onChange={setCell("allocation")} />
           <Matrix title="Max" rows={s.max} label="Max" onChange={setCell("max")} />

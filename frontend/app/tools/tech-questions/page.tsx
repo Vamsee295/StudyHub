@@ -6,7 +6,8 @@ import { CheckCircle2, Layers, RotateCcw, XCircle } from "lucide-react";
 import { clsx } from "clsx";
 import { ToolWorkspaceHeader } from "@/components/tools/shared/ToolWorkspaceHeader";
 import { ALL_COURSES } from "@/lib/data/courses/index";
-import { BankQuestion, dueItems, getReviewItems, questionBank, recordAnswers, shuffle } from "@/lib/learn/study";
+import { BankQuestion, dueItems, getReviewItems, recordAnswers, shuffle } from "@/lib/learn/study";
+import { fullQuestionBank } from "@/lib/learn/fullBank";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 type Source = "random" | "due";
@@ -20,7 +21,7 @@ export default function TechQuestionDrillPage() {
   const [picked, setPicked] = useState<number | null>(null);
   const [results, setResults] = useState<{ id: string; correct: boolean }[]>([]);
   const [queueVersion, setQueueVersion] = useState(0); // bumped when answers are recorded, so the due count re-reads the queue
-  const bank = useMemo(() => questionBank(course), [course]);
+  const bank = useMemo(() => fullQuestionBank(course), [course]);
   // re-read when a deck starts or ends, since answering changes the review queue
   const dueCount = useMemo(() => {
     const ids = new Set(bank.map((q) => q.id));

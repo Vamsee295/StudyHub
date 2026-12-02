@@ -142,6 +142,11 @@ export function openingsFor(companyId: string, src: JobSource): Promise<JobsResu
     return { source: src.type, fetchedAt: Date.now(), total: tagged.length, roles: tagged.slice(0, MAX_ROLES), partial } satisfies JobsResult;
   });
   cache.set(companyId, { at: Date.now(), value });
+  // a list missing some searches (rate limited) is kept for a minute only, so the next visit retries
+  value.then((r) => {
+    const e = cache.get(companyId);
+    if (r.partial && e && e.value === value) e.at = Date.now() - (TTL - 60_000);
+  }).catch(() => {});
   value.catch(() => cache.delete(companyId)); // a failure is not cached
   return value;
 }

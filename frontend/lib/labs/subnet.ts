@@ -65,3 +65,33 @@ export function splitSubnet(ip: number, prefix: number, newPrefix: number, limit
   const count = Math.min(2 ** (newPrefix - prefix), limit);
   return Array.from({ length: count }, (_, i) => subnetInfo(base + i * step, newPrefix));
 }
+
+export interface VlsmNeed { label: string; hosts: number }
+export interface VlsmAllocation { label: string; hosts: number; prefix: number; info: SubnetInfo; spare: number }
+export interface VlsmResult { allocations: VlsmAllocation[]; fits: boolean; usedAddresses: number; totalAddresses: number; problem?: string }
+
+/** Smallest prefix whose block holds `hosts` devices plus the network and broadcast addresses (a /31 or /32 only when asked for 2 or 1 on a link). */
+export const prefixFor = (hosts: number) => 32 - Math.ceil(Math.log2(hosts + 2));
+
+/**
+ * Variable-length subnet masks: give each requirement a block just big enough, largest first so every block starts on
+ * its own boundary, one after another from the start of the parent network.
+ */
+export function vlsm(ip: number, prefix: number, needs: VlsmNeed[]): VlsmResult {
+  const size = 2 ** (32 - prefix);
+  const base = Math.floor(ip / size) * size;
+  const sorted = [...needs].sort((a, b) => b.hosts - a.hosts);
+  const out: VlsmAllocation[] = [];
+  let next = base;
+  for (const n of sorted) {
+    if (!Number.isInteger(n.hosts) || n.hosts < 1) return { allocations: out, fits: false, usedAddresses: next - base, totalAddresses: size, problem: `${n.label}: hosts must be a whole number of at least 1.` };
+    const p = prefixFor(n.hosts);
+    if (p < prefix) return { allocations: out, fits: false, usedAddresses: next - base, totalAddresses: size, problem: `${n.label} needs ${n.hosts} hosts, more than the whole /${prefix} network can hold.` };
+    const block = 2 ** (32 - p);
+    if (next + block > base + size) return { allocations: out, fits: false, usedAddresses: next - base, totalAddresses: size, problem: `Out of space at ${n.label}: the blocks so far use ${next - base} of ${size} addresses and it needs ${block} more.` };
+    const info = subnetInfo(next, p);
+    out.push({ label: n.label, hosts: n.hosts, prefix: p, info, spare: info.usableHosts - n.hosts });
+    next += block;
+  }
+  return { allocations: out, fits: true, usedAddresses: next - base, totalAddresses: size };
+}

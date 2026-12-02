@@ -622,3 +622,28 @@ input:-webkit-autofill:active {
   -webkit-text-fill-color: var(--ink) !important;
   transition: background-color 5000s ease-in-out 0s;
 }
+
+/* placeholder blocks for pages that are still loading: a slow sweep instead of a pulse */
+.skel {
+  background-color: color-mix(in oklab, var(--ink) 8%, transparent);
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--paper) 55%, transparent) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: skel-sweep 1.5s ease-in-out infinite;
+  border-radius: 0.75rem;
+}
+@keyframes skel-sweep {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none !important;
+  }
+}
+.reduce-motion .skel {
+  animation: none !important;
+}

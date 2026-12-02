@@ -1,10 +1,13 @@
 import { Analogy, Figure, Formula, Step, Terms, Worked, svgMute, svgText, type LabContent } from "@/components/labs/LabTheory";
-import { parseIp, subnetInfo } from "@/lib/labs/subnet";
+import { parseCidr, parseIp, subnetInfo, vlsm } from "@/lib/labs/subnet";
 
 // The worked example is computed by the same subnetInfo() the visualizer uses.
 const EX_IP = "192.168.10.77";
 const EX_PREFIX = 27;
 const ex = subnetInfo(parseIp(EX_IP)!, EX_PREFIX);
+// VLSM example: one /24 shared by four departments of different sizes
+const VLSM_PARENT = parseCidr("192.168.1.0/24")!;
+const vl = vlsm(VLSM_PARENT.ip, 24, [{ label: "Sales", hosts: 100 }, { label: "Engineering", hosts: 50 }, { label: "Support", hosts: 25 }, { label: "Lab", hosts: 10 }]);
 
 /** Place values of one octet, showing 77 = 64 + 8 + 4 + 1 = 01001101. */
 function PlaceValues() {
@@ -159,27 +162,80 @@ function Theory() {
           are never routed on the public internet. The visualizer tells you whether an address is private.
         </p>
       </Step>
+
+      <Step n={6} title="VLSM: blocks of different sizes">
+        <p>
+          Equal subnets waste addresses when the groups differ in size: giving a 10-device lab the same /25 as a 100-device sales floor leaves most of it
+          empty. <strong>VLSM</strong> (variable-length subnet masks) gives each group a block just big enough, so one network can be shared with almost no waste.
+        </p>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>For each group, find the smallest block that holds its devices <strong>plus 2</strong> (the network and broadcast addresses): the smallest power of 2 that is ≥ hosts + 2.</li>
+          <li>The prefix is 32 minus the number of host bits in that block.</li>
+          <li><strong>Sort the groups from largest to smallest</strong> and place the blocks one after another from the start of the network. Largest first keeps every block on its own boundary, so none overlaps another.</li>
+        </ol>
+        <Worked title="192.168.1.0/24 for four departments">
+          <p>
+            The /24 has 256 addresses. Placing the largest first:
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14px] tabular-nums">
+              <thead>
+                <tr className="border-b border-hair text-body">
+                  {["Group", "Hosts", "Block", "Prefix", "Network", "Usable range", "Broadcast"].map((h) => (
+                    <th key={h} className="py-2 pr-4 font-semibold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="font-mono">
+                {vl.allocations.map((a) => (
+                  <tr key={a.label} className="border-b border-hair/60 text-ink">
+                    <td className="py-2 pr-4 font-sans">{a.label}</td>
+                    <td className="py-2 pr-4">{a.hosts}</td>
+                    <td className="py-2 pr-4">{a.info.totalAddresses}</td>
+                    <td className="py-2 pr-4">/{a.prefix}</td>
+                    <td className="py-2 pr-4">{a.info.network}</td>
+                    <td className="py-2 pr-4">{a.info.firstHost} – {a.info.lastHost}</td>
+                    <td className="py-2">{a.info.broadcast}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Sales needs 100 hosts: 100 + 2 = 102, and the next power of 2 is 128 (7 host bits), so <strong>/25</strong>. Engineering needs 52 → 64 → <strong>/26</strong>,
+            Support 27 → 32 → <strong>/27</strong>, Lab 12 → 16 → <strong>/28</strong>. Together they use {vl.usedAddresses} of the {vl.totalAddresses} addresses, and the
+            last {vl.totalAddresses - vl.usedAddresses} stay free for growth. Equal /26 subnets could not even fit Sales.
+          </p>
+        </Worked>
+        <p>
+          <strong>Why largest first?</strong> A block must start at a multiple of its own size. Starting with the biggest means each later, smaller block lands on
+          a valid boundary. Place a small block first and you leave gaps the next big block cannot use.
+        </p>
+      </Step>
     </>
   );
 }
 
 export const subnetContent: LabContent = {
-  minutes: 10,
+  minutes: 13,
   learn: [
     "Read an IPv4 address and convert an octet to binary",
     "Explain what the /prefix and the subnet mask mean",
     "Find the network, broadcast and usable host range of any subnet",
     "Split a network into equal subnets by borrowing bits",
+    "Allocate subnets of different sizes with VLSM, largest first",
   ],
   guide: [
     "Type an address with a prefix, like 192.168.10.77/27.",
     "Read the network, broadcast and host range in the first panel.",
     "Look at the binary view: highlighted bits are the network part.",
     "Pick a new prefix to split the network into equal subnets.",
+    "In the VLSM section, list how many hosts each group needs and read the block each one gets.",
   ],
   check: [
     { q: "How many usable hosts does a /24 network have?", a: <>Host bits = 32 − 24 = 8, block size = 2⁸ = 256, usable = 256 − 2 = 254.</> },
     { q: "Why can't the network and broadcast addresses be given to a device?", a: <>The network address (all host bits 0) names the network itself, and the broadcast address (all host bits 1) reaches every device at once.</> },
+    { q: "A group needs 60 hosts. Which prefix does VLSM give it?", a: <>60 + 2 = 62, and the next power of 2 is 64 (6 host bits), so the prefix is 32 − 6 = /26. A /27 holds only 30 hosts.</> },
     { q: "You split a /24 into /27s. How many subnets do you get?", a: <>You borrow 27 − 24 = 3 bits, so 2³ = 8 subnets of 32 addresses each.</> },
   ],
   Theory,

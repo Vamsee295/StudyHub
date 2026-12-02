@@ -1,7 +1,7 @@
 // Counts shown on the Tools page, read from the question banks themselves so they cannot drift from the tools.
 import { ALL_COURSES } from "@/lib/data/courses/index";
 import { allInterviewQuestions, interviewSubjects } from "@/lib/services/tools/interviewService";
-import { questionBank } from "@/lib/learn/study";
+import { fullQuestionBank } from "@/lib/learn/fullBank";
 
 export interface ToolStats {
   interviewQuestions: number;
@@ -12,7 +12,7 @@ export interface ToolStats {
 }
 
 export function computeToolStats(): ToolStats {
-  const banks = ALL_COURSES.map((c) => questionBank(c.slug));
+  const banks = ALL_COURSES.map((c) => fullQuestionBank(c.slug));
   return {
     interviewQuestions: allInterviewQuestions().length,
     interviewSubjects: interviewSubjects().length,

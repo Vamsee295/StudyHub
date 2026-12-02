@@ -2,7 +2,7 @@
 // visualizer uses, so the "check" button is always right and a new question is one click away.
 import { schedule, type Algorithm, type Proc } from "@/lib/labs/scheduling";
 import { simulatePaging, type PagingAlgorithm } from "@/lib/labs/paging";
-import { parseCidr, subnetInfo } from "@/lib/labs/subnet";
+import { parseCidr, subnetInfo, vlsm } from "@/lib/labs/subnet";
 import { analyse as normalForm, candidateKeys, fmt, type FD } from "@/lib/labs/fd";
 import { safety, type BankersState } from "@/lib/labs/bankers";
 import { diskSchedule, type DiskAlgo } from "@/lib/labs/disk";
@@ -87,8 +87,28 @@ function paging(seed: number): Challenge {
   };
 }
 
+/** VLSM: three groups on a /24, ask for the network address of the smallest group's block, or the prefix of the largest. */
+function vlsmQuestion(r: ReturnType<typeof rng>): Challenge {
+  const third = r.int(1, 250);
+  const hosts = [r.int(60, 120), r.int(25, 58), r.int(5, 24)].sort(() => r.next() - 0.5);
+  const names = ["Sales", "Support", "Lab"];
+  const needs = hosts.map((h, i) => ({ label: names[i], hosts: h }));
+  const parent = parseCidr(`192.168.${third}.0/24`)!;
+  const res = vlsm(parent.ip, 24, needs);
+  const smallest = [...res.allocations].sort((a, b) => a.hosts - b.hosts)[0];
+  const largest = [...res.allocations].sort((a, b) => b.hosts - a.hosts)[0];
+  const table = res.allocations.map((a) => `${a.label} /${a.prefix} ${a.info.network}`).join("\n");
+  if (r.next() < 0.5) {
+    return { prompt: `192.168.${third}.0/24 is shared by three groups: ${needs.map((n) => `${n.label} ${n.hosts} hosts`).join(", ")}. With VLSM (largest block first), what is the network address of the block given to ${smallest.label}?`, kind: "text", answer: smallest.info.network,
+      explain: `Blocks, largest first:\n${table}\nEach group gets the smallest block holding its hosts + 2, placed one after another from 192.168.${third}.0.` };
+  }
+  return { prompt: `A group needs ${largest.hosts} hosts. With VLSM, what prefix length does its block get? (Answer like 26 for /26.)`, kind: "number", answer: largest.prefix,
+    explain: `${largest.hosts} + 2 = ${largest.hosts + 2} addresses, rounded up to ${largest.info.totalAddresses} (${32 - largest.prefix} host bits), so the prefix is 32 − ${32 - largest.prefix} = /${largest.prefix}.` };
+}
+
 function subnet(seed: number): Challenge {
   const r = rng(seed);
+  if (r.next() < 0.3) return vlsmQuestion(r);
   const prefix = r.int(20, 28);
   const base = [r.pick([10, 172, 192]), r.int(1, 200), r.int(1, 250), r.int(1, 250)];
   const parsed = parseCidr(`${base.join(".")}/${prefix}`)!;

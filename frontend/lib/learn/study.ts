@@ -3,8 +3,6 @@
 import { getCourseBySlug } from "@/lib/data/courses/index";
 import { EXTRA_QUESTIONS } from "@/lib/data/question-bank/index";
 import { markChanged } from "@/lib/sync/userSync";
-import { CURATED } from "@/lib/aptitude/practice/curated";
-import { curatedSet } from "@/lib/aptitude/practice/curated/types";
 import { needsHiddenContext } from "@/lib/tools/questionQuality";
 
 export interface BankQuestion {
@@ -57,16 +55,6 @@ export function questionBank(subjectSlug: string): BankQuestion[] {
           question: x.q, options: order.map((k) => x.o[k]), answer: order.indexOf(x.a), explanation: x.e,
         });
       });
-      // The rebuilt, machine-checked question sets: each has a learning objective and a worked solution.
-      const curated = CURATED[`${subjectSlug}/${l.slug}`];
-      if (curated) {
-        curatedSet(`${subjectSlug}/${l.slug}`, curated).forEach((p, i) =>
-          out.push({
-            id: `${l.slug}#c${i}`, moduleSlug: m.slug, moduleTitle: m.title, lessonSlug: l.slug, lessonTitle: l.title,
-            question: p.q, options: p.options, answer: p.answer, explanation: p.explanation, code: p.code, verified: true, level: p.level,
-          }),
-        );
-      }
     }
   }
   return out;

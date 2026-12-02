@@ -33,7 +33,7 @@ TERMS: list[Term] = [
     T("Data warehouse", "data warehousing", "Redshift", "BigQuery"), T("Snowflake"), T("Pandas"), T("NumPy"), T("Excel"), T("Power BI"),
     T("Tableau"), T("Machine learning", "ML"), T("Deep learning"), T("TensorFlow"), T("PyTorch"), T("scikit-learn", "sklearn"),
     T("AWS", "Amazon Web Services"), T("Azure"), T("GCP", "Google Cloud"), T("Docker"), T("Kubernetes", "k8s"), T("Terraform"),
-    T("CI/CD", "continuous integration", "GitHub Actions", "Jenkins"), T("Linux"), T("Git", "GitHub", "GitLab"),
+    T("CI/CD", "continuous integration", "GitHub Actions", "Jenkins"), T("Linux"), T("Git", "GitLab"),
     T("Data structures", "data structure", "DSA"), T("Algorithms", "algorithm"), T("OOP", "object-oriented", "object oriented"),
     T("System design"), T("Unit testing", "unit tests", "JUnit", "pytest", "Jest"), T("Operating systems"), T("DBMS"),
     T("Computer networks", "networking"), T("Agile", "Scrum"), T("Selenium"), T("Cypress"), T("Playwright"),
@@ -139,6 +139,8 @@ DATE_RANGE = re.compile(
     re.IGNORECASE,
 )
 NUMBER = re.compile(r"\d")
+# a capitalised degree line (B.TECH CSE) is content, not a heading
+_DEGREE = re.compile(r"\b(B\.?\s?TECH|M\.?\s?TECH|B\.?\s?E|M\.?\s?E|B\.?\s?SC|M\.?\s?SC|BCA|MCA|MBA|BACHELOR|MASTER|DIPLOMA|DEGREE|ENGINEERING)\b", re.IGNORECASE)
 
 
 def split_sections(text: str) -> dict[str, list[str]]:
@@ -151,7 +153,8 @@ def split_sections(text: str) -> dict[str, list[str]]:
             continue
         key = _HEADING_OF.get(re.sub(r"[:\s]+$", "", line).lower())
         # an unknown short line in capitals (TOOLS, HOBBIES) is still a heading: it must end the section before it
-        if not key and current and len(line.split()) <= 4 and line.isupper() and not any(ch.isdigit() for ch in line) and not _BULLET.match(line):
+        if (not key and current and len(line.split()) <= 4 and line.isupper() and not any(ch.isdigit() for ch in line) and not _BULLET.match(line)
+                and not terms_in(line) and not _DEGREE.search(line)):
             key = "other"
         if key and len(line.split()) <= 4:
             current = key

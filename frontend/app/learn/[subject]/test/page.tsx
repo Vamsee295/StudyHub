@@ -6,7 +6,8 @@ import { useParams } from "next/navigation";
 import { clsx } from "clsx";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Flag, RotateCcw, XCircle } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/courses/index";
-import { BankQuestion, getAttempts, questionBank, recordAnswers, saveAttempt, shuffle, TestAttempt } from "@/lib/learn/study";
+import { BankQuestion, getAttempts, recordAnswers, saveAttempt, shuffle, TestAttempt } from "@/lib/learn/study";
+import { fullQuestionBank } from "@/lib/learn/fullBank";
 import { PageHeader, Section, Progress } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { askConfirm } from "@/components/ui/AskDialog";
@@ -24,7 +25,7 @@ const chip = (on: boolean) =>
 export default function MockTestPage() {
   const subjectSlug = useParams().subject as string;
   const course = getCourseBySlug(subjectSlug);
-  const bank = useMemo(() => questionBank(subjectSlug), [subjectSlug]);
+  const bank = useMemo(() => fullQuestionBank(subjectSlug), [subjectSlug]);
 
   const [phase, setPhase] = useState<Phase>("setup");
   const [selectedModules, setSelectedModules] = useState<string[]>(() => course?.modules.map((m) => m.slug) ?? []);
