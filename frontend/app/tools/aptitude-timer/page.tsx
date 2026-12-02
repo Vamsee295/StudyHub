@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flag, Pause, Play, RotateCcw, Timer } from "lucide-react";
+import { ExternalLink, Flag, Pause, Play, RotateCcw, Timer } from "lucide-react";
 import { ToolWorkspaceHeader } from "@/components/tools/shared/ToolWorkspaceHeader";
 import { AnimatedNumber, MeterBar } from "@/components/tools/shared/ResultMotion";
+import { TEST_PRESETS, type TestPreset } from "@/lib/data/testPresets";
+import { clearSessions, loadCurrent, loadSessions, paceTrend, saveCurrent, saveSession, type Lap, type SavedSession } from "@/lib/tools/aptitudeSessions";
+import { SYNCED_EVENT } from "@/lib/sync/userSync";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const fmt = (ms: number) => {
@@ -11,7 +14,6 @@ const fmt = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-type Lap = { ms: number; skipped: boolean };
 
 const paceColor = (ms: number, target: number) => (ms > 2 * target ? "var(--accent)" : ms > target ? "var(--gold)" : "var(--note)");
 
@@ -89,12 +91,17 @@ function SectionReport({ laps, target, limit, elapsed }: { laps: Lap[]; target: 
 }
 
 export default function AptitudeTimerPage() {
-  const [questions, setQuestions] = useState(20);
-  const [minutes, setMinutes] = useState(25);
+  // a section in progress survives a reload (it comes back paused); finished sections are kept in the history below
+  const [restored] = useState(loadCurrent);
+  const [label, setLabel] = useState(restored?.label ?? "");
+  const [questions, setQuestions] = useState(restored?.questions ?? 20);
+  const [minutes, setMinutes] = useState(restored?.minutes ?? 25);
   const [wantRun, setRunning] = useState(false); // the learner pressed start; the clock also stops itself when done
-  const [elapsed, setElapsed] = useState(0);      // total ms
-  const [lapStart, setLapStart] = useState(0);    // elapsed value when the current question began
-  const [laps, setLaps] = useState<Lap[]>([]);
+  const [elapsed, setElapsed] = useState(restored?.elapsed ?? 0);      // total ms
+  const [lapStart, setLapStart] = useState(restored?.lapStart ?? 0);    // elapsed value when the current question began
+  const [laps, setLaps] = useState<Lap[]>(restored?.laps ?? []);
+  const [history, setHistory] = useState<SavedSession[]>(loadSessions);
+  const savedRef = useRef(false);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const last = useRef(0);
 
@@ -121,7 +128,12 @@ export default function AptitudeTimerPage() {
     setLapStart(elapsed);
   };
 
-  const reset = () => { setRunning(false); setElapsed(0); setLapStart(0); setLaps([]); };
+  const reset = () => { setRunning(false); setElapsed(0); setLapStart(0); setLaps([]); saveCurrent(null); };
+  const applyPreset = (p: TestPreset) => {
+    setLabel(`${p.company}: ${p.section}`);
+    setMinutes(p.minutes);
+    if (p.questions) setQuestions(p.questions);
+  };
 
   // Keyboard: Space starts/pauses, Enter records an answered question, S records a skip.
   useEffect(() => {
@@ -136,6 +148,36 @@ export default function AptitudeTimerPage() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // keep the section in progress across a reload (about once a second, not on every tick)
+  const sec = Math.floor(elapsed / 1000);
+  useEffect(() => {
+    if (!done) saveCurrent({ label, questions, minutes, elapsed, lapStart, laps });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `sec`, not `elapsed`, is the write trigger
+  }, [sec, laps, label, questions, minutes, done]);
+
+  // a finished section goes into the history once
+  useEffect(() => {
+    if (!done || laps.length === 0) { savedRef.current = false; return; }
+    if (savedRef.current) return;
+    savedRef.current = true;
+    const answeredLaps = laps.filter((l) => !l.skipped);
+    saveSession({
+      id: `${Date.now()}`, at: Date.now(), label: label || `${questions} questions in ${minutes} min`, questions, minutes,
+      answered: answeredLaps.length, skipped: laps.length - answeredLaps.length,
+      avgMs: answeredLaps.length ? answeredLaps.reduce((n, l) => n + l.ms, 0) / answeredLaps.length : 0, usedMs: Math.min(elapsed, minutes * 60_000),
+    });
+    saveCurrent(null);
+    setHistory(loadSessions());
+  }, [done, laps, label, questions, minutes, elapsed]);
+
+  // sessions finished on another device arrive with the account sync
+  useEffect(() => {
+    const onSync = () => setHistory(loadSessions());
+    window.addEventListener(SYNCED_EVENT, onSync);
+    return () => window.removeEventListener(SYNCED_EVENT, onSync);
+  }, []);
+
+  const trend = paceTrend(history);
   const current = elapsed - lapStart;
   const answered = laps.filter((l) => !l.skipped);
   const avg = answered.length ? answered.reduce((n, l) => n + l.ms, 0) / answered.length : 0;
@@ -152,8 +194,32 @@ export default function AptitudeTimerPage() {
         icon={<Timer className="w-5 h-5" />}
       />
 
+      {elapsed === 0 && (
+        <section aria-labelledby="presets" className="mb-6 rounded-xl border-[1.5px] border-hair bg-card p-5">
+          <h2 id="presets" className="text-[12px] font-bold uppercase tracking-wider text-ink">Practise a real test&apos;s pace</h2>
+          <p className="mb-3 mt-1 text-[13px] text-body">Section formats reported for campus tests. Pick one to set the clock; your drive may differ, so check the admit card.</p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {TEST_PRESETS.map((p) => (
+              <li key={p.id} className="flex flex-col gap-1 rounded-lg border-[1.5px] border-hair bg-paper p-3">
+                <button type="button" onClick={() => applyPreset(p)} className={`text-left ${focusRing} rounded`}>
+                  <span className="block text-[14px] font-semibold text-ink">{p.company}: {p.section}</span>
+                  <span className="block font-mono text-[11.5px] text-mute">
+                    {p.minutes} min · {p.questions ? `${p.questions} questions · ${Math.round((p.minutes * 60) / p.questions)} s each` : "question count not published"}
+                  </span>
+                </button>
+                <p className="text-[12.5px] leading-relaxed text-body">{p.note}</p>
+                <a href={p.source.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 self-start text-[12px] text-accent-ink underline ${focusRing} rounded`}>
+                  {p.source.title} <ExternalLink aria-hidden className="size-3" /><span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid md:grid-cols-[1fr_320px] gap-6">
         <section aria-label="Timer" className="p-6 rounded-xl border-[1.5px] border-hair bg-card flex flex-col gap-6">
+          {label && <p className="text-[13px] font-semibold text-ink">{label}</p>}
           <div className="grid grid-cols-2 gap-4">
             <label className="flex flex-col gap-1.5 text-[13px]">
               <span className="font-semibold text-ink">Questions</span>
@@ -226,6 +292,34 @@ export default function AptitudeTimerPage() {
       </div>
 
       {done && laps.length > 0 && <SectionReport laps={laps} target={target} limit={limit} elapsed={elapsed} />}
+
+      {history.length > 0 && (
+        <section aria-labelledby="history" className="mt-8 rounded-xl border-[1.5px] border-hair bg-card p-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="history" className="text-[12px] font-bold uppercase tracking-wider text-ink">Your sections</h2>
+              {trend ? (
+                <p className="mt-1 text-[13.5px] text-body">
+                  Average pace {trend.recent < trend.before ? "improved" : "slowed"} from <strong className="text-ink">{Math.round(trend.before)} s</strong> to <strong className="text-ink">{Math.round(trend.recent)} s</strong> per answered question across your last {history.filter((s) => s.answered >= 3).length} sections.
+                </p>
+              ) : (
+                <p className="mt-1 text-[13.5px] text-body">Finish a few sections and your pace trend appears here.</p>
+              )}
+            </div>
+            <button type="button" onClick={() => { clearSessions(); setHistory([]); }} className={`text-[12.5px] text-mute underline hover:text-ink ${focusRing} rounded`}>Clear history</button>
+          </div>
+          <ol className="mt-4 flex flex-col divide-y divide-hair text-[13px]">
+            {history.slice(0, 8).map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                <span className="min-w-0 font-semibold text-ink">{s.label}</span>
+                <span className="font-mono text-[11.5px] text-mute tabular-nums">
+                  {new Date(s.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · {s.answered}/{s.questions} answered · {s.answered ? `${Math.round(s.avgMs / 1000)} s avg` : "no answers"} · {Math.round(s.avgMs / ((s.minutes * 60_000) / s.questions) * 100) || 0}% of target
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

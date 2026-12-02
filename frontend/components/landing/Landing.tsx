@@ -519,7 +519,7 @@ const tools = [
   { t: "SQL lab", d: "Run real queries on the same tables the SQL lessons use.", href: "/practice/sql" },
   { t: "Resume analyser", d: "Upload your resume, get specific fixes.", href: "/tools/resume-analyzer" },
   { t: "Interview simulator", d: "Answer technical questions against the clock.", href: "/tools/interview-simulator" },
-  { t: "DSA visualiser", d: "Watch sorting and searching algorithms run, one comparison at a time.", href: "/tools/dsa-visualizer" },
+  { t: "DSA Visualizer", d: "Watch sorting and searching algorithms run, one comparison at a time.", href: "/tools/dsa-visualizer" },
   { t: "STAR builder", d: "Shape your behavioural answers before the HR round.", href: "/tools/star-builder" },
   { t: "Community", d: "Ask questions, share wins, and vote up what helps.", href: "/community" },
 ];

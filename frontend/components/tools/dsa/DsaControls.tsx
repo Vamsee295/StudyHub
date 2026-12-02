@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, RotateCcw, Settings2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,9 @@ interface DsaControlsProps {
   onSpeedChange: (speed: number) => void;
   canStepForward: boolean;
   canStepBackward: boolean;
+  array: number[];
+  onArrayChange: (a: number[]) => void;
+  onSizeChange: (n: number) => void;
 }
 
 export function DsaControls({
@@ -25,15 +28,34 @@ export function DsaControls({
   speed,
   onSpeedChange,
   canStepForward,
-  canStepBackward
+  canStepBackward,
+  array,
+  onArrayChange,
+  onSizeChange
 }: DsaControlsProps) {
+  const [text, setText] = useState(array.join(', '));
+  const [error, setError] = useState('');
+  // keep the box in step with a new random array
+  const [shown, setShown] = useState(array);
+  if (shown !== array) { setShown(array); setText(array.join(', ')); setError(''); }
+
+  const apply = () => {
+    const nums = text.split(/[\s,]+/).filter(Boolean).map(Number);
+    if (nums.length < 2 || nums.length > 16) return setError('Enter between 2 and 16 numbers.');
+    if (nums.some((n) => !Number.isInteger(n) || Math.abs(n) > 999)) return setError('Use whole numbers from -999 to 999.');
+    setError('');
+    onArrayChange(nums);
+  };
+
   return (
-    <div className="bg-card rounded-2xl border-[1.5px] border-hair p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div className="bg-card rounded-2xl border-[1.5px] border-hair p-4 flex flex-col gap-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
       
       {/* Playback Controls */}
       <div className="flex items-center gap-2">
         <button
           onClick={onStepBackward}
+          aria-label="Step back"
           disabled={!canStepBackward || isPlaying}
           className="p-2 text-mute hover:text-ink hover:bg-card-2 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
@@ -42,6 +64,7 @@ export function DsaControls({
         
         <button
           onClick={onPlayPause}
+          aria-label={isPlaying ? 'Pause' : 'Play'}
           disabled={!canStepForward && !isPlaying}
           className={cn(
             "p-3 rounded-full flex items-center justify-center transition-all disabled:opacity-50 disabled:cursor-not-allowed",
@@ -55,6 +78,7 @@ export function DsaControls({
         
         <button
           onClick={onStepForward}
+          aria-label="Step forward"
           disabled={!canStepForward || isPlaying}
           className="p-2 text-mute hover:text-ink hover:bg-card-2 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
@@ -66,7 +90,8 @@ export function DsaControls({
         <button
           onClick={onReset}
           className="p-2 text-mute hover:text-ink hover:bg-card-2 rounded-full transition-colors flex items-center gap-2"
-          title="Reset Animation"
+          title="Reset animation"
+          aria-label="Reset animation"
         >
           <RotateCcw className="w-5 h-5" />
         </button>
@@ -96,6 +121,30 @@ export function DsaControls({
           New Data
         </button>
       </div>
+      </div>
+
+      <form onSubmit={(e) => { e.preventDefault(); apply(); }} className="flex flex-col gap-2 border-t border-hair pt-4 sm:flex-row sm:items-end">
+        <label className="flex flex-1 flex-col gap-1 text-[13px]">
+          <span className="font-semibold text-ink">Your own numbers</span>
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            inputMode="numeric"
+            aria-invalid={!!error}
+            aria-describedby={error ? 'dsa-array-error' : undefined}
+            placeholder="e.g. 9, 4, 7, 1, 8"
+            className="rounded-lg border-[1.5px] border-hair bg-card px-3 py-2 font-mono text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+        </label>
+        <button type="submit" className="rounded-lg border-[1.5px] border-hair px-4 py-2 text-[13px] font-semibold text-ink hover:border-line">Use these</button>
+        <label className="flex items-center gap-2 text-[13px] text-body">
+          Random size
+          <select value={array.length} onChange={(e) => onSizeChange(Number(e.target.value))} className="rounded-lg border-[1.5px] border-hair bg-card px-2 py-2 font-semibold text-ink">
+            {[5, 8, 10, 12, 16].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
+      </form>
+      {error && <p id="dsa-array-error" role="alert" className="-mt-2 text-[12.5px] text-danger">{error}</p>}
     </div>
   );
 }

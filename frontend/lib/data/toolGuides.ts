@@ -104,7 +104,7 @@ export const TOOL_PATH: { stage: string; when: string; hrefs: string[] }[] = [
 ];
 
 export const TOOL_PATH_DIAGRAM = `flowchart LR
-  A["Take stock<br/>readiness · CGPA"] --> B["Build skills<br/>visualiser · drills · labs"] --> C["Get application-ready<br/>resume · company sheets · STAR"] --> D["Interview season<br/>aptitude pacing · mock interviews"] --> O(["Offer"])`;
+  A["Take stock<br/>readiness · CGPA"] --> B["Build skills<br/>visualizer · drills · labs"] --> C["Get application-ready<br/>resume · company sheets · STAR"] --> D["Interview season<br/>aptitude pacing · mock interviews"] --> O(["Offer"])`;
 
 /** Free tools elsewhere that pair well with StudyHub. */
 export const EXTERNAL_TOOLS: { title: string; url: string; why: string }[] = [

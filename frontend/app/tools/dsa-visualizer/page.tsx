@@ -40,7 +40,11 @@ export default function DsaVisualizerPage() {
     setIsPlaying(false);
   };
   const generateNewData = () => {
-    setArray(generateRandomArray(10, 10, 100));
+    setArray(generateRandomArray(array.length, 10, 100));
+    restart();
+  };
+  const applyArray = (a: number[]) => {
+    setArray(a);
     restart();
   };
 
@@ -90,6 +94,9 @@ export default function DsaVisualizerPage() {
               onSpeedChange={setSpeed}
               canStepBackward={currentStepIndex > 0}
               canStepForward={currentStepIndex < steps.length - 1}
+              array={array}
+              onArrayChange={applyArray}
+              onSizeChange={(n) => applyArray(generateRandomArray(n, 10, 100))}
             />
           </div>
 

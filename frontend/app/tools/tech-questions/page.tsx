@@ -19,13 +19,14 @@ export default function TechQuestionDrillPage() {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [results, setResults] = useState<{ id: string; correct: boolean }[]>([]);
+  const [queueVersion, setQueueVersion] = useState(0); // bumped when answers are recorded, so the due count re-reads the queue
   const bank = useMemo(() => questionBank(course), [course]);
   // re-read when a deck starts or ends, since answering changes the review queue
   const dueCount = useMemo(() => {
     const ids = new Set(bank.map((q) => q.id));
     return dueItems(getReviewItems(course)).filter((r) => ids.has(r.id)).length;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deck is the refresh trigger
-  }, [course, bank, deck]);
+  }, [course, bank, deck, queueVersion]);
 
   const start = () => {
     let pool = bank;
@@ -52,6 +53,7 @@ export default function TechQuestionDrillPage() {
       setPicked(null);
     } else {
       recordAnswers(course, results);   // misses join the review queue; repeat hits move up a box
+      setQueueVersion((v) => v + 1);
       setIndex(deck.length);
     }
   };
@@ -111,13 +113,14 @@ export default function TechQuestionDrillPage() {
       ) : q && (
         <section aria-label={`Question ${index + 1} of ${deck.length}`} className="p-6 rounded-xl border-[1.5px] border-hair bg-card flex flex-col gap-5">
           <div className="flex items-center justify-between text-[12px] text-mute">
-            <span className="font-mono uppercase tracking-wider">{q.moduleTitle}</span>
+            <span className="font-mono uppercase tracking-wider">{q.moduleTitle}{q.level && ` · ${q.level}`}{q.verified && " · verified"}</span>
             <span className="tabular-nums">{index + 1} / {deck.length} · {correct} correct</span>
           </div>
           <div className="h-1 rounded-full bg-hair overflow-hidden" aria-hidden="true">
             <div className="h-full bg-accent transition-[width]" style={{ width: `${(100 * index) / deck.length}%` }} />
           </div>
           <h2 className="text-[17px] font-semibold text-ink leading-snug">{q.question}</h2>
+          {q.code && <pre className="overflow-x-auto rounded-lg border-[1.5px] border-hair bg-paper-2 p-3 font-mono text-[12.5px] leading-relaxed text-ink"><code>{q.code}</code></pre>}
           <div className="flex flex-col gap-2" role="group" aria-label="Options">
             {q.options.map((o, i) => {
               const isAnswer = i === q.answer, chosen = i === picked;

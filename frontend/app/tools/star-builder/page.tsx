@@ -90,7 +90,7 @@ export default function StarBuilderPage() {
     <div className="w-full max-w-[1100px] mx-auto pb-20">
       <ToolWorkspaceHeader
         title="STAR Answer Builder"
-        description="Structure behavioural answers as Situation, Task, Action and Result. Word counts and a speaking-time estimate keep each story around one to two minutes. Stories are saved in this browser."
+        description="Structure behavioural answers as Situation, Task, Action and Result. Word counts and a speaking-time estimate keep each story around one to two minutes. Stories sync to your account."
         icon={<MessageSquareQuote className="w-5 h-5" />}
       />
 

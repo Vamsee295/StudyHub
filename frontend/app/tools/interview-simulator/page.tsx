@@ -13,6 +13,8 @@ import {
   type InterviewResult,
   type SelfRating,
 } from "@/lib/services/tools/interviewService";
+import { loadCurrentInterview, loadInterviews, saveCurrentInterview, saveInterview, weakestSubjects, type SavedInterview } from "@/lib/tools/interviewSessions";
+import { SYNCED_EVENT } from "@/lib/sync/userSync";
 
 const COUNTS = [5, 10, 15];
 const TARGET_SECONDS = 120; // a spoken technical answer usually fits in about two minutes
@@ -44,7 +46,8 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 /* ───────────── setup ───────────── */
 
-function Setup({ onStart }: { onStart: (subject: string, count: number) => void }) {
+function Setup({ onStart, history }: { onStart: (subject: string, count: number) => void; history: SavedInterview[] }) {
+  const weak = weakestSubjects(history);
   const subjects = useMemo(() => interviewSubjects(), []);
   const total = subjects.reduce((n, s) => n + s.count, 0);
   const [subject, setSubject] = useState("all");
@@ -100,6 +103,27 @@ function Setup({ onStart }: { onStart: (subject: string, count: number) => void 
           Start the interview <ArrowRight className="size-4" />
         </button>
       </section>
+
+      {history.length > 0 && (
+        <section aria-labelledby="past" className="rounded-2xl border-[1.5px] border-hair bg-card p-6 lg:col-span-2">
+          <h2 id="past" className="eyebrow mb-3">Your past interviews</h2>
+          {weak.length > 0 && (
+            <p className="mb-3 text-[14px] text-body">
+              You miss or half-answer most in: {weak.map((w, i) => <span key={w.subject}>{i > 0 && ", "}<strong className="text-ink">{w.subject}</strong> ({w.count})</span>)}. Pick one of them above to practise it.
+            </p>
+          )}
+          <ul className="divide-y divide-hair text-[13.5px]">
+            {history.slice(0, 5).map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                <span className="font-semibold text-ink">{s.subject}</span>
+                <span className="font-mono text-[11.5px] tabular-nums text-mute">
+                  {new Date(s.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · {s.nailed} nailed · {s.partly} partly · {s.missed} missed · {s.avgSeconds} s per answer
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <aside className="rounded-2xl border-[1.5px] border-hair bg-paper-2 p-6 text-[14px] leading-relaxed text-body">
         <p className="eyebrow mb-3">How it works</p>
@@ -295,13 +319,36 @@ function Summary({ results, onRestart }: { results: InterviewResult[]; onRestart
 /* ───────────── page ───────────── */
 
 export default function InterviewSimulatorPage() {
-  const [questions, setQuestions] = useState<InterviewQuestion[] | null>(null);
-  const [results, setResults] = useState<InterviewResult[]>([]);
+  // an interview in progress survives a reload; finished ones are kept in the history on the setup screen
+  const [restored] = useState(loadCurrentInterview);
+  const [questions, setQuestions] = useState<InterviewQuestion[] | null>(restored?.questions ?? null);
+  const [results, setResults] = useState<InterviewResult[]>(restored?.results ?? []);
+  const [subject, setSubject] = useState(restored?.subject ?? "Mixed");
+  const [history, setHistory] = useState<SavedInterview[]>(loadInterviews);
+  const savedRef = useRef(false);
   const index = results.length;
   const finished = questions !== null && index >= questions.length;
 
-  const start = (subject: string, count: number) => {
-    setQuestions(buildInterview(subject, count));
+  useEffect(() => {
+    const onSync = () => setHistory(loadInterviews());
+    window.addEventListener(SYNCED_EVENT, onSync);
+    return () => window.removeEventListener(SYNCED_EVENT, onSync);
+  }, []);
+  useEffect(() => {
+    if (questions) saveCurrentInterview({ subject, questions, results });
+  }, [questions, results, subject]);
+  useEffect(() => {
+    if (!finished || savedRef.current) return;
+    savedRef.current = true;
+    saveInterview(results, subject);
+    saveCurrentInterview(null);
+    setHistory(loadInterviews());
+  }, [finished, results, subject]);
+
+  const start = (slug: string, count: number) => {
+    savedRef.current = false;
+    setSubject(slug === "all" ? "Mixed" : (interviewSubjects().find((s) => s.slug === slug)?.title ?? slug));
+    setQuestions(buildInterview(slug, count));
     setResults([]);
     window.scrollTo({ top: 0 });
   };
@@ -313,7 +360,7 @@ export default function InterviewSimulatorPage() {
         badge="Interview prep"
         description="Real interview questions from the courses. Answer out loud, then compare with a model answer and the trap interviewers watch for."
       />
-      {!questions && <Setup onStart={start} />}
+      {!questions && <Setup onStart={start} history={history} />}
       {questions && !finished && (
         <QuestionCard
           key={questions[index].id}

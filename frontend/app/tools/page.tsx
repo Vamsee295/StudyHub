@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { ArrowRight, Calculator, Code2, FileText, Gauge, MessageSquareText, Building2, Timer, Layers, Star, Database, ExternalLink, FlaskConical, type LucideIcon } from "lucide-react";
+import { ArrowRight, Search, Calculator, Code2, FileText, Gauge, MessageSquareText, Building2, Timer, Layers, Star, Database, ExternalLink, FlaskConical, type LucideIcon } from "lucide-react";
 import { PageHeader, Section } from "@/components/ui/Page";
 import { TOOLS, TOOL_GROUPS, type ToolItem } from "@/lib/data/toolsData";
 import { recentToolItems } from "@/lib/tools/recentTools";
 import { ToolPath } from "@/components/tools/ToolPath";
 import { EXTERNAL_TOOLS } from "@/lib/data/toolGuides";
 import { LABS } from "@/lib/labs/catalog";
+import type { ToolStats } from "@/lib/tools/toolStats";
 
 const ICONS: Record<string, LucideIcon> = {
   "/tools/interview-simulator": MessageSquareText,
@@ -23,7 +24,14 @@ const ICONS: Record<string, LucideIcon> = {
   "/tools/aptitude-timer": Timer,
 };
 
-function ToolCard({ tool, feature }: { tool: ToolItem; feature?: boolean }) {
+/** The line under a tool's name; counts come from the question banks themselves once they are read. */
+function metaFor(tool: ToolItem, stats: ToolStats | null): string {
+  if (stats && tool.href === "/tools/interview-simulator") return `${stats.interviewQuestions} questions · ${stats.interviewSubjects} subjects`;
+  if (stats && tool.href === "/tools/tech-questions") return `${stats.drillQuestions.toLocaleString()} questions · ${stats.drillCourses} courses`;
+  return tool.meta;
+}
+
+function ToolCard({ tool, feature, stats }: { tool: ToolItem; feature?: boolean; stats: ToolStats | null }) {
   const Icon = ICONS[tool.href] ?? ArrowRight;
   return (
     <Link
@@ -49,7 +57,7 @@ function ToolCard({ tool, feature }: { tool: ToolItem; feature?: boolean }) {
         </ol>
       )}
       <span className="mt-auto flex items-center justify-between gap-3 pt-5">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-mute">{tool.meta}</span>
+        <span className="font-mono text-[11px] uppercase tracking-wider text-mute">{metaFor(tool, stats)}</span>
         <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
     </Link>
@@ -85,6 +93,23 @@ function CalculatorRow({ tools }: { tools: ToolItem[] }) {
 export default function ToolsPage() {
   // AppLayout renders pages only on the client, so localStorage can be read up front
   const [recent] = useState(() => recentToolItems(3));
+  const [stats, setStats] = useState<ToolStats | null>(null);
+  const [query, setQuery] = useState("");
+  // the question banks are large, so read their counts after the page has drawn
+  useEffect(() => {
+    let live = true;
+    import("@/lib/tools/toolStats").then((m) => live && setStats(m.computeToolStats()));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const q = query.trim().toLowerCase();
+  const has = (...parts: string[]) => parts.join(" ").toLowerCase().includes(q);
+  const found = {
+    tools: TOOLS.filter((t) => has(t.title, t.description, t.badge, t.group)),
+    labs: LABS.filter((l) => has(l.title, l.description, l.course)),
+    external: EXTERNAL_TOOLS.filter((t) => has(t.title, t.why)),
+  };
   const byGroup = (g: string) => TOOLS.filter((t) => t.group === g);
   const [interview, resume, coding, calculators] = TOOL_GROUPS.map((g) => byGroup(g.name));
 
@@ -92,6 +117,50 @@ export default function ToolsPage() {
     <div className="w-full min-w-0">
       <PageHeader eyebrow={`${TOOLS.length} tools`} title="Tools for" hl="placement" note="use them between lessons" />
 
+      <label className="relative mb-8 block max-w-xl">
+        <span className="sr-only">Find a tool or lab</span>
+        <Search aria-hidden className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-mute" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a tool or lab, e.g. resume, sql, timer" className="field w-full pl-10" />
+      </label>
+
+      {q ? (
+        <Section kicker={`${found.tools.length + found.labs.length + found.external.length} results`} title={`Matching “${query.trim()}”`}>
+          {found.tools.length + found.labs.length + found.external.length === 0 ? (
+            <p className="text-[14px] text-body">Nothing matches. Try a word like “resume”, “aptitude” or “graph”.</p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {found.tools.map((t) => (
+                <li key={t.href}>
+                  <Link href={t.href} className="group flex h-full flex-col rounded-2xl border-[1.5px] border-hair bg-card p-4 hover:border-ink/40">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-mute">{t.group}</span>
+                    <span className="mt-1 text-[16px] font-semibold group-hover:text-accent-ink">{t.title}</span>
+                    <span className="mt-1 text-[13.5px] text-body">{t.description}</span>
+                  </Link>
+                </li>
+              ))}
+              {found.labs.map((l) => (
+                <li key={l.slug}>
+                  <Link href={`/labs/${l.slug}`} className="group flex h-full flex-col rounded-2xl border-[1.5px] border-hair bg-card p-4 hover:border-ink/40">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-mute">Lab · {l.course}</span>
+                    <span className="mt-1 text-[16px] font-semibold group-hover:text-accent-ink">{l.title}</span>
+                    <span className="mt-1 text-[13.5px] text-body">{l.description}</span>
+                  </Link>
+                </li>
+              ))}
+              {found.external.map((t) => (
+                <li key={t.url}>
+                  <a href={t.url} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col rounded-2xl border-[1.5px] border-hair bg-card p-4 hover:border-ink/40">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-mute">Free, elsewhere</span>
+                    <span className="mt-1 text-[16px] font-semibold group-hover:text-accent-ink">{t.title}</span>
+                    <span className="mt-1 text-[13.5px] text-body">{t.why}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      ) : (
+      <>
       {recent.length > 0 && (
         <Section kicker="Recent" title="Pick up where you left off">
           <ul className="grid gap-3 md:grid-cols-3">
@@ -118,10 +187,10 @@ export default function ToolsPage() {
 
       <Section kicker={TOOL_GROUPS[0].blurb} title="Interview prep">
         <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
-          {interview[0] && <ToolCard tool={interview[0]} feature />}
+          {interview[0] && <ToolCard tool={interview[0]} feature stats={stats} />}
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
             {interview.slice(1).map((t) => (
-              <ToolCard key={t.href} tool={t} />
+              <ToolCard key={t.href} tool={t} stats={stats} />
             ))}
           </div>
         </div>
@@ -131,14 +200,14 @@ export default function ToolsPage() {
         <Section kicker={TOOL_GROUPS[1].blurb} title="Resume & companies">
           <div className="grid gap-5 sm:grid-cols-2">
             {resume.map((t) => (
-              <ToolCard key={t.href} tool={t} />
+              <ToolCard key={t.href} tool={t} stats={stats} />
             ))}
           </div>
         </Section>
         <Section kicker={TOOL_GROUPS[2].blurb} title="Coding">
           <div className="grid gap-4">
             {coding.map((t) => (
-              <ToolCard key={t.href} tool={t} />
+              <ToolCard key={t.href} tool={t} stats={stats} />
             ))}
             <Link href="/practice/sql" className="group flex items-center gap-3 rounded-xl border-[1.5px] border-hair bg-card px-4 py-3 text-[14px] hover:bg-card-2">
               <Database className="size-4 shrink-0 text-accent-ink" aria-hidden />
@@ -189,6 +258,8 @@ export default function ToolsPage() {
           ))}
         </ul>
       </Section>
+      </>
+      )}
     </div>
   );
 }

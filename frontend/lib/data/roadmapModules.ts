@@ -160,7 +160,7 @@ export const roadmapModules: RoadmapModule[] = [
     ],
     practice: [
       { label: "Problem set (run and submit in the browser)", href: "/practice/problems" },
-      { label: "DSA visualiser", href: "/tools/dsa-visualizer" },
+      { label: "DSA Visualizer", href: "/tools/dsa-visualizer" },
       { label: "Big-O lab", href: "/labs/big-o" },
     ],
     learn: { label: "Open the course", href: "/learn/dsa" },

@@ -162,7 +162,7 @@ export function ResumeAnalyzerPage() {
       <ToolGuidePanel />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px] items-start">
-        <main className="rounded-lg border-[1.5px] border-hair bg-card p-4 shadow-[0_1px_2px_-1px_rgba(15,23,42,0.04)] sm:p-6">
+        <section aria-label="Resume and target role" className="rounded-lg border-[1.5px] border-hair bg-card p-4 shadow-[0_1px_2px_-1px_rgba(15,23,42,0.04)] sm:p-6">
           <ResumeInputForm
             request={request}
             file={file}
@@ -176,7 +176,7 @@ export function ResumeAnalyzerPage() {
             onTargetChange={updateTarget}
             onSubmit={handleSubmit}
           />
-        </main>
+        </section>
 
         <aside className="space-y-4 lg:sticky lg:top-24" aria-labelledby="analyzer-notes-heading">
           <section className="rounded-lg border-[1.5px] border-hair bg-card p-4">

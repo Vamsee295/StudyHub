@@ -10,6 +10,7 @@ import { markChanged, SYNCED_EVENT } from "@/lib/sync/userSync";
 
 const KEY = "studyhub_readiness_subjects_v1";
 const DEFAULT = ["dsa", "oop", "dbms", "os", "computer-networks", "sql", "quantitative-aptitude", "logical-reasoning", "verbal-ability"];
+const APTITUDE_SLUGS = new Set(["quantitative-aptitude", "logical-reasoning", "verbal-ability"]);
 const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
 
 function band(score: number) {
@@ -76,11 +77,12 @@ export default function ReadinessPage() {
         <div className="p-6 rounded-xl border-[1.5px] border-hair bg-card flex flex-col gap-3">
           <h2 className="text-[12px] font-bold uppercase tracking-wider text-mute">How the score works</h2>
           <ul className="text-[13.5px] text-body flex flex-col gap-1.5 list-disc pl-5">
-            <li><strong className="text-ink">55%</strong> lessons completed in the subject</li>
-            <li><strong className="text-ink">35%</strong> your latest mock test score (counted as half your coverage until you take one)</li>
+            <li><strong className="text-ink">About half</strong> lessons completed in the subject</li>
+            <li><strong className="text-ink">About a third</strong> your latest mock test score (counted as half your coverage until you take one)</li>
             <li><strong className="text-ink">10%</strong> review health: share of review cards that aren’t overdue</li>
+            <li><strong className="text-ink">10%</strong> practice tools, once they have enough from you: your Mock Interview self-ratings (3+ answers in the subject) and, for aptitude, your pace in the Aptitude Timer (2+ sections). Until then the other parts carry the full weight.</li>
           </ul>
-          <p className="text-[12.5px] text-mute">It measures preparation you’ve done here, not how an interviewer will judge you. Data stays in this browser.</p>
+          <p className="text-[12.5px] text-mute">It measures preparation you’ve done here, not how an interviewer will judge you. Your own data, synced with your account.</p>
         </div>
       </section>
 
@@ -110,6 +112,7 @@ export default function ReadinessPage() {
                   <th scope="col" className="px-4 py-3">Lessons</th>
                   <th scope="col" className="px-4 py-3">Latest / best test</th>
                   <th scope="col" className="px-4 py-3">Review due</th>
+                  <th scope="col" className="px-4 py-3">Practice tools</th>
                   <th scope="col" className="px-4 py-3">Next step</th>
                 </tr>
               </thead>
@@ -128,6 +131,7 @@ export default function ReadinessPage() {
                     <td className="px-4 py-3 tabular-nums text-body">{r.completed}/{r.lessons}</td>
                     <td className="px-4 py-3 tabular-nums text-body">{r.tests ? `${pct(r.recentTest)} / ${pct(r.bestTest)}` : "No test yet"}</td>
                     <td className="px-4 py-3 tabular-nums text-body">{r.reviewTotal ? `${r.reviewDue} of ${r.reviewTotal}` : "—"}</td>
+                    <td className="px-4 py-3 text-body">{r.practiceNote || <Link href={APTITUDE_SLUGS.has(r.course) ? "/tools/aptitude-timer" : "/tools/interview-simulator"} className="text-accent-ink underline">Not used yet</Link>}</td>
                     <td className="px-4 py-3 text-body">{r.next}</td>
                   </tr>
                 ))}

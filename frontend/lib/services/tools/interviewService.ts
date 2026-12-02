@@ -5,6 +5,7 @@
 import { ALL_COURSES } from "@/lib/data/courses";
 import { roadmapModules } from "@/lib/data/roadmapModules";
 import { seededRandom, shuffle } from "@/lib/learn/study";
+import { needsHiddenContext } from "@/lib/tools/questionQuality";
 
 export interface InterviewQuestion {
   id: string;
@@ -43,7 +44,7 @@ export function allInterviewQuestions(): InterviewQuestion[] {
         const sections = ((l.content as { sections?: TrapSection[] }).sections ?? []).filter((s) => s.type === "interviewTraps");
         sections.forEach((s, si) =>
           (s.traps ?? []).forEach((t, ti) =>
-            out.push({
+            !needsHiddenContext(t.question) && out.push({
               id: `${l.id}#${si}.${ti}`,
               course: c.slug,
               courseTitle: c.title,

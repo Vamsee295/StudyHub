@@ -19,6 +19,8 @@ const RULES: [RegExp, Strategy][] = [
   [/^studyhub:review:[a-z0-9-]{1,60}$/, "lww"],
   [/^studyhub_lesson_bookmarks_v1$/, "lww"],
   [/^studyhub_star_stories_v1$/, "lww"],
+  [/^studyhub_aptitude_sessions_v1$/, "lww"],
+  [/^studyhub_interview_sessions_v1$/, "lww"],
   [/^studyhub_readiness_subjects_v1$/, "lww"],
   [/^studyhub_recent_tools_v1$/, "lww"],
   [/^studyhub_problem_notes_v1$/, "lww"],

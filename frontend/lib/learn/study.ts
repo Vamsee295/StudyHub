@@ -3,6 +3,9 @@
 import { getCourseBySlug } from "@/lib/data/courses/index";
 import { EXTRA_QUESTIONS } from "@/lib/data/question-bank/index";
 import { markChanged } from "@/lib/sync/userSync";
+import { CURATED } from "@/lib/aptitude/practice/curated";
+import { curatedSet } from "@/lib/aptitude/practice/curated/types";
+import { needsHiddenContext } from "@/lib/tools/questionQuality";
 
 export interface BankQuestion {
   id: string;            // `${lessonSlug}#${index}` — stable across sessions
@@ -14,6 +17,11 @@ export interface BankQuestion {
   options: string[];
   answer: number;        // index into options
   explanation: string;
+  /** Code the question is about, for the questions written with a code listing. */
+  code?: string;
+  /** Hand-written for StudyHub and checked by running or recomputing the answer (see practice/curated). */
+  verified?: boolean;
+  level?: "Easy" | "Medium" | "Hard";
 }
 
 export interface RevisionModule {
@@ -33,12 +41,14 @@ export function questionBank(subjectSlug: string): BankQuestion[] {
         const raw = s.answer ?? s.correctIndex;
         const answer = typeof raw === "number" ? raw : s.options.indexOf(String(raw));
         if (answer < 0 || answer >= s.options.length) return;
+        if (needsHiddenContext(s.question)) return; // refers to code that is not in the question
         out.push({
           id: `${l.slug}#${i}`, moduleSlug: m.slug, moduleTitle: m.title, lessonSlug: l.slug, lessonTitle: l.title,
           question: s.question, options: s.options, answer, explanation: s.explanation ?? "",
         });
       });
       (EXTRA_QUESTIONS[subjectSlug]?.[l.slug] ?? []).forEach((x, i) => {
+        if (needsHiddenContext(x.q)) return;
         const id = `${l.slug}#x${i}`;
         // Shuffle options with a seed from the id: answer positions are spread evenly but stay stable per question.
         const order = shuffle([0, 1, 2, 3].slice(0, x.o.length), seededRandom(id));
@@ -47,6 +57,16 @@ export function questionBank(subjectSlug: string): BankQuestion[] {
           question: x.q, options: order.map((k) => x.o[k]), answer: order.indexOf(x.a), explanation: x.e,
         });
       });
+      // The rebuilt, machine-checked question sets: each has a learning objective and a worked solution.
+      const curated = CURATED[`${subjectSlug}/${l.slug}`];
+      if (curated) {
+        curatedSet(`${subjectSlug}/${l.slug}`, curated).forEach((p, i) =>
+          out.push({
+            id: `${l.slug}#c${i}`, moduleSlug: m.slug, moduleTitle: m.title, lessonSlug: l.slug, lessonTitle: l.title,
+            question: p.q, options: p.options, answer: p.answer, explanation: p.explanation, code: p.code, verified: true, level: p.level,
+          }),
+        );
+      }
     }
   }
   return out;
