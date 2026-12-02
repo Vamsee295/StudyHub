@@ -1,16 +1,38 @@
-import { ChevronRight, SearchX } from "lucide-react";
-import { pressable } from "@/lib/utils";
+import { ChevronRight, SearchX, Star } from "lucide-react";
+import { clsx } from "clsx";
 import { COMPANY_DATA_AS_OF, COMPANY_DATA_SOURCE, type CompanyEntry } from "@/lib/data/companyData";
 import { CompanyLogo } from "./CompanyLogo";
+
+export type DirectorySort = "questions" | "recent" | "name" | "hard";
+export const SORTS: { id: DirectorySort; label: string }[] = [
+  { id: "questions", label: "Most questions" },
+  { id: "recent", label: "Most active lately" },
+  { id: "hard", label: "Hardest first" },
+  { id: "name", label: "A to Z" },
+];
+const hardShare = (c: CompanyEntry) => c.counts.hard / (c.counts.easy + c.counts.medium + c.counts.hard || 1);
+export function sortCompanies(list: CompanyEntry[], by: DirectorySort): CompanyEntry[] {
+  const key: Record<DirectorySort, (a: CompanyEntry, b: CompanyEntry) => number> = {
+    questions: (a, b) => b.counts.total - a.counts.total,
+    recent: (a, b) => b.counts.d90 - a.counts.d90,
+    hard: (a, b) => hardShare(b) - hardShare(a),
+    name: (a, b) => a.name.localeCompare(b.name),
+  };
+  return [...list].sort(key[by]);
+}
 
 interface CompanyDirectoryProps {
   companies: CompanyEntry[];
   onSelect: (id: string) => void;
   searchQuery: string;
+  sort: DirectorySort;
+  onSort: (s: DirectorySort) => void;
+  isTarget: (id: string) => boolean;
+  onToggleTarget: (id: string) => void;
 }
 
 /** Every company we have real interview data for. */
-export function CompanyDirectory({ companies, onSelect, searchQuery }: CompanyDirectoryProps) {
+export function CompanyDirectory({ companies, onSelect, searchQuery, sort, onSort, isTarget, onToggleTarget }: CompanyDirectoryProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -18,7 +40,19 @@ export function CompanyDirectory({ companies, onSelect, searchQuery }: CompanyDi
           <span className="eyebrow sec-n mb-1.5 block">Directory</span>
           <span className="display text-[28px] md:text-[34px]">All companies</span>
         </h2>
-        <p className="text-sm text-body">{companies.length} companies, each with the coding questions candidates report from its interviews</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-body">{companies.length} companies, each with the coding questions candidates report from its interviews</p>
+          <label className="flex items-center gap-2 text-[13px] text-body">
+            Sort by
+            <select value={sort} onChange={(e) => onSort(e.target.value as DirectorySort)} className="field h-9 py-0 pr-8 text-[13px]">
+              {SORTS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <p className="font-mono text-[11px] text-mute">
           Questions from{" "}
           <a href={COMPANY_DATA_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
@@ -41,10 +75,11 @@ export function CompanyDirectory({ companies, onSelect, searchQuery }: CompanyDi
           {companies.map((c) => {
             const n = c.counts.easy + c.counts.medium + c.counts.hard || 1;
             return (
-              <div
-                key={c.id}
-                className="group flex h-full cursor-pointer flex-col gap-4 rounded-xl border-[1.5px] border-hair bg-card p-5 transition-all hover:border-line hover:shadow-sm"
-                {...pressable(() => onSelect(c.id))}
+              <div key={c.id} className="relative">
+              <button
+                type="button"
+                onClick={() => onSelect(c.id)}
+                className="group flex h-full w-full cursor-pointer flex-col gap-4 rounded-xl border-[1.5px] border-hair bg-card p-5 text-left transition-all hover:border-line hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <div className="flex items-center gap-3">
                   <CompanyLogo company={c} />
@@ -55,7 +90,7 @@ export function CompanyDirectory({ companies, onSelect, searchQuery }: CompanyDi
                       {c.facts.hq && ` · ${c.facts.hq}`}
                     </span>
                   </div>
-                  {c.jobs && <span className="ml-auto shrink-0 rounded-full bg-note/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-note">Hiring live</span>}
+                  {c.jobs && <span className="ml-auto mr-8 shrink-0 rounded-full bg-note/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-note">Hiring live</span>}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -90,6 +125,16 @@ export function CompanyDirectory({ companies, onSelect, searchQuery }: CompanyDi
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-mute transition-colors group-hover:text-accent-ink" />
                 </div>
+              </button>
+              <button
+                type="button"
+                aria-pressed={isTarget(c.id)}
+                aria-label={isTarget(c.id) ? `Remove ${c.name} from your targets` : `Add ${c.name} to your targets`}
+                onClick={() => onToggleTarget(c.id)}
+                className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg text-mute hover:bg-paper-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Star aria-hidden className={clsx("size-4", isTarget(c.id) && "fill-current text-warning")} />
+              </button>
               </div>
             );
           })}

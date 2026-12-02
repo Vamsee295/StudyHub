@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Terminal } from "lucide-react";
+import { ArrowRight, ExternalLink, Star, Terminal } from "lucide-react";
+import { clsx } from "clsx";
 import type { CompanyWorkspaceDetail } from "@/types";
 import { buttonClass } from "@/components/ui/Button";
 import type { CompanyEntry } from "@/lib/data/companyData";
 import { HiringPipeline } from "./HiringPipeline";
 import { CompanyPrepPlan } from "./CompanyPrepPlan";
 import { CompanyQuestions } from "./CompanyQuestions";
+import { CompanyPlaybook } from "./CompanyPlaybook";
+import { patternFor } from "@/lib/data/hiringPatterns";
 import { CompanyLogo } from "./CompanyLogo";
 import { OpenRoles } from "./OpenRoles";
 
 /** One company: who they are, what's open now, how they hire, and the questions they're reported to ask. */
-export function CompanyWorkspace({ company, curated }: { company: CompanyEntry; curated?: CompanyWorkspaceDetail }) {
+export function CompanyWorkspace({ company, curated, isTarget, onToggleTarget }: { company: CompanyEntry; curated?: CompanyWorkspaceDetail; isTarget: boolean; onToggleTarget: () => void }) {
   const f = company.facts;
   const facts = [
     f.founded && { k: "Founded", v: f.founded },
@@ -42,6 +45,9 @@ export function CompanyWorkspace({ company, curated }: { company: CompanyEntry; 
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button type="button" aria-pressed={isTarget} onClick={onToggleTarget} className={buttonClass("secondary", "sm")}>
+            <Star aria-hidden className={clsx("size-4", isTarget && "fill-current text-warning")} /> {isTarget ? "Target" : "Add to targets"}
+          </button>
           <a href={company.careers} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm")}>
             Careers <ExternalLink className="size-3.5" />
           </a>
@@ -76,13 +82,19 @@ export function CompanyWorkspace({ company, curated }: { company: CompanyEntry; 
 
       <hr className="border-hair" />
 
-      {curated ? (
+      {patternFor(company.id) ? (
+        <CompanyPlaybook company={company} />
+      ) : curated ? (
         <>
           <HiringPipeline stages={curated.hiringStages} />
           <hr className="border-hair" />
           <CompanyPrepPlan workspace={curated} />
+          <hr className="border-hair" />
+          <CompanyPlaybook company={company} />
         </>
       ) : (
+        <div className="flex flex-col gap-6">
+          <CompanyPlaybook company={company} />
         <div className="flex flex-col gap-1.5">
           <h3 className="label-cond text-[20px]">How {company.name} hires</h3>
           <p className="max-w-3xl text-[14px] text-body">
@@ -99,6 +111,7 @@ export function CompanyWorkspace({ company, curated }: { company: CompanyEntry; 
             </a>{" "}
             lists current openings.
           </p>
+        </div>
         </div>
       )}
 

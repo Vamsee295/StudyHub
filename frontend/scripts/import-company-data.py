@@ -120,12 +120,23 @@ def rows(folder: str, period: str) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text)))
 
 
+def topic_mix(qs: list[dict], min_n: int = 3, top: int = 12) -> list[dict]:
+    """Topics ranked by how many of the given questions touch them: [{t, n, pct}]."""
+    n = max(1, len(qs))
+    count: dict[str, int] = {}
+    for q in qs:
+        for t in set(q["tp"]):
+            count[t] = count.get(t, 0) + 1
+    ranked = sorted(((t, c) for t, c in count.items() if c >= min_n), key=lambda kv: -kv[1])[:top]
+    return [{"t": t, "n": c, "pct": round(100 * c / n)} for t, c in ranked]
+
+
 def slug_of(link: str) -> str:
     m = re.search(r"/problems/([^/?#]+)", link)
     return m.group(1) if m else ""
 
 
-def questions_for(folder: str) -> tuple[list[dict], int]:
+def questions_for(folder: str) -> tuple[list[dict], list[dict]]:
     """Every question reported for a company: difficulty, how often (0-100), most recent period, topics."""
     recent: dict[str, int] = {}
     for i, period in enumerate(PERIODS):
@@ -144,10 +155,9 @@ def questions_for(folder: str) -> tuple[list[dict], int]:
             "r": recent.get(s, 3),  # 0 = last 30 days, 1 = 3 months, 2 = 6 months, 3 = older
             "tp": [t.strip() for t in (r["Topics"] or "").split(",") if t.strip()],
         })
-    total = len(out)
     out.sort(key=lambda q: (-q["f"], q["r"]))
     keep = out[:MAX_QUESTIONS] + [q for q in out[MAX_QUESTIONS:] if q["r"] <= 1]
-    return keep, total
+    return keep, out
 
 
 def wiki_facts(titles: list[str]) -> dict[str, dict]:
@@ -268,10 +278,28 @@ def demand(index: list[dict]) -> dict:
     }
 
 
+# Public job APIs checked live on 2026-12-02 (each returned real, current postings for that company).
+JOB_SOURCES = {
+    "meesho": {"type": "lever", "slug": "meesho"},
+    "paytm": {"type": "lever", "slug": "paytm"},
+    "tower-research": {"type": "greenhouse", "slug": "towerresearchcapital"},
+    "groww": {"type": "greenhouse", "slug": "groww"},
+    "thoughtworks": {"type": "ashby", "slug": "thoughtworks"},
+    "servicenow": {"type": "smartrecruiters", "slug": "servicenow"},
+    "swiggy": {"type": "smartrecruiters", "slug": "swiggy"},
+    "amazon": {"type": "amazon"},
+    "nvidia": {"type": "workday", "host": "nvidia.wd5", "tenant": "nvidia", "site": "NVIDIAExternalCareerSite"},
+    "adobe": {"type": "workday", "host": "adobe.wd5", "tenant": "adobe", "site": "external_experienced"},
+    "paypal": {"type": "workday", "host": "paypal.wd1", "tenant": "paypal", "site": "jobs"},
+}
+
+
 def job_board(cid: str, folder: str, name: str):
     """A public Greenhouse or Lever board with open roles that is really this company's, or None.
     Boards are matched by slug, so the board's own name (Greenhouse) or its postings (Lever) must name the company:
     "tcs" on Greenhouse is a care provider, and "linkedin" on Lever holds only test postings."""
+    if cid in JOB_SOURCES:
+        return JOB_SOURCES[cid]
     slugs = dict.fromkeys(re.sub(r"[^a-z0-9]", "", s.lower()) for s in (cid, folder, name))
     key = name.lower().split()[0]
     for s in slugs:
@@ -311,6 +339,25 @@ def write_asked_by(index: list[dict]):
     print(f"{len(asked)} of {len(ours)} StudyHub problems are asked by at least one company")
 
 
+def mirror_logos(index: list[dict]):
+    """Keep a local copy of each logo (Commons redirects are slow and render blank until resolved)."""
+    out = ROOT / "public" / "logos"
+    out.mkdir(parents=True, exist_ok=True)
+    for c in index:
+        file = c["facts"].get("logo")
+        if not file:
+            continue
+        dest = out / f"{c['id']}.png"
+        if not dest.exists():
+            try:
+                dest.write_bytes(get(f"https://commons.wikimedia.org/wiki/Special:FilePath/{urllib.parse.quote(file)}?width=192"))
+                time.sleep(0.6)
+            except Exception as e:
+                print(f"  ! logo for {c['name']}: {e}", file=sys.stderr)
+                continue
+        c["facts"]["logoLocal"] = True
+
+
 def main():
     as_of = get_json(f"https://api.github.com/repos/{REPO}")["pushed_at"][:10]
     facts = wiki_facts([c[4] for c in COMPANIES])
@@ -318,15 +365,13 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     index = []
     for cid, folder, name, segment, wiki, careers in COMPANIES:
-        qs, total = questions_for(folder)
+        qs, every = questions_for(folder)
+        total = len(every)
         if total < MIN_QUESTIONS:
             print(f"  ! skipped {name}: only {total} questions reported", file=sys.stderr)
             continue
-        topics: dict[str, int] = {}
-        for q in qs:
-            for t in q["tp"]:
-                topics[t] = topics.get(t, 0) + 1
-        diff = {k: sum(1 for q in qs if q["d"] == k) for k in "EMH"}
+        topics, recent = topic_mix(every, 3), topic_mix([q for q in every if q["r"] <= 1], 3)
+        diff = {k: sum(1 for q in every if q["d"] == k) for k in "EMH"}
         f = facts.get(wiki, {})
         index.append({
             "id": cid,
@@ -338,13 +383,17 @@ def main():
             "counts": {
                 "total": total,
                 "easy": diff["E"], "medium": diff["M"], "hard": diff["H"],
-                "d30": sum(1 for q in qs if q["r"] == 0),
-                "d90": sum(1 for q in qs if q["r"] <= 1),
+                "d30": sum(1 for q in every if q["r"] == 0),
+                "d90": sum(1 for q in every if q["r"] <= 1),
+                "kept": len(qs),
             },
-            "topTopics": [t for t, _ in sorted(topics.items(), key=lambda kv: -kv[1])[:6]],
+            "topTopics": [t["t"] for t in topics[:6]],
+            "mix": topics,  # what share of reported questions touch each topic, over all time
+            "recentMix": recent,  # the same over the last 3 months only, so a shift in focus shows
         })
         (out_dir / f"{cid}.json").write_text(json.dumps({"id": cid, "asOf": as_of, "questions": qs}, separators=(",", ":")), encoding="utf-8")
         print(f"{name:24} {total:5} reported, {len(qs):4} kept, jobs={index[-1]['jobs']}, facts={sorted(index[-1]['facts'])}")
+    mirror_logos(index)
     write_asked_by(index)
     (ROOT / "lib" / "data" / "companyIndex.json").write_text(
         json.dumps({"asOf": as_of, "source": f"https://github.com/{REPO}", "companies": index, "demand": demand(index)}, indent=1, ensure_ascii=False), encoding="utf-8"

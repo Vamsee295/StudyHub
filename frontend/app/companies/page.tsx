@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { CompaniesHeader } from "@/components/companies/CompaniesHeader";
 import { TargetCompaniesSection } from "@/components/companies/TargetCompaniesSection";
 import { CompanyWorkspace } from "@/components/companies/CompanyWorkspace";
-import { CompanyDirectory } from "@/components/companies/CompanyDirectory";
+import { CompanyDirectory, sortCompanies, type DirectorySort } from "@/components/companies/CompanyDirectory";
 import { RecentlyExploredTable } from "@/components/companies/RecentlyExploredTable";
 import { AskedInSection } from "@/components/companies/AskedInSection";
 import { HiringBasics } from "@/components/companies/HiringBasics";
@@ -27,8 +27,18 @@ export default function CompaniesPage() {
     return id && companyById(id) ? id : "google";
   });
   // the learner's own target companies from their profile, else popular ones
-  const { draftProfile: profile } = useProfile();
+  const { draftProfile: profile, updateDraft, saveProfile } = useProfile();
   const mine = (profile?.targets?.companies ?? []).map(companyByName).filter((c): c is NonNullable<typeof c> => !!c);
+  const targetNames = profile?.targets?.companies ?? [];
+  const isTarget = (id: string) => mine.some((c) => c.id === id);
+  const toggleTarget = (id: string) => {
+    const c = companyById(id);
+    if (!c) return;
+    const next = isTarget(id) ? targetNames.filter((n) => companyByName(n)?.id !== id) : [...targetNames, c.name];
+    updateDraft({ targets: { ...profile.targets, companies: next } });
+    saveProfile().catch(console.error);
+  };
+  const [sort, setSort] = useState<DirectorySort>("questions");
   const targets = [...new Map((mine.length ? mine : POPULAR.map(companyById)).filter((c) => !!c).map((c) => [c!.id, c!])).values()].slice(0, 4);
   // AppLayout renders pages only on the client, so localStorage is safe to read here.
   const [recentHistory, setRecentHistory] = useState<RecentCompanyLog[]>(() => {
@@ -73,6 +83,10 @@ export default function CompaniesPage() {
   const handleSelectCompany = (id: string) => {
     setSelectedCompanyId(id);
     setOpened(true);
+    // keep the open company in the address so a reload or a shared link lands on it
+    const url = new URL(window.location.href);
+    url.searchParams.set("company", id);
+    window.history.replaceState(null, "", url);
     // scroll once the workspace has rendered (it may not exist yet while filtering)
     requestAnimationFrame(() => workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
@@ -102,12 +116,12 @@ export default function CompaniesPage() {
   // Filter Directory
   const filteredDirectory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return COMPANIES.filter(c => {
+    return sortCompanies(COMPANIES, sort).filter(c => {
       const matchSearch = !q || c.name.toLowerCase().includes(q) || c.topTopics.some(t => t.toLowerCase().includes(q));
       const matchSegment = activeSegment === "All Companies" || c.segment === activeSegment;
       return matchSearch && matchSegment;
     });
-  }, [searchQuery, activeSegment]);
+  }, [searchQuery, activeSegment, sort]);
 
   const activeCompany = companyById(selectedCompanyId);
   const unfiltered = searchQuery === "" && activeSegment === "All Companies";
@@ -133,7 +147,7 @@ export default function CompaniesPage() {
 
         {activeCompany && (unfiltered || opened) && (
           <div ref={workspaceRef} className="scroll-mt-24">
-            <CompanyWorkspace company={activeCompany} curated={companyWorkspaces[activeCompany.id]} />
+            <CompanyWorkspace company={activeCompany} curated={companyWorkspaces[activeCompany.id]} isTarget={isTarget(activeCompany.id)} onToggleTarget={() => toggleTarget(activeCompany.id)} />
           </div>
         )}
 
@@ -141,6 +155,10 @@ export default function CompaniesPage() {
           companies={filteredDirectory}
           searchQuery={searchQuery}
           onSelect={handleSelectCompany}
+          sort={sort}
+          onSort={setSort}
+          isTarget={isTarget}
+          onToggleTarget={toggleTarget}
         />
 
         {searchQuery === "" && (

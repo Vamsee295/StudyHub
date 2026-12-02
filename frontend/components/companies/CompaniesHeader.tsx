@@ -28,7 +28,7 @@ export function CompaniesHeader({ searchQuery, setSearchQuery, activeSegment, se
             className="field w-full pl-10"
           />
         </label>
-        <div className="no-scrollbar flex gap-2 overflow-x-auto" role="group" aria-label="Company type">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Company type">
           {segments.map((segment) => (
             <button
               key={segment}

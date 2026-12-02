@@ -13,18 +13,20 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Google",
     "founded": "1998",
     "hq": "Mountain View",
-    "employees": 187000,
-    "employeesYear": "2022",
+    "employees": 53600,
+    "employeesYear": "2014",
     "website": "https://about.google/",
-    "logo": "Google 2026 logo.svg"
+    "logo": "Google 2026 logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 2324,
-    "easy": 158,
-    "medium": 264,
-    "hard": 84,
+    "easy": 612,
+    "medium": 1215,
+    "hard": 497,
     "d30": 154,
-    "d90": 452
+    "d90": 452,
+    "kept": 506
    },
    "topTopics": [
     "Array",
@@ -33,6 +35,130 @@
     "Math",
     "Dynamic Programming",
     "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 1315,
+     "pct": 57
+    },
+    {
+     "t": "String",
+     "n": 532,
+     "pct": 23
+    },
+    {
+     "t": "Hash Table",
+     "n": 507,
+     "pct": 22
+    },
+    {
+     "t": "Math",
+     "n": 397,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 395,
+     "pct": 17
+    },
+    {
+     "t": "Sorting",
+     "n": 335,
+     "pct": 14
+    },
+    {
+     "t": "Greedy",
+     "n": 255,
+     "pct": 11
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 236,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 224,
+     "pct": 10
+    },
+    {
+     "t": "Matrix",
+     "n": 204,
+     "pct": 9
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 193,
+     "pct": 8
+    },
+    {
+     "t": "Two Pointers",
+     "n": 175,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 230,
+     "pct": 51
+    },
+    {
+     "t": "String",
+     "n": 104,
+     "pct": 23
+    },
+    {
+     "t": "Hash Table",
+     "n": 95,
+     "pct": 21
+    },
+    {
+     "t": "Math",
+     "n": 74,
+     "pct": 16
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 72,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 65,
+     "pct": 14
+    },
+    {
+     "t": "Two Pointers",
+     "n": 52,
+     "pct": 12
+    },
+    {
+     "t": "Binary Search",
+     "n": 49,
+     "pct": 11
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 45,
+     "pct": 10
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 40,
+     "pct": 9
+    },
+    {
+     "t": "Stack",
+     "n": 39,
+     "pct": 9
+    },
+    {
+     "t": "Greedy",
+     "n": 37,
+     "pct": 8
+    }
    ]
   },
   {
@@ -49,23 +175,149 @@
     "employees": 228000,
     "employeesYear": "2024",
     "website": "https://www.microsoft.com/",
-    "logo": "Microsoft logo (2012).svg"
+    "logo": "Microsoft logo (2012).svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 1371,
-    "easy": 119,
-    "medium": 194,
-    "hard": 47,
+    "easy": 393,
+    "medium": 741,
+    "hard": 237,
     "d30": 47,
-    "d90": 207
+    "d90": 207,
+    "kept": 360
    },
    "topTopics": [
     "Array",
     "String",
     "Hash Table",
     "Dynamic Programming",
-    "Two Pointers",
-    "Math"
+    "Math",
+    "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 739,
+     "pct": 54
+    },
+    {
+     "t": "String",
+     "n": 311,
+     "pct": 23
+    },
+    {
+     "t": "Hash Table",
+     "n": 280,
+     "pct": 20
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 225,
+     "pct": 16
+    },
+    {
+     "t": "Math",
+     "n": 219,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 195,
+     "pct": 14
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 149,
+     "pct": 11
+    },
+    {
+     "t": "Greedy",
+     "n": 141,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 126,
+     "pct": 9
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 121,
+     "pct": 9
+    },
+    {
+     "t": "Two Pointers",
+     "n": 114,
+     "pct": 8
+    },
+    {
+     "t": "Matrix",
+     "n": 106,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 105,
+     "pct": 51
+    },
+    {
+     "t": "String",
+     "n": 50,
+     "pct": 24
+    },
+    {
+     "t": "Hash Table",
+     "n": 36,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 34,
+     "pct": 16
+    },
+    {
+     "t": "Two Pointers",
+     "n": 30,
+     "pct": 14
+    },
+    {
+     "t": "Sorting",
+     "n": 26,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 23,
+     "pct": 11
+    },
+    {
+     "t": "Stack",
+     "n": 23,
+     "pct": 11
+    },
+    {
+     "t": "Greedy",
+     "n": 21,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 19,
+     "pct": 9
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 17,
+     "pct": 8
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 15,
+     "pct": 7
+    }
    ]
   },
   {
@@ -73,7 +325,9 @@
    "name": "Amazon",
    "segment": "Product",
    "careers": "https://www.amazon.jobs/",
-   "jobs": null,
+   "jobs": {
+    "type": "amazon"
+   },
    "facts": {
     "summary": "Amazon.com, Inc. (doing business as Amazon) is an American multinational conglomerate engaged in e-commerce, retail, cloud computing, online advertising, digital streaming, entertainment, supermarkets, and artificial intelligence.",
     "wikipedia": "https://en.wikipedia.org/wiki/Amazon_%28company%29",
@@ -82,23 +336,149 @@
     "employees": 1500000,
     "employeesYear": "2023",
     "website": "https://www.amazon.com/",
-    "logo": "Amazon 2024.svg"
+    "logo": "Amazon 2024.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 2015,
-    "easy": 142,
-    "medium": 281,
-    "hard": 74,
+    "easy": 539,
+    "medium": 1086,
+    "hard": 390,
     "d30": 114,
-    "d90": 443
+    "d90": 443,
+    "kept": 497
    },
    "topTopics": [
     "Array",
-    "Hash Table",
     "String",
-    "Sorting",
+    "Hash Table",
+    "Math",
     "Dynamic Programming",
-    "Math"
+    "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 1127,
+     "pct": 56
+    },
+    {
+     "t": "String",
+     "n": 441,
+     "pct": 22
+    },
+    {
+     "t": "Hash Table",
+     "n": 439,
+     "pct": 22
+    },
+    {
+     "t": "Math",
+     "n": 327,
+     "pct": 16
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 316,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 308,
+     "pct": 15
+    },
+    {
+     "t": "Greedy",
+     "n": 262,
+     "pct": 13
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 213,
+     "pct": 11
+    },
+    {
+     "t": "Binary Search",
+     "n": 203,
+     "pct": 10
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 169,
+     "pct": 8
+    },
+    {
+     "t": "Two Pointers",
+     "n": 162,
+     "pct": 8
+    },
+    {
+     "t": "Tree",
+     "n": 152,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 247,
+     "pct": 56
+    },
+    {
+     "t": "String",
+     "n": 99,
+     "pct": 22
+    },
+    {
+     "t": "Hash Table",
+     "n": 95,
+     "pct": 21
+    },
+    {
+     "t": "Sorting",
+     "n": 75,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 71,
+     "pct": 16
+    },
+    {
+     "t": "Math",
+     "n": 57,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 54,
+     "pct": 12
+    },
+    {
+     "t": "Two Pointers",
+     "n": 53,
+     "pct": 12
+    },
+    {
+     "t": "Greedy",
+     "n": 46,
+     "pct": 10
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 44,
+     "pct": 10
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 41,
+     "pct": 9
+    },
+    {
+     "t": "Sliding Window",
+     "n": 35,
+     "pct": 8
+    }
    ]
   },
   {
@@ -115,23 +495,149 @@
     "employees": 58604,
     "employeesYear": "2020",
     "website": "https://www.meta.com/",
-    "logo": "Meta Platforms Inc. logo.svg"
+    "logo": "Meta Platforms Inc. logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 1396,
-    "easy": 98,
-    "medium": 200,
-    "hard": 43,
+    "easy": 439,
+    "medium": 752,
+    "hard": 205,
     "d30": 27,
-    "d90": 162
+    "d90": 162,
+    "kept": 341
    },
    "topTopics": [
     "Array",
     "String",
     "Hash Table",
-    "Two Pointers",
-    "Depth-First Search",
-    "Math"
+    "Math",
+    "Dynamic Programming",
+    "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 737,
+     "pct": 53
+    },
+    {
+     "t": "String",
+     "n": 303,
+     "pct": 22
+    },
+    {
+     "t": "Hash Table",
+     "n": 283,
+     "pct": 20
+    },
+    {
+     "t": "Math",
+     "n": 216,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 205,
+     "pct": 15
+    },
+    {
+     "t": "Sorting",
+     "n": 186,
+     "pct": 13
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 162,
+     "pct": 12
+    },
+    {
+     "t": "Binary Search",
+     "n": 129,
+     "pct": 9
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 128,
+     "pct": 9
+    },
+    {
+     "t": "Greedy",
+     "n": 126,
+     "pct": 9
+    },
+    {
+     "t": "Tree",
+     "n": 122,
+     "pct": 9
+    },
+    {
+     "t": "Two Pointers",
+     "n": 121,
+     "pct": 9
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 83,
+     "pct": 51
+    },
+    {
+     "t": "String",
+     "n": 40,
+     "pct": 25
+    },
+    {
+     "t": "Hash Table",
+     "n": 36,
+     "pct": 22
+    },
+    {
+     "t": "Math",
+     "n": 30,
+     "pct": 19
+    },
+    {
+     "t": "Two Pointers",
+     "n": 27,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 24,
+     "pct": 15
+    },
+    {
+     "t": "Sorting",
+     "n": 21,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 18,
+     "pct": 11
+    },
+    {
+     "t": "Greedy",
+     "n": 14,
+     "pct": 9
+    },
+    {
+     "t": "Stack",
+     "n": 13,
+     "pct": 8
+    },
+    {
+     "t": "Prefix Sum",
+     "n": 13,
+     "pct": 8
+    },
+    {
+     "t": "Sliding Window",
+     "n": 12,
+     "pct": 7
+    }
    ]
   },
   {
@@ -148,7 +654,8 @@
     "employees": 164000,
     "employeesYear": "2022",
     "website": "https://apple.com/at/",
-    "logo": "Apple logo black.svg"
+    "logo": "Apple logo black.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 282,
@@ -156,7 +663,8 @@
     "medium": 170,
     "hard": 44,
     "d30": 4,
-    "d90": 26
+    "d90": 26,
+    "kept": 282
    },
    "topTopics": [
     "Array",
@@ -165,6 +673,130 @@
     "Two Pointers",
     "Dynamic Programming",
     "Depth-First Search"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 154,
+     "pct": 55
+    },
+    {
+     "t": "String",
+     "n": 72,
+     "pct": 26
+    },
+    {
+     "t": "Hash Table",
+     "n": 70,
+     "pct": 25
+    },
+    {
+     "t": "Two Pointers",
+     "n": 39,
+     "pct": 14
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 38,
+     "pct": 13
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 38,
+     "pct": 13
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 35,
+     "pct": 12
+    },
+    {
+     "t": "Design",
+     "n": 33,
+     "pct": 12
+    },
+    {
+     "t": "Sorting",
+     "n": 33,
+     "pct": 12
+    },
+    {
+     "t": "Math",
+     "n": 31,
+     "pct": 11
+    },
+    {
+     "t": "Binary Search",
+     "n": 29,
+     "pct": 10
+    },
+    {
+     "t": "Matrix",
+     "n": 29,
+     "pct": 10
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 16,
+     "pct": 62
+    },
+    {
+     "t": "Hash Table",
+     "n": 9,
+     "pct": 35
+    },
+    {
+     "t": "String",
+     "n": 7,
+     "pct": 27
+    },
+    {
+     "t": "Sorting",
+     "n": 5,
+     "pct": 19
+    },
+    {
+     "t": "Design",
+     "n": 4,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 4,
+     "pct": 15
+    },
+    {
+     "t": "Two Pointers",
+     "n": 4,
+     "pct": 15
+    },
+    {
+     "t": "Binary Search",
+     "n": 4,
+     "pct": 15
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 3,
+     "pct": 12
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 3,
+     "pct": 12
+    },
+    {
+     "t": "Math",
+     "n": 3,
+     "pct": 12
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 3,
+     "pct": 12
+    }
    ]
   },
   {
@@ -172,7 +804,12 @@
    "name": "Adobe",
    "segment": "Product",
    "careers": "https://careers.adobe.com/",
-   "jobs": null,
+   "jobs": {
+    "type": "workday",
+    "host": "adobe.wd5",
+    "tenant": "adobe",
+    "site": "external_experienced"
+   },
    "facts": {
     "summary": "Adobe Inc. ( ə-DOH-bee), formerly Adobe Systems Incorporated, is an American multinational computer software company based in San Jose, California.",
     "wikipedia": "https://en.wikipedia.org/wiki/Adobe_Inc.",
@@ -181,7 +818,8 @@
     "employees": 25988,
     "employeesYear": "2021",
     "website": "https://www.adobe.com/",
-    "logo": "Adobe Corporate wordmark.svg"
+    "logo": "Adobe Corporate wordmark.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 147,
@@ -189,7 +827,8 @@
     "medium": 92,
     "hard": 24,
     "d30": 2,
-    "d90": 8
+    "d90": 8,
+    "kept": 147
    },
    "topTopics": [
     "Array",
@@ -198,6 +837,75 @@
     "Dynamic Programming",
     "Math",
     "Depth-First Search"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 87,
+     "pct": 59
+    },
+    {
+     "t": "String",
+     "n": 30,
+     "pct": 20
+    },
+    {
+     "t": "Hash Table",
+     "n": 28,
+     "pct": 19
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 22,
+     "pct": 15
+    },
+    {
+     "t": "Math",
+     "n": 20,
+     "pct": 14
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 20,
+     "pct": 14
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 19,
+     "pct": 13
+    },
+    {
+     "t": "Sorting",
+     "n": 18,
+     "pct": 12
+    },
+    {
+     "t": "Two Pointers",
+     "n": 18,
+     "pct": 12
+    },
+    {
+     "t": "Matrix",
+     "n": 15,
+     "pct": 10
+    },
+    {
+     "t": "Greedy",
+     "n": 14,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 14,
+     "pct": 10
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 3,
+     "pct": 38
+    }
    ]
   },
   {
@@ -214,7 +922,8 @@
     "employees": 162000,
     "employeesYear": "2025",
     "website": "https://www.oracle.com/",
-    "logo": "Oracle logo.svg"
+    "logo": "Oracle logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 282,
@@ -222,7 +931,8 @@
     "medium": 182,
     "hard": 49,
     "d30": 3,
-    "d90": 10
+    "d90": 10,
+    "kept": 282
    },
    "topTopics": [
     "Array",
@@ -231,6 +941,80 @@
     "Dynamic Programming",
     "Depth-First Search",
     "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 144,
+     "pct": 51
+    },
+    {
+     "t": "String",
+     "n": 77,
+     "pct": 27
+    },
+    {
+     "t": "Hash Table",
+     "n": 67,
+     "pct": 24
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 42,
+     "pct": 15
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 41,
+     "pct": 15
+    },
+    {
+     "t": "Sorting",
+     "n": 40,
+     "pct": 14
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 39,
+     "pct": 14
+    },
+    {
+     "t": "Two Pointers",
+     "n": 36,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 36,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 32,
+     "pct": 11
+    },
+    {
+     "t": "Greedy",
+     "n": 27,
+     "pct": 10
+    },
+    {
+     "t": "Tree",
+     "n": 27,
+     "pct": 10
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 6,
+     "pct": 60
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 3,
+     "pct": 30
+    }
    ]
   },
   {
@@ -247,7 +1031,8 @@
     "employees": 35000,
     "employeesYear": "2019",
     "website": "https://www.salesforce.com",
-    "logo": "Salesforce.com logo.svg"
+    "logo": "Salesforce.com logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 196,
@@ -255,7 +1040,8 @@
     "medium": 120,
     "hard": 51,
     "d30": 2,
-    "d90": 11
+    "d90": 11,
+    "kept": 196
    },
    "topTopics": [
     "Array",
@@ -264,6 +1050,95 @@
     "Dynamic Programming",
     "Sorting",
     "Depth-First Search"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 114,
+     "pct": 58
+    },
+    {
+     "t": "String",
+     "n": 50,
+     "pct": 26
+    },
+    {
+     "t": "Hash Table",
+     "n": 48,
+     "pct": 24
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 41,
+     "pct": 21
+    },
+    {
+     "t": "Sorting",
+     "n": 37,
+     "pct": 19
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 28,
+     "pct": 14
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 26,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 25,
+     "pct": 13
+    },
+    {
+     "t": "Greedy",
+     "n": 23,
+     "pct": 12
+    },
+    {
+     "t": "Stack",
+     "n": 21,
+     "pct": 11
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 20,
+     "pct": 10
+    },
+    {
+     "t": "Tree",
+     "n": 20,
+     "pct": 10
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Depth-First Search",
+     "n": 4,
+     "pct": 36
+    },
+    {
+     "t": "Array",
+     "n": 4,
+     "pct": 36
+    },
+    {
+     "t": "Topological Sort",
+     "n": 3,
+     "pct": 27
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 3,
+     "pct": 27
+    },
+    {
+     "t": "Graph Theory",
+     "n": 3,
+     "pct": 27
+    }
    ]
   },
   {
@@ -280,7 +1155,8 @@
     "employees": 13241,
     "employeesYear": "2026",
     "website": "https://www.atlassian.com/",
-    "logo": "Atlassian-logo.svg"
+    "logo": "Atlassian-logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 57,
@@ -288,7 +1164,8 @@
     "medium": 37,
     "hard": 15,
     "d30": 0,
-    "d90": 2
+    "d90": 2,
+    "kept": 57
    },
    "topTopics": [
     "Array",
@@ -297,7 +1174,70 @@
     "Sorting",
     "Dynamic Programming",
     "Design"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 38,
+     "pct": 67
+    },
+    {
+     "t": "Hash Table",
+     "n": 24,
+     "pct": 42
+    },
+    {
+     "t": "String",
+     "n": 17,
+     "pct": 30
+    },
+    {
+     "t": "Sorting",
+     "n": 11,
+     "pct": 19
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 10,
+     "pct": 18
+    },
+    {
+     "t": "Design",
+     "n": 9,
+     "pct": 16
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 8,
+     "pct": 14
+    },
+    {
+     "t": "Greedy",
+     "n": 8,
+     "pct": 14
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 7,
+     "pct": 12
+    },
+    {
+     "t": "Binary Tree",
+     "n": 6,
+     "pct": 11
+    },
+    {
+     "t": "Tree",
+     "n": 6,
+     "pct": 11
+    },
+    {
+     "t": "Binary Lifting",
+     "n": 5,
+     "pct": 9
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "uber",
@@ -313,23 +1253,94 @@
     "employees": 12000,
     "employeesYear": "2017",
     "website": "https://www.uber.com/",
-    "logo": "Uber logo 2018.svg"
+    "logo": "Uber logo 2018.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 336,
-    "easy": 36,
-    "medium": 177,
-    "hard": 87,
+    "easy": 41,
+    "medium": 194,
+    "hard": 101,
     "d30": 1,
-    "d90": 5
+    "d90": 5,
+    "kept": 300
    },
    "topTopics": [
     "Array",
     "String",
     "Hash Table",
     "Breadth-First Search",
-    "Dynamic Programming",
-    "Depth-First Search"
+    "Depth-First Search",
+    "Dynamic Programming"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 213,
+     "pct": 63
+    },
+    {
+     "t": "String",
+     "n": 82,
+     "pct": 24
+    },
+    {
+     "t": "Hash Table",
+     "n": 80,
+     "pct": 24
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 57,
+     "pct": 17
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 56,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 53,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 52,
+     "pct": 15
+    },
+    {
+     "t": "Binary Search",
+     "n": 45,
+     "pct": 13
+    },
+    {
+     "t": "Matrix",
+     "n": 42,
+     "pct": 12
+    },
+    {
+     "t": "Graph Theory",
+     "n": 39,
+     "pct": 12
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 36,
+     "pct": 11
+    },
+    {
+     "t": "Math",
+     "n": 30,
+     "pct": 9
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 4,
+     "pct": 80
+    }
    ]
   },
   {
@@ -344,7 +1355,8 @@
     "founded": "2002",
     "hq": "Sunnyvale",
     "website": "https://www.linkedin.com",
-    "logo": "LinkedIn 2021.svg"
+    "logo": "LinkedIn 2021.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 171,
@@ -352,7 +1364,8 @@
     "medium": 110,
     "hard": 36,
     "d30": 6,
-    "d90": 15
+    "d90": 15,
+    "kept": 171
    },
    "topTopics": [
     "Array",
@@ -361,6 +1374,115 @@
     "Depth-First Search",
     "Breadth-First Search",
     "Tree"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 79,
+     "pct": 46
+    },
+    {
+     "t": "Hash Table",
+     "n": 38,
+     "pct": 22
+    },
+    {
+     "t": "String",
+     "n": 35,
+     "pct": 20
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 32,
+     "pct": 19
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 30,
+     "pct": 18
+    },
+    {
+     "t": "Tree",
+     "n": 27,
+     "pct": 16
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 26,
+     "pct": 15
+    },
+    {
+     "t": "Binary Tree",
+     "n": 25,
+     "pct": 15
+    },
+    {
+     "t": "Math",
+     "n": 25,
+     "pct": 15
+    },
+    {
+     "t": "Two Pointers",
+     "n": 22,
+     "pct": 13
+    },
+    {
+     "t": "Stack",
+     "n": 17,
+     "pct": 10
+    },
+    {
+     "t": "Design",
+     "n": 16,
+     "pct": 9
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 7,
+     "pct": 47
+    },
+    {
+     "t": "Stack",
+     "n": 4,
+     "pct": 27
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 4,
+     "pct": 27
+    },
+    {
+     "t": "Design",
+     "n": 3,
+     "pct": 20
+    },
+    {
+     "t": "String",
+     "n": 3,
+     "pct": 20
+    },
+    {
+     "t": "Hash Table",
+     "n": 3,
+     "pct": 20
+    },
+    {
+     "t": "Tree",
+     "n": 3,
+     "pct": 20
+    },
+    {
+     "t": "Binary Tree",
+     "n": 3,
+     "pct": 20
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 3,
+     "pct": 20
+    }
    ]
   },
   {
@@ -370,12 +1492,13 @@
    "careers": "https://jobs.intuit.com/",
    "jobs": null,
    "facts": {
-    "summary": "Intuit Inc. is an American financial technology company that develops financial software and services, including TurboTax and QuickBooks.",
+    "summary": "Intuit Inc. is an American multinational financial technology company that develops financial software and services, including TurboTax and QuickBooks.",
     "wikipedia": "https://en.wikipedia.org/wiki/Intuit",
     "founded": "1983",
     "hq": "Mountain View",
     "website": "https://www.intuit.com/",
-    "logo": "Intuit logo 2022.svg"
+    "logo": "Intuit logo 2022.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 56,
@@ -383,7 +1506,8 @@
     "medium": 30,
     "hard": 19,
     "d30": 0,
-    "d90": 4
+    "d90": 4,
+    "kept": 56
    },
    "topTopics": [
     "Array",
@@ -392,7 +1516,70 @@
     "Hash Table",
     "Breadth-First Search",
     "Sorting"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 35,
+     "pct": 62
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 19,
+     "pct": 34
+    },
+    {
+     "t": "String",
+     "n": 16,
+     "pct": 29
+    },
+    {
+     "t": "Hash Table",
+     "n": 11,
+     "pct": 20
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 10,
+     "pct": 18
+    },
+    {
+     "t": "Sorting",
+     "n": 9,
+     "pct": 16
+    },
+    {
+     "t": "Matrix",
+     "n": 8,
+     "pct": 14
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 8,
+     "pct": 14
+    },
+    {
+     "t": "Stack",
+     "n": 6,
+     "pct": 11
+    },
+    {
+     "t": "Math",
+     "n": 6,
+     "pct": 11
+    },
+    {
+     "t": "Binary Search",
+     "n": 6,
+     "pct": 11
+    },
+    {
+     "t": "Two Pointers",
+     "n": 6,
+     "pct": 11
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "cisco",
@@ -408,7 +1595,8 @@
     "employees": 86200,
     "employeesYear": "2025",
     "website": "https://www.cisco.com/",
-    "logo": "Cisco logo blue 2016.svg"
+    "logo": "Cisco logo blue 2016.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 77,
@@ -416,7 +1604,8 @@
     "medium": 45,
     "hard": 14,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 77
    },
    "topTopics": [
     "Array",
@@ -425,23 +1614,92 @@
     "Two Pointers",
     "Math",
     "Dynamic Programming"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 40,
+     "pct": 52
+    },
+    {
+     "t": "String",
+     "n": 24,
+     "pct": 31
+    },
+    {
+     "t": "Hash Table",
+     "n": 20,
+     "pct": 26
+    },
+    {
+     "t": "Two Pointers",
+     "n": 14,
+     "pct": 18
+    },
+    {
+     "t": "Math",
+     "n": 13,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 10,
+     "pct": 13
+    },
+    {
+     "t": "Sorting",
+     "n": 10,
+     "pct": 13
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 9,
+     "pct": 12
+    },
+    {
+     "t": "Matrix",
+     "n": 8,
+     "pct": 10
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 8,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 7,
+     "pct": 9
+    },
+    {
+     "t": "Recursion",
+     "n": 7,
+     "pct": 9
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "nvidia",
    "name": "Nvidia",
    "segment": "Product",
    "careers": "https://www.nvidia.com/en-us/about-nvidia/careers/",
-   "jobs": null,
+   "jobs": {
+    "type": "workday",
+    "host": "nvidia.wd5",
+    "tenant": "nvidia",
+    "site": "NVIDIAExternalCareerSite"
+   },
    "facts": {
-    "summary": "Nvidia Corporation ( en-VID-ee-ə) is an American multinational technology company headquartered in Santa Clara, California. The company develops graphics processing units (GPUs), systems on chips (SoCs), and application programming interfaces (APIs) for gaming, data science, high-performance computing, artificial intelligence (AI) hardware, and mobile and automotive applications.",
+    "summary": "Nvidia Corporation (, en-VID-ee-ə) is an American multinational technology company headquartered in Santa Clara, California. The company develops graphics processing units (GPUs), systems on chips (SoCs), and application programming interfaces (APIs) for gaming, data science, high-performance computing, artificial intelligence (AI) hardware, and mobile and automotive applications.",
     "wikipedia": "https://en.wikipedia.org/wiki/Nvidia",
     "founded": "1993",
     "hq": "Santa Clara",
     "employees": 42000,
     "employeesYear": "2026",
     "website": "https://www.nvidia.com/",
-    "logo": "NVIDIA logo.svg"
+    "logo": "NVIDIA logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 131,
@@ -449,7 +1707,8 @@
     "medium": 85,
     "hard": 16,
     "d30": 2,
-    "d90": 10
+    "d90": 10,
+    "kept": 131
    },
    "topTopics": [
     "Array",
@@ -458,6 +1717,80 @@
     "Sorting",
     "Two Pointers",
     "Dynamic Programming"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 72,
+     "pct": 55
+    },
+    {
+     "t": "String",
+     "n": 31,
+     "pct": 24
+    },
+    {
+     "t": "Hash Table",
+     "n": 31,
+     "pct": 24
+    },
+    {
+     "t": "Sorting",
+     "n": 22,
+     "pct": 17
+    },
+    {
+     "t": "Two Pointers",
+     "n": 20,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 19,
+     "pct": 15
+    },
+    {
+     "t": "Math",
+     "n": 19,
+     "pct": 15
+    },
+    {
+     "t": "Linked List",
+     "n": 13,
+     "pct": 10
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 13,
+     "pct": 10
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 12,
+     "pct": 9
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 10,
+     "pct": 8
+    },
+    {
+     "t": "Stack",
+     "n": 10,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 7,
+     "pct": 70
+    },
+    {
+     "t": "Hash Table",
+     "n": 3,
+     "pct": 30
+    }
    ]
   },
   {
@@ -474,7 +1807,8 @@
     "employees": 45000,
     "employeesYear": "2021",
     "website": "https://www.qualcomm.com/",
-    "logo": "Qualcomm-Logo.svg"
+    "logo": "Qualcomm-Logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 52,
@@ -482,7 +1816,8 @@
     "medium": 22,
     "hard": 7,
     "d30": 0,
-    "d90": 0
+    "d90": 0,
+    "kept": 52
    },
    "topTopics": [
     "Array",
@@ -491,7 +1826,70 @@
     "Linked List",
     "Math",
     "Dynamic Programming"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 22,
+     "pct": 42
+    },
+    {
+     "t": "Two Pointers",
+     "n": 11,
+     "pct": 21
+    },
+    {
+     "t": "String",
+     "n": 10,
+     "pct": 19
+    },
+    {
+     "t": "Linked List",
+     "n": 9,
+     "pct": 17
+    },
+    {
+     "t": "Math",
+     "n": 9,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 8,
+     "pct": 15
+    },
+    {
+     "t": "Sorting",
+     "n": 6,
+     "pct": 12
+    },
+    {
+     "t": "Hash Table",
+     "n": 6,
+     "pct": 12
+    },
+    {
+     "t": "Divide and Conquer",
+     "n": 6,
+     "pct": 12
+    },
+    {
+     "t": "Recursion",
+     "n": 5,
+     "pct": 10
+    },
+    {
+     "t": "Design",
+     "n": 5,
+     "pct": 10
+    },
+    {
+     "t": "Stack",
+     "n": 5,
+     "pct": 10
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "samsung",
@@ -507,7 +1905,8 @@
     "employees": 109541,
     "employeesYear": "2021",
     "website": "https://samsung.com/",
-    "logo": "Samsung wordmark.svg"
+    "logo": "Samsung wordmark.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 55,
@@ -515,7 +1914,8 @@
     "medium": 30,
     "hard": 17,
     "d30": 0,
-    "d90": 0
+    "d90": 0,
+    "kept": 55
    },
    "topTopics": [
     "Array",
@@ -524,7 +1924,70 @@
     "Sorting",
     "Breadth-First Search",
     "Heap (Priority Queue)"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 36,
+     "pct": 65
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 12,
+     "pct": 22
+    },
+    {
+     "t": "Two Pointers",
+     "n": 11,
+     "pct": 20
+    },
+    {
+     "t": "Sorting",
+     "n": 10,
+     "pct": 18
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 9,
+     "pct": 16
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 9,
+     "pct": 16
+    },
+    {
+     "t": "Binary Search",
+     "n": 8,
+     "pct": 15
+    },
+    {
+     "t": "Hash Table",
+     "n": 8,
+     "pct": 15
+    },
+    {
+     "t": "Matrix",
+     "n": 8,
+     "pct": 15
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 7,
+     "pct": 13
+    },
+    {
+     "t": "Greedy",
+     "n": 7,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 6,
+     "pct": 11
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "walmart",
@@ -540,7 +2003,8 @@
     "employees": 2300000,
     "employeesYear": "2021",
     "website": "https://www.walmart.com/",
-    "logo": "Walmart logo (2025).svg"
+    "logo": "Walmart logo (2025).svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 135,
@@ -548,7 +2012,8 @@
     "medium": 90,
     "hard": 24,
     "d30": 2,
-    "d90": 6
+    "d90": 6,
+    "kept": 135
    },
    "topTopics": [
     "Array",
@@ -557,6 +2022,80 @@
     "Sorting",
     "Two Pointers",
     "Dynamic Programming"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 80,
+     "pct": 59
+    },
+    {
+     "t": "String",
+     "n": 36,
+     "pct": 27
+    },
+    {
+     "t": "Hash Table",
+     "n": 35,
+     "pct": 26
+    },
+    {
+     "t": "Sorting",
+     "n": 21,
+     "pct": 16
+    },
+    {
+     "t": "Two Pointers",
+     "n": 21,
+     "pct": 16
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 20,
+     "pct": 15
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 13,
+     "pct": 10
+    },
+    {
+     "t": "Stack",
+     "n": 13,
+     "pct": 10
+    },
+    {
+     "t": "Greedy",
+     "n": 13,
+     "pct": 10
+    },
+    {
+     "t": "Math",
+     "n": 13,
+     "pct": 10
+    },
+    {
+     "t": "Matrix",
+     "n": 12,
+     "pct": 9
+    },
+    {
+     "t": "Binary Search",
+     "n": 12,
+     "pct": 9
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 4,
+     "pct": 67
+    },
+    {
+     "t": "Sorting",
+     "n": 3,
+     "pct": 50
+    }
    ]
   },
   {
@@ -564,7 +2103,10 @@
    "name": "ServiceNow",
    "segment": "Product",
    "careers": "https://careers.servicenow.com/",
-   "jobs": null,
+   "jobs": {
+    "type": "smartrecruiters",
+    "slug": "servicenow"
+   },
    "facts": {
     "summary": "ServiceNow, Inc. is an American software company that supplies cloud computing platforms for the creation and management of automated business workflows.",
     "wikipedia": "https://en.wikipedia.org/wiki/ServiceNow",
@@ -573,7 +2115,8 @@
     "employees": 10371,
     "employeesYear": "2019",
     "website": "https://www.servicenow.com",
-    "logo": "ServiceNow logo.svg"
+    "logo": "ServiceNow logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 65,
@@ -581,7 +2124,8 @@
     "medium": 45,
     "hard": 14,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 65
    },
    "topTopics": [
     "Array",
@@ -590,7 +2134,70 @@
     "Dynamic Programming",
     "Two Pointers",
     "Breadth-First Search"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 38,
+     "pct": 58
+    },
+    {
+     "t": "Hash Table",
+     "n": 16,
+     "pct": 25
+    },
+    {
+     "t": "String",
+     "n": 16,
+     "pct": 25
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 15,
+     "pct": 23
+    },
+    {
+     "t": "Two Pointers",
+     "n": 10,
+     "pct": 15
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 9,
+     "pct": 14
+    },
+    {
+     "t": "Stack",
+     "n": 9,
+     "pct": 14
+    },
+    {
+     "t": "Greedy",
+     "n": 8,
+     "pct": 12
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 7,
+     "pct": 11
+    },
+    {
+     "t": "Sorting",
+     "n": 7,
+     "pct": 11
+    },
+    {
+     "t": "Sliding Window",
+     "n": 5,
+     "pct": 8
+    },
+    {
+     "t": "Matrix",
+     "n": 5,
+     "pct": 8
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "sap",
@@ -606,7 +2213,8 @@
     "employees": 106043,
     "employeesYear": "2023",
     "website": "https://www.sap.com/",
-    "logo": "SAP 2011 logo.svg"
+    "logo": "SAP 2011 logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 34,
@@ -614,7 +2222,8 @@
     "medium": 16,
     "hard": 5,
     "d30": 0,
-    "d90": 0
+    "d90": 0,
+    "kept": 34
    },
    "topTopics": [
     "Array",
@@ -623,7 +2232,65 @@
     "Math",
     "Dynamic Programming",
     "Two Pointers"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 21,
+     "pct": 62
+    },
+    {
+     "t": "Hash Table",
+     "n": 7,
+     "pct": 21
+    },
+    {
+     "t": "String",
+     "n": 6,
+     "pct": 18
+    },
+    {
+     "t": "Math",
+     "n": 5,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 5,
+     "pct": 15
+    },
+    {
+     "t": "Two Pointers",
+     "n": 5,
+     "pct": 15
+    },
+    {
+     "t": "Linked List",
+     "n": 5,
+     "pct": 15
+    },
+    {
+     "t": "Binary Search",
+     "n": 5,
+     "pct": 15
+    },
+    {
+     "t": "Matrix",
+     "n": 4,
+     "pct": 12
+    },
+    {
+     "t": "Sorting",
+     "n": 4,
+     "pct": 12
+    },
+    {
+     "t": "Recursion",
+     "n": 3,
+     "pct": 9
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "nutanix",
@@ -637,7 +2304,8 @@
     "founded": "2009",
     "hq": "San Jose",
     "website": "http://www.nutanix.com/",
-    "logo": "NutanixLogo.png"
+    "logo": "NutanixLogo.png",
+    "logoLocal": true
    },
    "counts": {
     "total": 70,
@@ -645,7 +2313,8 @@
     "medium": 49,
     "hard": 18,
     "d30": 0,
-    "d90": 4
+    "d90": 4,
+    "kept": 70
    },
    "topTopics": [
     "Array",
@@ -654,6 +2323,75 @@
     "String",
     "Dynamic Programming",
     "Greedy"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 44,
+     "pct": 63
+    },
+    {
+     "t": "Hash Table",
+     "n": 16,
+     "pct": 23
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 15,
+     "pct": 21
+    },
+    {
+     "t": "String",
+     "n": 13,
+     "pct": 19
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 12,
+     "pct": 17
+    },
+    {
+     "t": "Greedy",
+     "n": 11,
+     "pct": 16
+    },
+    {
+     "t": "Matrix",
+     "n": 11,
+     "pct": 16
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 11,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 9,
+     "pct": 13
+    },
+    {
+     "t": "Design",
+     "n": 8,
+     "pct": 11
+    },
+    {
+     "t": "Stack",
+     "n": 8,
+     "pct": 11
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 8,
+     "pct": 11
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 3,
+     "pct": 75
+    }
    ]
   },
   {
@@ -668,7 +2406,8 @@
     "founded": "1996",
     "hq": "India",
     "website": "https://www.zoho.com/",
-    "logo": "ZOHO logo 2023.svg"
+    "logo": "ZOHO logo 2023.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 144,
@@ -676,7 +2415,8 @@
     "medium": 77,
     "hard": 14,
     "d30": 0,
-    "d90": 3
+    "d90": 3,
+    "kept": 144
    },
    "topTopics": [
     "Array",
@@ -685,7 +2425,70 @@
     "Dynamic Programming",
     "Math",
     "Sorting"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 82,
+     "pct": 57
+    },
+    {
+     "t": "String",
+     "n": 52,
+     "pct": 36
+    },
+    {
+     "t": "Hash Table",
+     "n": 34,
+     "pct": 24
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 26,
+     "pct": 18
+    },
+    {
+     "t": "Math",
+     "n": 23,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 21,
+     "pct": 15
+    },
+    {
+     "t": "Two Pointers",
+     "n": 21,
+     "pct": 15
+    },
+    {
+     "t": "Matrix",
+     "n": 17,
+     "pct": 12
+    },
+    {
+     "t": "Greedy",
+     "n": 15,
+     "pct": 10
+    },
+    {
+     "t": "Stack",
+     "n": 12,
+     "pct": 8
+    },
+    {
+     "t": "Binary Search",
+     "n": 11,
+     "pct": 8
+    },
+    {
+     "t": "Backtracking",
+     "n": 10,
+     "pct": 7
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "sprinklr",
@@ -706,7 +2509,8 @@
     "medium": 22,
     "hard": 22,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 45
    },
    "topTopics": [
     "Array",
@@ -714,8 +2518,71 @@
     "String",
     "Hash Table",
     "Stack",
-    "Tree"
-   ]
+    "Depth-First Search"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 28,
+     "pct": 62
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 22,
+     "pct": 49
+    },
+    {
+     "t": "String",
+     "n": 9,
+     "pct": 20
+    },
+    {
+     "t": "Hash Table",
+     "n": 8,
+     "pct": 18
+    },
+    {
+     "t": "Stack",
+     "n": 8,
+     "pct": 18
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 6,
+     "pct": 13
+    },
+    {
+     "t": "Tree",
+     "n": 6,
+     "pct": 13
+    },
+    {
+     "t": "Monotonic Stack",
+     "n": 6,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 5,
+     "pct": 11
+    },
+    {
+     "t": "Sorting",
+     "n": 5,
+     "pct": 11
+    },
+    {
+     "t": "Bit Manipulation",
+     "n": 5,
+     "pct": 11
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 7
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "media-net",
@@ -736,7 +2603,8 @@
     "medium": 18,
     "hard": 16,
     "d30": 2,
-    "d90": 2
+    "d90": 2,
+    "kept": 39
    },
    "topTopics": [
     "Array",
@@ -745,7 +2613,70 @@
     "Hash Table",
     "Bit Manipulation",
     "Math"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 29,
+     "pct": 74
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 14,
+     "pct": 36
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 8,
+     "pct": 21
+    },
+    {
+     "t": "Hash Table",
+     "n": 8,
+     "pct": 21
+    },
+    {
+     "t": "Bit Manipulation",
+     "n": 7,
+     "pct": 18
+    },
+    {
+     "t": "Math",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Prefix Sum",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Tree",
+     "n": 5,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 5,
+     "pct": 13
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 4,
+     "pct": 10
+    },
+    {
+     "t": "Matrix",
+     "n": 4,
+     "pct": 10
+    },
+    {
+     "t": "Union-Find",
+     "n": 4,
+     "pct": 10
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "goldman-sachs",
@@ -761,7 +2692,8 @@
     "employees": 34400,
     "employeesYear": "2016",
     "website": "https://www.goldmansachs.com/",
-    "logo": "Goldman Sachs logo.svg"
+    "logo": "Goldman Sachs logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 246,
@@ -769,7 +2701,8 @@
     "medium": 159,
     "hard": 45,
     "d30": 2,
-    "d90": 18
+    "d90": 18,
+    "kept": 246
    },
    "topTopics": [
     "Array",
@@ -778,6 +2711,115 @@
     "Hash Table",
     "Sorting",
     "Binary Search"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 156,
+     "pct": 63
+    },
+    {
+     "t": "String",
+     "n": 60,
+     "pct": 24
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 51,
+     "pct": 21
+    },
+    {
+     "t": "Hash Table",
+     "n": 50,
+     "pct": 20
+    },
+    {
+     "t": "Sorting",
+     "n": 45,
+     "pct": 18
+    },
+    {
+     "t": "Binary Search",
+     "n": 35,
+     "pct": 14
+    },
+    {
+     "t": "Math",
+     "n": 30,
+     "pct": 12
+    },
+    {
+     "t": "Two Pointers",
+     "n": 29,
+     "pct": 12
+    },
+    {
+     "t": "Greedy",
+     "n": 27,
+     "pct": 11
+    },
+    {
+     "t": "Matrix",
+     "n": 23,
+     "pct": 9
+    },
+    {
+     "t": "Stack",
+     "n": 21,
+     "pct": 9
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 21,
+     "pct": 9
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 10,
+     "pct": 56
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 7,
+     "pct": 39
+    },
+    {
+     "t": "Hash Table",
+     "n": 5,
+     "pct": 28
+    },
+    {
+     "t": "String",
+     "n": 5,
+     "pct": 28
+    },
+    {
+     "t": "Two Pointers",
+     "n": 4,
+     "pct": 22
+    },
+    {
+     "t": "Sorting",
+     "n": 4,
+     "pct": 22
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 17
+    },
+    {
+     "t": "Matrix",
+     "n": 3,
+     "pct": 17
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 3,
+     "pct": 17
+    }
    ]
   },
   {
@@ -794,7 +2836,8 @@
     "employees": 80006,
     "employeesYear": "2023",
     "website": "https://morganstanley.com",
-    "logo": "Morgan Stanley Logo 2024.png"
+    "logo": "Morgan Stanley Logo 2024.png",
+    "logoLocal": true
    },
    "counts": {
     "total": 60,
@@ -802,7 +2845,8 @@
     "medium": 37,
     "hard": 9,
     "d30": 0,
-    "d90": 3
+    "d90": 3,
+    "kept": 60
    },
    "topTopics": [
     "Array",
@@ -811,7 +2855,70 @@
     "String",
     "Sorting",
     "Two Pointers"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 40,
+     "pct": 67
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 18,
+     "pct": 30
+    },
+    {
+     "t": "Hash Table",
+     "n": 15,
+     "pct": 25
+    },
+    {
+     "t": "String",
+     "n": 15,
+     "pct": 25
+    },
+    {
+     "t": "Sorting",
+     "n": 10,
+     "pct": 17
+    },
+    {
+     "t": "Two Pointers",
+     "n": 10,
+     "pct": 17
+    },
+    {
+     "t": "Greedy",
+     "n": 9,
+     "pct": 15
+    },
+    {
+     "t": "Stack",
+     "n": 8,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 7,
+     "pct": 12
+    },
+    {
+     "t": "Linked List",
+     "n": 5,
+     "pct": 8
+    },
+    {
+     "t": "Binary Search",
+     "n": 4,
+     "pct": 7
+    },
+    {
+     "t": "Backtracking",
+     "n": 4,
+     "pct": 7
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "de-shaw",
@@ -826,7 +2933,8 @@
     "hq": "New York City",
     "employees": 1300,
     "website": "https://www.deshaw.com",
-    "logo": "D. E. Shaw & Co. logo.png"
+    "logo": "D. E. Shaw & Co. logo.png",
+    "logoLocal": true
    },
    "counts": {
     "total": 107,
@@ -834,7 +2942,8 @@
     "medium": 63,
     "hard": 29,
     "d30": 0,
-    "d90": 7
+    "d90": 7,
+    "kept": 107
    },
    "topTopics": [
     "Array",
@@ -843,6 +2952,85 @@
     "Hash Table",
     "Sorting",
     "Greedy"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 69,
+     "pct": 64
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 30,
+     "pct": 28
+    },
+    {
+     "t": "String",
+     "n": 29,
+     "pct": 27
+    },
+    {
+     "t": "Hash Table",
+     "n": 24,
+     "pct": 22
+    },
+    {
+     "t": "Sorting",
+     "n": 22,
+     "pct": 21
+    },
+    {
+     "t": "Greedy",
+     "n": 20,
+     "pct": 19
+    },
+    {
+     "t": "Two Pointers",
+     "n": 17,
+     "pct": 16
+    },
+    {
+     "t": "Binary Search",
+     "n": 14,
+     "pct": 13
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 12,
+     "pct": 11
+    },
+    {
+     "t": "Stack",
+     "n": 12,
+     "pct": 11
+    },
+    {
+     "t": "Math",
+     "n": 10,
+     "pct": 9
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 9,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 5,
+     "pct": 71
+    },
+    {
+     "t": "Greedy",
+     "n": 3,
+     "pct": 43
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 3,
+     "pct": 43
+    }
    ]
   },
   {
@@ -865,15 +3053,43 @@
     "medium": 8,
     "hard": 6,
     "d30": 0,
-    "d90": 3
+    "d90": 3,
+    "kept": 14
    },
    "topTopics": [
     "Array",
     "Binary Search",
     "Dynamic Programming",
-    "Sorting",
-    "Two Pointers",
-    "Greedy"
+    "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 10,
+     "pct": 71
+    },
+    {
+     "t": "Binary Search",
+     "n": 5,
+     "pct": 36
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 5,
+     "pct": 36
+    },
+    {
+     "t": "Sorting",
+     "n": 3,
+     "pct": 21
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 3,
+     "pct": 100
+    }
    ]
   },
   {
@@ -881,13 +3097,19 @@
    "name": "PayPal",
    "segment": "FinTech & Trading",
    "careers": "https://careers.pypl.com/",
-   "jobs": null,
+   "jobs": {
+    "type": "workday",
+    "host": "paypal.wd1",
+    "tenant": "paypal",
+    "site": "jobs"
+   },
    "facts": {
     "summary": "PayPal Holdings, Inc. is an American multinational financial technology company operating an online payments system in the majority of countries that support online money transfers; it serves as an electronic alternative to traditional paper methods such as checks and money orders.",
     "wikipedia": "https://en.wikipedia.org/wiki/PayPal",
     "founded": "1998",
     "website": "https://www.paypal.com/",
-    "logo": "PayPal 2024.svg"
+    "logo": "PayPal 2024.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 93,
@@ -895,7 +3117,8 @@
     "medium": 63,
     "hard": 14,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 93
    },
    "topTopics": [
     "Array",
@@ -904,7 +3127,70 @@
     "Sorting",
     "Dynamic Programming",
     "Binary Search"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 64,
+     "pct": 69
+    },
+    {
+     "t": "String",
+     "n": 23,
+     "pct": 25
+    },
+    {
+     "t": "Hash Table",
+     "n": 22,
+     "pct": 24
+    },
+    {
+     "t": "Sorting",
+     "n": 20,
+     "pct": 22
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 18,
+     "pct": 19
+    },
+    {
+     "t": "Binary Search",
+     "n": 14,
+     "pct": 15
+    },
+    {
+     "t": "Two Pointers",
+     "n": 13,
+     "pct": 14
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 10,
+     "pct": 11
+    },
+    {
+     "t": "Math",
+     "n": 9,
+     "pct": 10
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 9,
+     "pct": 10
+    },
+    {
+     "t": "Greedy",
+     "n": 8,
+     "pct": 9
+    },
+    {
+     "t": "Matrix",
+     "n": 8,
+     "pct": 9
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "visa",
@@ -920,7 +3206,8 @@
     "employees": 31600,
     "employeesYear": "2024",
     "website": "https://corporate.visa.com/",
-    "logo": "Visa Inc. logo (2021–present).svg"
+    "logo": "Visa Inc. logo (2021–present).svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 150,
@@ -928,7 +3215,8 @@
     "medium": 92,
     "hard": 25,
     "d30": 1,
-    "d90": 7
+    "d90": 7,
+    "kept": 150
    },
    "topTopics": [
     "Array",
@@ -937,6 +3225,95 @@
     "Dynamic Programming",
     "Sorting",
     "Two Pointers"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 104,
+     "pct": 69
+    },
+    {
+     "t": "String",
+     "n": 42,
+     "pct": 28
+    },
+    {
+     "t": "Hash Table",
+     "n": 38,
+     "pct": 25
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 32,
+     "pct": 21
+    },
+    {
+     "t": "Sorting",
+     "n": 27,
+     "pct": 18
+    },
+    {
+     "t": "Two Pointers",
+     "n": 22,
+     "pct": 15
+    },
+    {
+     "t": "Greedy",
+     "n": 22,
+     "pct": 15
+    },
+    {
+     "t": "Matrix",
+     "n": 19,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 15,
+     "pct": 10
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 15,
+     "pct": 10
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 13,
+     "pct": 9
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 12,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 5,
+     "pct": 71
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 4,
+     "pct": 57
+    },
+    {
+     "t": "Graph Theory",
+     "n": 4,
+     "pct": 57
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 4,
+     "pct": 57
+    },
+    {
+     "t": "Hash Table",
+     "n": 3,
+     "pct": 43
+    }
    ]
   },
   {
@@ -953,7 +3330,8 @@
     "employees": 64000,
     "employeesYear": "2021",
     "website": "https://www.americanexpress.com/",
-    "logo": "American Express logo (2018).svg"
+    "logo": "American Express logo (2018).svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 28,
@@ -961,7 +3339,8 @@
     "medium": 14,
     "hard": 6,
     "d30": 0,
-    "d90": 3
+    "d90": 3,
+    "kept": 28
    },
    "topTopics": [
     "Array",
@@ -970,6 +3349,75 @@
     "Sorting",
     "Math",
     "Dynamic Programming"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 20,
+     "pct": 71
+    },
+    {
+     "t": "Hash Table",
+     "n": 10,
+     "pct": 36
+    },
+    {
+     "t": "String",
+     "n": 6,
+     "pct": 21
+    },
+    {
+     "t": "Sorting",
+     "n": 5,
+     "pct": 18
+    },
+    {
+     "t": "Math",
+     "n": 5,
+     "pct": 18
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 4,
+     "pct": 14
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 4,
+     "pct": 14
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 11
+    },
+    {
+     "t": "Matrix",
+     "n": 3,
+     "pct": 11
+    },
+    {
+     "t": "Greedy",
+     "n": 3,
+     "pct": 11
+    },
+    {
+     "t": "Sliding Window",
+     "n": 3,
+     "pct": 11
+    },
+    {
+     "t": "Bit Manipulation",
+     "n": 3,
+     "pct": 11
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 3,
+     "pct": 100
+    }
    ]
   },
   {
@@ -986,23 +3434,149 @@
     "employees": 20000,
     "employeesYear": "2019",
     "website": "https://www.bloomberg.com/",
-    "logo": "Bloomberg News logo.svg"
+    "logo": "Bloomberg News logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 1239,
-    "easy": 114,
-    "medium": 192,
-    "hard": 35,
+    "easy": 403,
+    "medium": 649,
+    "hard": 187,
     "d30": 24,
-    "d90": 180
+    "d90": 180,
+    "kept": 341
    },
    "topTopics": [
     "Array",
     "String",
     "Hash Table",
     "Math",
-    "Two Pointers",
+    "Sorting",
     "Dynamic Programming"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 667,
+     "pct": 54
+    },
+    {
+     "t": "String",
+     "n": 273,
+     "pct": 22
+    },
+    {
+     "t": "Hash Table",
+     "n": 269,
+     "pct": 22
+    },
+    {
+     "t": "Math",
+     "n": 196,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 191,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 179,
+     "pct": 14
+    },
+    {
+     "t": "Greedy",
+     "n": 128,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 125,
+     "pct": 10
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 123,
+     "pct": 10
+    },
+    {
+     "t": "Two Pointers",
+     "n": 113,
+     "pct": 9
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 103,
+     "pct": 8
+    },
+    {
+     "t": "Matrix",
+     "n": 94,
+     "pct": 8
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 104,
+     "pct": 58
+    },
+    {
+     "t": "String",
+     "n": 44,
+     "pct": 24
+    },
+    {
+     "t": "Hash Table",
+     "n": 37,
+     "pct": 21
+    },
+    {
+     "t": "Math",
+     "n": 28,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 26,
+     "pct": 14
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 26,
+     "pct": 14
+    },
+    {
+     "t": "Two Pointers",
+     "n": 24,
+     "pct": 13
+    },
+    {
+     "t": "Stack",
+     "n": 21,
+     "pct": 12
+    },
+    {
+     "t": "Binary Search",
+     "n": 19,
+     "pct": 11
+    },
+    {
+     "t": "Greedy",
+     "n": 15,
+     "pct": 8
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 13,
+     "pct": 7
+    },
+    {
+     "t": "Sliding Window",
+     "n": 11,
+     "pct": 6
+    }
    ]
   },
   {
@@ -1017,7 +3591,8 @@
     "founded": "2007",
     "hq": "Bengaluru",
     "website": "https://www.flipkart.com/",
-    "logo": "Flipkart logo (2026).svg"
+    "logo": "Flipkart logo (2026).svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 93,
@@ -1025,7 +3600,8 @@
     "medium": 61,
     "hard": 26,
     "d30": 1,
-    "d90": 5
+    "d90": 5,
+    "kept": 93
    },
    "topTopics": [
     "Array",
@@ -1034,6 +3610,75 @@
     "Hash Table",
     "Breadth-First Search",
     "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 63,
+     "pct": 68
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 21,
+     "pct": 23
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 17,
+     "pct": 18
+    },
+    {
+     "t": "Hash Table",
+     "n": 17,
+     "pct": 18
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 16,
+     "pct": 17
+    },
+    {
+     "t": "Sorting",
+     "n": 16,
+     "pct": 17
+    },
+    {
+     "t": "Matrix",
+     "n": 14,
+     "pct": 15
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 13,
+     "pct": 14
+    },
+    {
+     "t": "Stack",
+     "n": 13,
+     "pct": 14
+    },
+    {
+     "t": "String",
+     "n": 13,
+     "pct": 14
+    },
+    {
+     "t": "Two Pointers",
+     "n": 12,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 11,
+     "pct": 12
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 5,
+     "pct": 100
+    }
    ]
   },
   {
@@ -1047,7 +3692,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/PhonePe",
     "hq": "Bengaluru",
     "website": "https://www.phonepe.com",
-    "logo": "PhonePe Logo.svg"
+    "logo": "PhonePe Logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 92,
@@ -1055,7 +3701,8 @@
     "medium": 52,
     "hard": 37,
     "d30": 0,
-    "d90": 5
+    "d90": 5,
+    "kept": 92
    },
    "topTopics": [
     "Array",
@@ -1064,6 +3711,75 @@
     "String",
     "Breadth-First Search",
     "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 64,
+     "pct": 70
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 30,
+     "pct": 33
+    },
+    {
+     "t": "Hash Table",
+     "n": 21,
+     "pct": 23
+    },
+    {
+     "t": "String",
+     "n": 20,
+     "pct": 22
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 19,
+     "pct": 21
+    },
+    {
+     "t": "Sorting",
+     "n": 18,
+     "pct": 20
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 17,
+     "pct": 18
+    },
+    {
+     "t": "Graph Theory",
+     "n": 15,
+     "pct": 16
+    },
+    {
+     "t": "Greedy",
+     "n": 12,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 11,
+     "pct": 12
+    },
+    {
+     "t": "Matrix",
+     "n": 10,
+     "pct": 11
+    },
+    {
+     "t": "Union-Find",
+     "n": 9,
+     "pct": 10
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 3,
+     "pct": 60
+    }
    ]
   },
   {
@@ -1071,14 +3787,18 @@
    "name": "Swiggy",
    "segment": "Startup",
    "careers": "https://careers.swiggy.com/",
-   "jobs": null,
+   "jobs": {
+    "type": "smartrecruiters",
+    "slug": "swiggy"
+   },
    "facts": {
     "summary": "Swiggy is an Indian online food ordering and delivery company, headquartered in Bengaluru. As of 2025, it operates food delivery services in more than 700 Indian cities, and quick-commerce services under the name Instamart in 100 cities.",
     "wikipedia": "https://en.wikipedia.org/wiki/Swiggy",
     "founded": "2014",
     "hq": "Bengaluru",
     "website": "https://www.swiggy.com",
-    "logo": "Swiggy Logo 2024.webp"
+    "logo": "Swiggy Logo 2024.webp",
+    "logoLocal": true
    },
    "counts": {
     "total": 35,
@@ -1086,7 +3806,8 @@
     "medium": 24,
     "hard": 5,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 35
    },
    "topTopics": [
     "Array",
@@ -1094,8 +3815,61 @@
     "Dynamic Programming",
     "Sorting",
     "String",
-    "Math"
-   ]
+    "Two Pointers"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 21,
+     "pct": 60
+    },
+    {
+     "t": "Hash Table",
+     "n": 11,
+     "pct": 31
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 10,
+     "pct": 29
+    },
+    {
+     "t": "Sorting",
+     "n": 9,
+     "pct": 26
+    },
+    {
+     "t": "String",
+     "n": 7,
+     "pct": 20
+    },
+    {
+     "t": "Two Pointers",
+     "n": 5,
+     "pct": 14
+    },
+    {
+     "t": "Math",
+     "n": 5,
+     "pct": 14
+    },
+    {
+     "t": "Stack",
+     "n": 4,
+     "pct": 11
+    },
+    {
+     "t": "Monotonic Stack",
+     "n": 3,
+     "pct": 9
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 9
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "zomato",
@@ -1109,7 +3883,8 @@
     "founded": "2008",
     "hq": "New Delhi",
     "website": "https://www.zomato.com/",
-    "logo": "Zomato logo.png"
+    "logo": "Zomato logo.png",
+    "logoLocal": true
    },
    "counts": {
     "total": 30,
@@ -1117,7 +3892,8 @@
     "medium": 18,
     "hard": 10,
     "d30": 1,
-    "d90": 2
+    "d90": 2,
+    "kept": 30
    },
    "topTopics": [
     "Array",
@@ -1126,7 +3902,70 @@
     "Breadth-First Search",
     "Sorting",
     "Dynamic Programming"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 21,
+     "pct": 70
+    },
+    {
+     "t": "Hash Table",
+     "n": 7,
+     "pct": 23
+    },
+    {
+     "t": "Matrix",
+     "n": 6,
+     "pct": 20
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 6,
+     "pct": 20
+    },
+    {
+     "t": "Sorting",
+     "n": 5,
+     "pct": 17
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 5,
+     "pct": 17
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 4,
+     "pct": 13
+    },
+    {
+     "t": "Greedy",
+     "n": 4,
+     "pct": 13
+    },
+    {
+     "t": "Math",
+     "n": 4,
+     "pct": 13
+    },
+    {
+     "t": "String",
+     "n": 4,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 4,
+     "pct": 13
+    },
+    {
+     "t": "Bit Manipulation",
+     "n": 3,
+     "pct": 10
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "razorpay",
@@ -1141,16 +3980,44 @@
     "medium": 8,
     "hard": 2,
     "d30": 0,
-    "d90": 0
+    "d90": 0,
+    "kept": 11
    },
    "topTopics": [
     "Array",
     "Binary Search",
     "Hash Table",
     "Sorting",
-    "Math",
-    "Counting"
-   ]
+    "Math"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 6,
+     "pct": 55
+    },
+    {
+     "t": "Binary Search",
+     "n": 4,
+     "pct": 36
+    },
+    {
+     "t": "Hash Table",
+     "n": 3,
+     "pct": 27
+    },
+    {
+     "t": "Sorting",
+     "n": 3,
+     "pct": 27
+    },
+    {
+     "t": "Math",
+     "n": 3,
+     "pct": 27
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "meesho",
@@ -1166,7 +4033,8 @@
     "wikipedia": "https://en.wikipedia.org/wiki/Meesho",
     "hq": "Bengaluru",
     "website": "https://meesho.com",
-    "logo": "Meesho logo.png"
+    "logo": "Meesho logo.png",
+    "logoLocal": true
    },
    "counts": {
     "total": 36,
@@ -1174,7 +4042,8 @@
     "medium": 19,
     "hard": 16,
     "d30": 1,
-    "d90": 1
+    "d90": 1,
+    "kept": 36
    },
    "topTopics": [
     "Array",
@@ -1183,7 +4052,70 @@
     "Hash Table",
     "Binary Search",
     "Bit Manipulation"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 23,
+     "pct": 64
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 10,
+     "pct": 28
+    },
+    {
+     "t": "Math",
+     "n": 8,
+     "pct": 22
+    },
+    {
+     "t": "Hash Table",
+     "n": 6,
+     "pct": 17
+    },
+    {
+     "t": "Binary Search",
+     "n": 5,
+     "pct": 14
+    },
+    {
+     "t": "Bit Manipulation",
+     "n": 4,
+     "pct": 11
+    },
+    {
+     "t": "Graph Theory",
+     "n": 4,
+     "pct": 11
+    },
+    {
+     "t": "String",
+     "n": 4,
+     "pct": 11
+    },
+    {
+     "t": "Sliding Window",
+     "n": 4,
+     "pct": 11
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 4,
+     "pct": 11
+    },
+    {
+     "t": "Database",
+     "n": 3,
+     "pct": 8
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 3,
+     "pct": 8
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "paytm",
@@ -1207,7 +4139,8 @@
     "medium": 17,
     "hard": 3,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 25
    },
    "topTopics": [
     "Array",
@@ -1216,7 +4149,65 @@
     "String",
     "Greedy",
     "Two Pointers"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 14,
+     "pct": 56
+    },
+    {
+     "t": "Hash Table",
+     "n": 7,
+     "pct": 28
+    },
+    {
+     "t": "Stack",
+     "n": 6,
+     "pct": 24
+    },
+    {
+     "t": "String",
+     "n": 6,
+     "pct": 24
+    },
+    {
+     "t": "Greedy",
+     "n": 5,
+     "pct": 20
+    },
+    {
+     "t": "Two Pointers",
+     "n": 5,
+     "pct": 20
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 5,
+     "pct": 20
+    },
+    {
+     "t": "Monotonic Stack",
+     "n": 4,
+     "pct": 16
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 12
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 3,
+     "pct": 12
+    },
+    {
+     "t": "Linked List",
+     "n": 3,
+     "pct": 12
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "juspay",
@@ -1231,7 +4222,8 @@
     "medium": 13,
     "hard": 5,
     "d30": 0,
-    "d90": 4
+    "d90": 4,
+    "kept": 19
    },
    "topTopics": [
     "Array",
@@ -1240,6 +4232,50 @@
     "Graph Theory",
     "Greedy",
     "Breadth-First Search"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 14,
+     "pct": 74
+    },
+    {
+     "t": "Hash Table",
+     "n": 6,
+     "pct": 32
+    },
+    {
+     "t": "Depth-First Search",
+     "n": 5,
+     "pct": 26
+    },
+    {
+     "t": "Graph Theory",
+     "n": 4,
+     "pct": 21
+    },
+    {
+     "t": "Greedy",
+     "n": 4,
+     "pct": 21
+    },
+    {
+     "t": "Breadth-First Search",
+     "n": 3,
+     "pct": 16
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 3,
+     "pct": 16
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 4,
+     "pct": 100
+    }
    ]
   },
   {
@@ -1255,7 +4291,8 @@
     "hq": "Gurgaon",
     "employees": 3426,
     "website": "https://www.makemytrip.com/",
-    "logo": "Makemytrip logo.svg"
+    "logo": "Makemytrip logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 13,
@@ -1263,16 +4300,38 @@
     "medium": 10,
     "hard": 3,
     "d30": 0,
-    "d90": 0
+    "d90": 0,
+    "kept": 13
    },
    "topTopics": [
     "Array",
     "Hash Table",
     "Dynamic Programming",
-    "String",
-    "Sliding Window",
-    "Sorting"
-   ]
+    "String"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 9,
+     "pct": 69
+    },
+    {
+     "t": "Hash Table",
+     "n": 6,
+     "pct": 46
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 6,
+     "pct": 46
+    },
+    {
+     "t": "String",
+     "n": 5,
+     "pct": 38
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "tcs-prime",
@@ -1287,7 +4346,8 @@
     "hq": "Mumbai",
     "employees": 600000,
     "website": "https://www.tcs.com/",
-    "logo": "Tcs-logo-1.svg"
+    "logo": "Tcs-logo-1.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 264,
@@ -1295,7 +4355,8 @@
     "medium": 121,
     "hard": 24,
     "d30": 2,
-    "d90": 39
+    "d90": 39,
+    "kept": 264
    },
    "topTopics": [
     "Array",
@@ -1304,6 +4365,130 @@
     "Math",
     "Sorting",
     "Two Pointers"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 144,
+     "pct": 55
+    },
+    {
+     "t": "Hash Table",
+     "n": 52,
+     "pct": 20
+    },
+    {
+     "t": "String",
+     "n": 51,
+     "pct": 19
+    },
+    {
+     "t": "Math",
+     "n": 43,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 43,
+     "pct": 16
+    },
+    {
+     "t": "Two Pointers",
+     "n": 39,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 34,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 30,
+     "pct": 11
+    },
+    {
+     "t": "Stack",
+     "n": 18,
+     "pct": 7
+    },
+    {
+     "t": "Linked List",
+     "n": 18,
+     "pct": 7
+    },
+    {
+     "t": "Recursion",
+     "n": 16,
+     "pct": 6
+    },
+    {
+     "t": "Database",
+     "n": 16,
+     "pct": 6
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 18,
+     "pct": 46
+    },
+    {
+     "t": "Hash Table",
+     "n": 10,
+     "pct": 26
+    },
+    {
+     "t": "Two Pointers",
+     "n": 10,
+     "pct": 26
+    },
+    {
+     "t": "String",
+     "n": 10,
+     "pct": 26
+    },
+    {
+     "t": "Math",
+     "n": 7,
+     "pct": 18
+    },
+    {
+     "t": "Sorting",
+     "n": 7,
+     "pct": 18
+    },
+    {
+     "t": "Recursion",
+     "n": 5,
+     "pct": 13
+    },
+    {
+     "t": "Linked List",
+     "n": 5,
+     "pct": 13
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 4,
+     "pct": 10
+    },
+    {
+     "t": "Stack",
+     "n": 4,
+     "pct": 10
+    },
+    {
+     "t": "Binary Search",
+     "n": 4,
+     "pct": 10
+    },
+    {
+     "t": "Tree",
+     "n": 3,
+     "pct": 8
+    }
    ]
   },
   {
@@ -1320,7 +4505,8 @@
     "employees": 200364,
     "employeesYear": "2017",
     "website": "https://www.infosys.com/",
-    "logo": "Infosys logo.svg"
+    "logo": "Infosys logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 254,
@@ -1328,7 +4514,8 @@
     "medium": 138,
     "hard": 61,
     "d30": 4,
-    "d90": 77
+    "d90": 77,
+    "kept": 254
    },
    "topTopics": [
     "Array",
@@ -1337,6 +4524,130 @@
     "Hash Table",
     "Math",
     "Greedy"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 170,
+     "pct": 67
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 78,
+     "pct": 31
+    },
+    {
+     "t": "String",
+     "n": 45,
+     "pct": 18
+    },
+    {
+     "t": "Hash Table",
+     "n": 44,
+     "pct": 17
+    },
+    {
+     "t": "Math",
+     "n": 42,
+     "pct": 17
+    },
+    {
+     "t": "Greedy",
+     "n": 41,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 38,
+     "pct": 15
+    },
+    {
+     "t": "Binary Search",
+     "n": 31,
+     "pct": 12
+    },
+    {
+     "t": "Two Pointers",
+     "n": 30,
+     "pct": 12
+    },
+    {
+     "t": "Prefix Sum",
+     "n": 23,
+     "pct": 9
+    },
+    {
+     "t": "Stack",
+     "n": 20,
+     "pct": 8
+    },
+    {
+     "t": "Sliding Window",
+     "n": 17,
+     "pct": 7
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Array",
+     "n": 60,
+     "pct": 78
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 40,
+     "pct": 52
+    },
+    {
+     "t": "Greedy",
+     "n": 20,
+     "pct": 26
+    },
+    {
+     "t": "String",
+     "n": 14,
+     "pct": 18
+    },
+    {
+     "t": "Sorting",
+     "n": 12,
+     "pct": 16
+    },
+    {
+     "t": "Hash Table",
+     "n": 11,
+     "pct": 14
+    },
+    {
+     "t": "Math",
+     "n": 7,
+     "pct": 9
+    },
+    {
+     "t": "Two Pointers",
+     "n": 7,
+     "pct": 9
+    },
+    {
+     "t": "Binary Search",
+     "n": 7,
+     "pct": 9
+    },
+    {
+     "t": "Sliding Window",
+     "n": 6,
+     "pct": 8
+    },
+    {
+     "t": "Prefix Sum",
+     "n": 6,
+     "pct": 8
+    },
+    {
+     "t": "Divide and Conquer",
+     "n": 6,
+     "pct": 8
+    }
    ]
   },
   {
@@ -1351,7 +4662,8 @@
     "founded": "1945",
     "hq": "Bengaluru",
     "website": "https://www.wipro.com/",
-    "logo": "Wipro new logo.svg"
+    "logo": "Wipro new logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 18,
@@ -1359,7 +4671,8 @@
     "medium": 3,
     "hard": 0,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 18
    },
    "topTopics": [
     "Array",
@@ -1368,7 +4681,40 @@
     "Sorting",
     "Math",
     "Two Pointers"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 10,
+     "pct": 56
+    },
+    {
+     "t": "String",
+     "n": 9,
+     "pct": 50
+    },
+    {
+     "t": "Hash Table",
+     "n": 4,
+     "pct": 22
+    },
+    {
+     "t": "Sorting",
+     "n": 4,
+     "pct": 22
+    },
+    {
+     "t": "Math",
+     "n": 3,
+     "pct": 17
+    },
+    {
+     "t": "Two Pointers",
+     "n": 3,
+     "pct": 17
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "accenture",
@@ -1384,7 +4730,8 @@
     "employees": 779000,
     "employeesYear": "2025",
     "website": "https://www.accenture.com/",
-    "logo": "Accenture.svg"
+    "logo": "Accenture.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 101,
@@ -1392,7 +4739,8 @@
     "medium": 43,
     "hard": 11,
     "d30": 1,
-    "d90": 6
+    "d90": 6,
+    "kept": 101
    },
    "topTopics": [
     "Array",
@@ -1401,6 +4749,80 @@
     "Two Pointers",
     "Math",
     "Sorting"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 58,
+     "pct": 57
+    },
+    {
+     "t": "String",
+     "n": 26,
+     "pct": 26
+    },
+    {
+     "t": "Hash Table",
+     "n": 23,
+     "pct": 23
+    },
+    {
+     "t": "Two Pointers",
+     "n": 19,
+     "pct": 19
+    },
+    {
+     "t": "Math",
+     "n": 16,
+     "pct": 16
+    },
+    {
+     "t": "Sorting",
+     "n": 16,
+     "pct": 16
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 15,
+     "pct": 15
+    },
+    {
+     "t": "Binary Search",
+     "n": 8,
+     "pct": 8
+    },
+    {
+     "t": "Greedy",
+     "n": 7,
+     "pct": 7
+    },
+    {
+     "t": "Database",
+     "n": 7,
+     "pct": 7
+    },
+    {
+     "t": "Stack",
+     "n": 6,
+     "pct": 6
+    },
+    {
+     "t": "Prefix Sum",
+     "n": 5,
+     "pct": 5
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "Hash Table",
+     "n": 4,
+     "pct": 67
+    },
+    {
+     "t": "Array",
+     "n": 3,
+     "pct": 50
+    }
    ]
   },
   {
@@ -1424,7 +4846,8 @@
     "medium": 18,
     "hard": 4,
     "d30": 1,
-    "d90": 2
+    "d90": 2,
+    "kept": 51
    },
    "topTopics": [
     "Array",
@@ -1433,7 +4856,50 @@
     "Sorting",
     "String",
     "Hash Table"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 22,
+     "pct": 43
+    },
+    {
+     "t": "Two Pointers",
+     "n": 13,
+     "pct": 25
+    },
+    {
+     "t": "Database",
+     "n": 13,
+     "pct": 25
+    },
+    {
+     "t": "Sorting",
+     "n": 10,
+     "pct": 20
+    },
+    {
+     "t": "String",
+     "n": 9,
+     "pct": 18
+    },
+    {
+     "t": "Hash Table",
+     "n": 8,
+     "pct": 16
+    },
+    {
+     "t": "Math",
+     "n": 7,
+     "pct": 14
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 6,
+     "pct": 12
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "capgemini",
@@ -1449,7 +4915,8 @@
     "employees": 336900,
     "employeesYear": "2024",
     "website": "https://www.capgemini.com/",
-    "logo": "Capgemini 201x logo.svg"
+    "logo": "Capgemini 201x logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 33,
@@ -1457,7 +4924,8 @@
     "medium": 14,
     "hard": 2,
     "d30": 0,
-    "d90": 0
+    "d90": 0,
+    "kept": 33
    },
    "topTopics": [
     "Array",
@@ -1466,7 +4934,50 @@
     "Hash Table",
     "Sorting",
     "Math"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 18,
+     "pct": 55
+    },
+    {
+     "t": "Two Pointers",
+     "n": 11,
+     "pct": 33
+    },
+    {
+     "t": "String",
+     "n": 9,
+     "pct": 27
+    },
+    {
+     "t": "Hash Table",
+     "n": 7,
+     "pct": 21
+    },
+    {
+     "t": "Sorting",
+     "n": 7,
+     "pct": 21
+    },
+    {
+     "t": "Math",
+     "n": 7,
+     "pct": 21
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 9
+    },
+    {
+     "t": "Linked List",
+     "n": 3,
+     "pct": 9
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "hcl",
@@ -1480,7 +4991,8 @@
     "founded": "1991",
     "hq": "Noida",
     "website": "https://www.hcltech.com",
-    "logo": "HCLTech-new-logo.svg"
+    "logo": "HCLTech-new-logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 17,
@@ -1488,7 +5000,8 @@
     "medium": 6,
     "hard": 2,
     "d30": 2,
-    "d90": 2
+    "d90": 2,
+    "kept": 17
    },
    "topTopics": [
     "Array",
@@ -1497,7 +5010,50 @@
     "Hash Table",
     "Dynamic Programming",
     "Sorting"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 8,
+     "pct": 47
+    },
+    {
+     "t": "String",
+     "n": 6,
+     "pct": 35
+    },
+    {
+     "t": "Two Pointers",
+     "n": 5,
+     "pct": 29
+    },
+    {
+     "t": "Hash Table",
+     "n": 4,
+     "pct": 24
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 4,
+     "pct": 24
+    },
+    {
+     "t": "Sorting",
+     "n": 3,
+     "pct": 18
+    },
+    {
+     "t": "Binary Search",
+     "n": 3,
+     "pct": 18
+    },
+    {
+     "t": "Math",
+     "n": 3,
+     "pct": 18
+    }
+   ],
+   "recentMix": []
   },
   {
    "id": "ibm",
@@ -1513,7 +5069,8 @@
     "employees": 352600,
     "employeesYear": "2019",
     "website": "https://www.ibm.com/",
-    "logo": "IBM logo.svg"
+    "logo": "IBM logo.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 166,
@@ -1521,7 +5078,8 @@
     "medium": 98,
     "hard": 17,
     "d30": 7,
-    "d90": 14
+    "d90": 14,
+    "kept": 166
    },
    "topTopics": [
     "Array",
@@ -1530,6 +5088,105 @@
     "Two Pointers",
     "Hash Table",
     "Greedy"
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 95,
+     "pct": 57
+    },
+    {
+     "t": "String",
+     "n": 48,
+     "pct": 29
+    },
+    {
+     "t": "Sorting",
+     "n": 37,
+     "pct": 22
+    },
+    {
+     "t": "Two Pointers",
+     "n": 31,
+     "pct": 19
+    },
+    {
+     "t": "Hash Table",
+     "n": 30,
+     "pct": 18
+    },
+    {
+     "t": "Greedy",
+     "n": 28,
+     "pct": 17
+    },
+    {
+     "t": "Math",
+     "n": 23,
+     "pct": 14
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 21,
+     "pct": 13
+    },
+    {
+     "t": "Binary Search",
+     "n": 16,
+     "pct": 10
+    },
+    {
+     "t": "Stack",
+     "n": 14,
+     "pct": 8
+    },
+    {
+     "t": "Heap (Priority Queue)",
+     "n": 13,
+     "pct": 8
+    },
+    {
+     "t": "Prefix Sum",
+     "n": 11,
+     "pct": 7
+    }
+   ],
+   "recentMix": [
+    {
+     "t": "String",
+     "n": 6,
+     "pct": 43
+    },
+    {
+     "t": "Sorting",
+     "n": 5,
+     "pct": 36
+    },
+    {
+     "t": "Array",
+     "n": 5,
+     "pct": 36
+    },
+    {
+     "t": "Hash Table",
+     "n": 5,
+     "pct": 36
+    },
+    {
+     "t": "Greedy",
+     "n": 5,
+     "pct": 36
+    },
+    {
+     "t": "Two Pointers",
+     "n": 4,
+     "pct": 29
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 4,
+     "pct": 29
+    }
    ]
   },
   {
@@ -1546,7 +5203,8 @@
     "employees": 345374,
     "employeesYear": "2021",
     "website": "https://www.deloitte.com",
-    "logo": "Logo of Deloitte.svg"
+    "logo": "Logo of Deloitte.svg",
+    "logoLocal": true
    },
    "counts": {
     "total": 40,
@@ -1554,7 +5212,8 @@
     "medium": 22,
     "hard": 2,
     "d30": 0,
-    "d90": 1
+    "d90": 1,
+    "kept": 40
    },
    "topTopics": [
     "Array",
@@ -1563,7 +5222,70 @@
     "Hash Table",
     "Database",
     "Stack"
-   ]
+   ],
+   "mix": [
+    {
+     "t": "Array",
+     "n": 19,
+     "pct": 48
+    },
+    {
+     "t": "String",
+     "n": 14,
+     "pct": 35
+    },
+    {
+     "t": "Two Pointers",
+     "n": 9,
+     "pct": 22
+    },
+    {
+     "t": "Hash Table",
+     "n": 8,
+     "pct": 20
+    },
+    {
+     "t": "Database",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Stack",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Dynamic Programming",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Sorting",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Math",
+     "n": 6,
+     "pct": 15
+    },
+    {
+     "t": "Greedy",
+     "n": 4,
+     "pct": 10
+    },
+    {
+     "t": "Divide and Conquer",
+     "n": 3,
+     "pct": 8
+    },
+    {
+     "t": "Simulation",
+     "n": 3,
+     "pct": 8
+    }
+   ],
+   "recentMix": []
   }
  ],
  "demand": {

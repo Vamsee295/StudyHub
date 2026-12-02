@@ -3,15 +3,23 @@
 // facts from Wikidata/Wikipedia, and which companies have a public job board we can read live.
 import index from "./companyIndex.json";
 
+/** Where a company's openings are read from (server side, see lib/server/jobs.ts). */
+export type JobSource =
+  | { type: "greenhouse" | "lever" | "ashby" | "smartrecruiters"; slug: string }
+  | { type: "workday"; host: string; tenant: string; site: string }
+  | { type: "amazon" };
+
 export type Segment = "Product" | "FinTech & Trading" | "Startup" | "Service & IT";
 export const SEGMENTS: Segment[] = ["Product", "FinTech & Trading", "Startup", "Service & IT"];
+
+export interface TopicShare { t: string; n: number; pct: number }
 
 export interface CompanyEntry {
   id: string;
   name: string;
   segment: Segment;
   careers: string;
-  jobs: { type: "greenhouse" | "lever"; slug: string } | null;
+  jobs: JobSource | null;
   facts: {
     summary?: string;
     wikipedia?: string;
@@ -21,9 +29,12 @@ export interface CompanyEntry {
     employeesYear?: string;
     website?: string;
     logo?: string; // Wikimedia Commons file name
+    logoLocal?: boolean; // a copy is bundled at /logos/<id>.png
   };
-  counts: { total: number; easy: number; medium: number; hard: number; d30: number; d90: number };
+  counts: { total: number; easy: number; medium: number; hard: number; d30: number; d90: number; kept: number };
   topTopics: string[];
+  mix: TopicShare[]; // share of reported questions touching each topic, all time
+  recentMix: TopicShare[]; // the same over the last 3 months
 }
 
 export interface CompanyQuestion {
@@ -73,44 +84,16 @@ export function loadCompanyQuestions(id: string) {
   return cache.get(id)!;
 }
 
-export interface OpenRole {
-  title: string;
-  location: string;
-  team?: string;
-  url: string;
-  updated?: number; // ms
-}
-
-/** Public job-board page for a company's openings. */
-export const boardUrl = (jobs: NonNullable<CompanyEntry["jobs"]>) =>
-  jobs.type === "greenhouse" ? `https://job-boards.greenhouse.io/${jobs.slug}` : `https://jobs.lever.co/${jobs.slug}`;
-
-/** Every opening on the company's public board, newest first. Both APIs allow browser requests. */
-export async function fetchOpenRoles(jobs: NonNullable<CompanyEntry["jobs"]>): Promise<OpenRole[]> {
-  if (jobs.type === "greenhouse") {
-    const d = await fetch(`https://boards-api.greenhouse.io/v1/boards/${jobs.slug}/jobs`).then((r) => r.json());
-    return (d.jobs ?? [])
-      .map((j: { title: string; location?: { name?: string }; absolute_url: string; updated_at?: string; departments?: { name: string }[] }) => ({
-        title: j.title.trim(),
-        location: j.location?.name ?? "",
-        team: j.departments?.[0]?.name,
-        url: j.absolute_url,
-        updated: j.updated_at ? Date.parse(j.updated_at) : undefined,
-      }))
-      .sort((a: OpenRole, b: OpenRole) => (b.updated ?? 0) - (a.updated ?? 0));
+/** Public job-board page for a company's openings (where "see all" goes). */
+export function boardUrl(c: Pick<CompanyEntry, "careers" | "jobs">): string {
+  const j = c.jobs;
+  if (!j) return c.careers;
+  switch (j.type) {
+    case "greenhouse": return `https://job-boards.greenhouse.io/${j.slug}`;
+    case "lever": return `https://jobs.lever.co/${j.slug}`;
+    case "ashby": return `https://jobs.ashbyhq.com/${j.slug}`;
+    case "smartrecruiters": return `https://jobs.smartrecruiters.com/${j.slug}`;
+    case "workday": return `https://${j.host}.myworkdayjobs.com/${j.site}`;
+    case "amazon": return "https://www.amazon.jobs/en/search?country=IND";
   }
-  const d = await fetch(`https://api.lever.co/v0/postings/${jobs.slug}?mode=json`).then((r) => r.json());
-  return (Array.isArray(d) ? d : [])
-    .map((j: { text: string; categories?: { location?: string; team?: string }; hostedUrl: string; createdAt?: number }) => ({
-      title: j.text.trim(),
-      location: j.categories?.location ?? "",
-      team: j.categories?.team,
-      url: j.hostedUrl,
-      updated: j.createdAt,
-    }))
-    .sort((a: OpenRole, b: OpenRole) => (b.updated ?? 0) - (a.updated ?? 0));
 }
-
-/** Roles a CS student would apply for: engineering, data, internships, graduate programmes. */
-export const isTechRole = (r: OpenRole) =>
-  /engineer|developer|sde|software|data|intern|graduate|fresher|analyst|backend|frontend|full.?stack|devops|sre|machine learning|ml |qa|test/i.test(`${r.title} ${r.team ?? ""}`);

@@ -73,6 +73,7 @@ export function CompanyQuestions({ company }: { company: CompanyEntry }) {
         </h3>
         <p className="text-[13px] text-body">
           {company.counts.total.toLocaleString()} coding questions candidates reported from {company.name} interviews and tests, most frequent first.
+          {company.counts.kept < company.counts.total && ` The list below holds the ${company.counts.kept.toLocaleString()} most frequent, plus everything reported in the last 3 months.`}
           {company.counts.d30 > 0 && ` ${company.counts.d30} were reported in the last 30 days.`}
         </p>
       </div>
