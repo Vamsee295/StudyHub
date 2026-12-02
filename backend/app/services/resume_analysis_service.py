@@ -229,9 +229,9 @@ class ResumeAnalysisService:
             except Exception as e:  # noqa: BLE001
                 logger.warning("AI job-description extraction failed, using the skill dictionary: %s", e)
             if not core:
-                core = facts.terms_in(jd)
+                core, secondary = facts.requirements_from_jd(jd)
             if not keywords:
-                keywords = [t.name for t in facts.terms_in(jd)][:15]
+                keywords = [t.name for t in [*core, *secondary]][:15]
         out["requirements_source"] = "job description" if core else "role"
         if not core:
             core, secondary = facts.role_requirements(target.role)
@@ -293,82 +293,155 @@ class ResumeAnalysisService:
         core, secondary, judged, st = f["core"], f["secondary"], f["judged"], f["structure"]
         role_label = target.custom_role or target.role.replace("_", " ").title()
 
-        # ---- skills
+        # ---- skills: shown in a job or project counts fully, listed only in a skills section counts less, implied by a related skill counts most of the way
+        usage = facts.work_text(st)
         matched_skills: List[SkillMatch] = []
         partial_skills: List[SkillMatch] = []
         missing_skills: List[SkillMatch] = []
         core_hits = core_partial = sec_hits = 0
+        core_credit = sec_credit = 0.0
+        listed_only: List[str] = []
         for term, is_core in [*((t, True) for t in core), *((t, False) for t in secondary)]:
             j = judged.get(term.name.lower())
+            implied = None if facts.term_in(text, term) else facts.implied_by(text, term)
+            credit = 0.0
             if facts.term_in(text, term):
                 n = facts.mentions(text, term)
-                matched_skills.append(SkillMatch(name=term.name, status="matched", evidence=[f"Mentioned {n} time(s) in the resume."]))
-                core_hits += is_core
-                sec_hits += not is_core
+                used = facts.term_in(usage, term)
+                credit = 1.0 if used else 0.6
+                if not used:
+                    listed_only.append(term.name)
+                ev = f"Mentioned {n} time(s); " + ("shown in a job or project." if used else "listed, but not shown in a job or project.")
+                matched_skills.append(SkillMatch(name=term.name, status="matched", evidence=[ev]))
+            elif implied:
+                credit = 0.9 if facts.term_in(usage, facts.term_for(implied)) else 0.6
+                matched_skills.append(SkillMatch(name=term.name, status="matched", evidence=[f"Implied by {implied}, which the resume names."]))
             elif j and j.status == "matched":
+                credit = 1.0
                 matched_skills.append(SkillMatch(name=term.name, status="matched", evidence=[j.evidence]))
+            elif j and j.status == "partial":
+                credit = 0.5
+                partial_skills.append(SkillMatch(name=term.name, status="partial", evidence=[j.evidence], recommendation=f"Related experience shown; name {term.name} explicitly if you have used it."))
+            elif is_core:
+                missing_skills.append(SkillMatch(name=term.name, status="missing", evidence=[], recommendation=f"Add {term.name} only if you've genuinely used it: in a project or internship, not just a skills list."))
+            else:
+                partial_skills.append(SkillMatch(name=term.name, status="partial", evidence=[], recommendation=f"Preferred for {role_label}; worth learning or mentioning if you have it."))
+            if j and j.status == "partial" and not (facts.term_in(text, term) or implied):
+                core_partial += is_core
+            elif credit >= 0.6:
                 core_hits += is_core
                 sec_hits += not is_core
-            elif j and j.status == "partial":
-                partial_skills.append(SkillMatch(name=term.name, status="partial", evidence=[j.evidence], recommendation=f"Related experience shown; name {term.name} explicitly if you've used it."))
-                core_partial += is_core
-            elif is_core:
-                missing_skills.append(SkillMatch(name=term.name, status="missing", evidence=[], recommendation=f"Add {term.name} only if you've genuinely used it: in a project's stack, a bullet or your skills line."))
+            if is_core:
+                core_credit += credit
             else:
-                partial_skills.append(SkillMatch(name=term.name, status="partial", evidence=[], recommendation=f"Preferred for {role_label}; worth learning or mentioning if you know it."))
+                sec_credit += credit
 
-        # ---- ATS checks on the actual text
+        # ---- ATS checks on the actual text: each has a weight, and the score is the share of the weight earned
         ats_checks: List[AtsCheck] = []
-        ats_points = 0
-        if candidate.email and candidate.phone:
-            ats_checks.append(AtsCheck(id="contact", label="Contact Information", status="pass", detail="Email and phone number found.", evidence=[candidate.email, candidate.phone]))
-            ats_points += 4
-        elif candidate.email or candidate.phone:
-            ats_checks.append(AtsCheck(id="contact", label="Contact Information", status="warning", detail="Only one of email and phone was found. Put both in the header.", evidence=[candidate.email or candidate.phone]))
-            ats_points += 2
-        else:
-            ats_checks.append(AtsCheck(id="contact", label="Contact Information", status="fail", detail="No email or phone number found.", evidence=[]))
+        ats_earned = ats_total = 0.0
 
-        found_sections = [k for k in ("education", "experience", "projects", "skills") if k in facts.split_sections(text)]
-        if len(found_sections) >= 3:
-            ats_checks.append(AtsCheck(id="headings", label="Section Headings", status="pass", detail=f"Recognised headings: {', '.join(found_sections).title()}.", evidence=found_sections))
-            ats_points += 4
+        def check(cid: str, label: str, weight: float, earned: float, status: str, detail: str, evidence: Optional[List[str]] = None) -> None:
+            nonlocal ats_earned, ats_total
+            ats_total += weight
+            ats_earned += weight * earned
+            ats_checks.append(AtsCheck(id=cid, label=label, status=status, detail=detail, evidence=evidence or []))
+
+        layout = parsed_resume.get("layout") or {}
+        if layout.get("columns", 1) > 1 or layout.get("images", 0) > 0:
+            notes = []
+            if layout.get("columns", 1) > 1:
+                notes.append("two columns")
+            if layout.get("images", 0) > 0:
+                notes.append(f"{layout['images']} image(s)")
+            check("layout", "Layout a parser can read", 4, 0.4, "warning",
+                  f"Found {' and '.join(notes)}. Many applicant tracking systems read across a page, which mixes up the columns, and cannot read text inside images. A single column with plain text is safest.", notes)
+        elif facts.merged_columns_in(text):
+            merged = facts.merged_columns_in(text)
+            check("layout", "Layout a parser can read", 4, 0.4, "warning",
+                  "Section headings from two columns run together on one line, so this looks like a two-column resume read across the page. Applicant tracking systems can do the same; use one column.", merged[:3])
+        elif layout:
+            check("layout", "Layout a parser can read", 4, 1, "pass", "A single column of selectable text.")
+
+        if candidate.email and candidate.phone:
+            check("contact", "Contact Information", 4, 1, "pass", "Email and phone number found.", [candidate.email, candidate.phone])
+        elif candidate.email or candidate.phone:
+            check("contact", "Contact Information", 4, 0.5, "warning", "Only one of email and phone was found. Put both in the header.", [x for x in (candidate.email, candidate.phone) if x])
         else:
-            ats_checks.append(AtsCheck(id="headings", label="Section Headings", status="warning" if found_sections else "fail",
-                                       detail="Use plain headings on their own line: Education, Experience, Projects, Skills.", evidence=found_sections))
-            ats_points += 2 if found_sections else 0
+            check("contact", "Contact Information", 4, 0, "fail", "No email or phone number found.")
+
+        links = " ".join([text, *layout.get("links", [])])
+        has_linkedin, has_github = bool(facts.LINKEDIN.search(links)), bool(facts.GITHUB.search(links))
+        if has_linkedin and has_github:
+            check("links", "Profile links", 2, 1, "pass", "LinkedIn and GitHub links found.")
+        elif has_linkedin or has_github:
+            check("links", "Profile links", 2, 0.6, "warning", f"Found {'LinkedIn' if has_linkedin else 'GitHub'} only. For a developer role, link both.")
+        else:
+            check("links", "Profile links", 2, 0.2, "warning", "No LinkedIn or GitHub link found. Recruiters check both; spell the address out so it survives a text-only parse.")
+
+        if facts.PERSONAL.search(text):
+            found_personal = sorted({m.group(0).lower() for m in facts.PERSONAL.finditer(text)})
+            check("personal", "No unneeded personal details", 2, 0.3, "warning", "Date of birth, marital status, parents' names and similar are not used for screening and can bias a reader. Remove them.", found_personal)
+        else:
+            check("personal", "No unneeded personal details", 2, 1, "pass", "No birth date, marital status or family details.")
+
+        sections_found = facts.split_sections(text)
+        found_sections = [k for k in ("education", "experience", "projects", "skills") if k in sections_found]
+        if len(found_sections) >= 3:
+            check("headings", "Section Headings", 4, 1, "pass", f"Recognised headings: {', '.join(found_sections).title()}.", found_sections)
+        else:
+            check("headings", "Section Headings", 4, 0.5 if found_sections else 0, "warning" if found_sections else "fail",
+                  "Use plain headings on their own line: Education, Experience, Projects, Skills." + (" If your resume has two columns, that is a likely cause." if layout.get("columns", 1) > 1 else ""), found_sections)
 
         if 250 <= word_count <= 1000:
-            ats_checks.append(AtsCheck(id="length", label="Resume Length", status="pass", detail=f"{word_count} words on {page_count} page(s).", evidence=[f"{word_count} words"]))
-            ats_points += 4
+            check("length", "Resume Length", 3, 1, "pass", f"{word_count} words on {page_count} page(s).", [f"{word_count} words"])
         else:
             short = word_count < 250
-            ats_checks.append(AtsCheck(id="length", label="Resume Length", status="warning",
-                                       detail="Very short: describe what you built and its results." if short else "Long for a fresher: aim for one page.", evidence=[f"{word_count} words"]))
-            ats_points += 2
+            check("length", "Resume Length", 3, 0.5, "warning", "Very short: describe what you built and its results." if short else "Long for a fresher: aim for one page.", [f"{word_count} words on {page_count} page(s)"])
 
         bullets = [b for e in st["experience"] for b in e.get("achievements", [])] + [o for p in st["projects"] for o in p.get("outcomes", [])]
-        verbs = ("developed", "built", "implemented", "designed", "created", "optimized", "optimised", "architected", "engineered", "deployed",
-                 "led", "reduced", "improved", "automated", "migrated", "launched", "integrated", "analyzed", "analysed", "scaled", "tested")
-        verb_bullets = [b for b in bullets if b.split()[0].lower().strip(",.") in verbs] if bullets else []
-        if bullets and len(verb_bullets) / len(bullets) >= 0.6:
-            ats_checks.append(AtsCheck(id="action_verbs", label="Action Verbs", status="pass", detail=f"{len(verb_bullets)} of {len(bullets)} bullets start with an action verb.", evidence=verb_bullets[:3]))
-            ats_points += 4
+        verb_bullets = [b for b in bullets if facts.opens_with_action(b)]
+        no_verb = [b for b in bullets if not facts.opens_with_action(b)]
+        if bullets and len(verb_bullets) / len(bullets) >= 0.7:
+            check("action_verbs", "Action Verbs", 4, 1, "pass", f"{len(verb_bullets)} of {len(bullets)} bullets start with an action verb.", verb_bullets[:3])
         else:
-            ats_checks.append(AtsCheck(id="action_verbs", label="Action Verbs", status="warning" if bullets else "fail",
-                                       detail=f"{len(verb_bullets)} of {len(bullets)} bullets start with an action verb (Built, Designed, Reduced…)." if bullets else "No bullet points found under experience or projects.",
-                                       evidence=verb_bullets[:3]))
-            ats_points += 2 if bullets else 0
+            check("action_verbs", "Action Verbs", 4, (len(verb_bullets) / len(bullets)) * 0.7 if bullets else 0, "warning" if bullets else "fail",
+                  f"{len(verb_bullets)} of {len(bullets)} bullets start with an action verb (Built, Designed, Reduced…)." if bullets else "No bullet points found under experience or projects.", no_verb[:3])
 
         quant = [b for b in bullets if facts.NUMBER.search(b)]
         if bullets and len(quant) / len(bullets) >= 0.4:
-            ats_checks.append(AtsCheck(id="quantifiable", label="Measurable Results", status="pass", detail=f"{len(quant)} of {len(bullets)} bullets include a number.", evidence=quant[:3]))
-            ats_points += 4
+            check("quantifiable", "Measurable Results", 4, 1, "pass", f"{len(quant)} of {len(bullets)} bullets include a number.", quant[:3])
         else:
-            ats_checks.append(AtsCheck(id="quantifiable", label="Measurable Results", status="warning" if quant else "fail",
-                                       detail=f"{len(quant)} of {len(bullets)} bullets include a number. Add users, time saved or % improved where true.", evidence=quant[:3]))
-            ats_points += 2 if quant else 0
-        ats_score_100 = int(min(20, ats_points) / 20 * 100)
+            check("quantifiable", "Measurable Results", 4, min(1.0, (len(quant) / len(bullets)) / 0.4) * 0.7 if bullets else 0, "warning" if quant else "fail",
+                  f"{len(quant)} of {len(bullets)} bullets include a number. Add users, time saved or % improved where true.", quant[:3])
+
+        weak = [(b, facts.weak_phrases_in(b)) for b in bullets]
+        weak = [(b, w) for b, w in weak if w]
+        if bullets:
+            if not weak:
+                check("weak_phrases", "Direct wording", 2, 1, "pass", "No filler such as 'responsible for' or 'worked on'.")
+            else:
+                phrases = sorted({p for _, ws in weak for p in ws})
+                check("weak_phrases", "Direct wording", 2, max(0.0, 1 - len(weak) / len(bullets)), "warning", f"{len(weak)} bullet(s) use weak phrasing: {', '.join(phrases)}. Say what you did and what changed.", [b for b, _ in weak[:3]])
+            lengths = [len(b.split()) for b in bullets]
+            off = [b for b, n in zip(bullets, lengths) if n < 6 or n > 32]
+            if len(off) / len(bullets) <= 0.25:
+                check("bullet_length", "Bullet length", 2, 1, "pass", "Bullets are one or two lines.")
+            else:
+                check("bullet_length", "Bullet length", 2, 0.5, "warning", f"{len(off)} of {len(bullets)} bullets are very short or run past two lines. Aim for 8 to 30 words.", off[:3])
+
+        styles = facts.date_styles(text)
+        month_styles = [k for k in ("month name", "numeric month") if styles[k]]
+        years = facts.start_years(st["experience"])
+        dated = [y for y in years if y]
+        newest_first = all(a >= b for a, b in zip(dated, dated[1:]))
+        if len(month_styles) > 1:
+            check("dates", "Consistent dates", 2, 0.5, "warning", "Dates are written in more than one style (Jun 2024 and 06/2024). Pick one.", month_styles)
+        elif len(dated) >= 2 and not newest_first:
+            check("dates", "Consistent dates", 2, 0.6, "warning", "Experience is not newest first. Reviewers expect the latest role at the top.")
+        elif styles["month name"] + styles["numeric month"] + styles["year only"] > 0:
+            check("dates", "Consistent dates", 2, 1, "pass", "Dates use one style" + (" and run newest first." if len(dated) >= 2 else "."))
+
+        ats_score_100 = int(round(100 * ats_earned / ats_total)) if ats_total else 0
 
         # ---- keywords
         counts = f["keyword_counts"]
@@ -377,7 +450,7 @@ class ResumeAnalysisService:
         kw_hits = sum(1 for n in counts.values() if n)
 
         # ---- scores, each from what was found
-        skill_score = round(35 * (core_hits + 0.5 * core_partial) / max(1, len(core)))
+        skill_score = round(35 * core_credit / max(1, len(core)))
         kw_score = round(20 * kw_hits / max(1, len(counts)))
         exps = st["experience"]
         exp_score = 0 if not exps else min(20, 10 + 5 * (len(exps) - 1) + (5 if any(facts.NUMBER.search(a) for e in exps for a in e.get("achievements", [])) else 0))
@@ -387,7 +460,7 @@ class ResumeAnalysisService:
         proj_score = min(10, 4 * len(projs)) + (5 if relevant_projs else 0) if projs else 0
         edu = st["education"]
         edu_score = 5 if any(e.get("degree") for e in edu) else 3 if edu else 0
-        pref_score = round(5 * sec_hits / len(secondary)) if secondary else round(5 * core_hits / max(1, len(core)))
+        pref_score = round(5 * sec_credit / len(secondary)) if secondary else round(5 * core_credit / max(1, len(core)))
         total_score = max(0, min(100, skill_score + kw_score + exp_score + proj_score + edu_score + pref_score))
 
         score_breakdown = [
@@ -416,7 +489,20 @@ class ResumeAnalysisService:
         if not exps and not projs:
             issues.append(ResumeIssue(severity="high", issue="No experience or projects found", evidence=["No entries under Experience or Projects."], recommendation="Add 2-3 projects with what you built, the stack and the result."))
 
+        if len(listed_only) >= 3:
+            issues.append(ResumeIssue(severity="medium", issue="Skills are listed but never shown in a project or job",
+                                      evidence=listed_only[:6], recommendation="Name each skill in a project or internship bullet (what you built with it). Recruiters discount a skills list on its own."))
+        layout_check = next((c for c in ats_checks if c.id == "layout" and c.status != "pass"), None)
+        if layout_check:
+            issues.append(ResumeIssue(severity="high", issue="Layout may be misread by applicant tracking systems", evidence=layout_check.evidence, recommendation=layout_check.detail))
+        personal_check = next((c for c in ats_checks if c.id == "personal" and c.status != "pass"), None)
+        if personal_check:
+            issues.append(ResumeIssue(severity="low", issue="Personal details that are not needed", evidence=personal_check.evidence, recommendation=personal_check.detail))
+
         action_plan: List[ActionItem] = []
+        if len(listed_only) >= 3:
+            action_plan.append(ActionItem(priority="medium", category="Skill evidence", action=f"Show {', '.join(listed_only[:3])} in a project or internship bullet.",
+                                          rationale="A skill that appears only in a list is weaker than one tied to something you built.", evidence=[f"{len(listed_only)} skill(s) listed without a project or job using them."]))
         if missing_skills:
             action_plan.append(ActionItem(priority="high", category="Role Skills", action=f"Show {', '.join(s.name for s in missing_skills[:3])} if you've used them; otherwise build a small project with the most important one.",
                                           rationale=f"Required for {role_label}.", evidence=[f"{len(missing_skills)} required skill(s) not found."]))
@@ -446,7 +532,7 @@ class ResumeAnalysisService:
             candidate=candidate,
             overall_score=total_score,
             score_breakdown=score_breakdown,
-            ats_compatibility=AtsCompatibility(score=ats_score_100, checks=ats_checks, summary=f"{sum(c.status == 'pass' for c in ats_checks)} of {len(ats_checks)} checks passed."),
+            ats_compatibility=AtsCompatibility(score=ats_score_100, checks=ats_checks, summary=f"{sum(c.status == 'pass' for c in ats_checks)} of {len(ats_checks)} checks passed. An estimate of what screening software looks for; real systems differ by employer."),
             skill_matching=SkillMatching(matched=matched_skills, partial=partial_skills, missing=missing_skills,
                                          summary=f"{len(matched_skills)} skills shown, {len(missing_skills)} required skills missing. {source}."),
             keyword_analysis=keyword_items,

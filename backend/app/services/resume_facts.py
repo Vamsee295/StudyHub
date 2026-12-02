@@ -39,8 +39,30 @@ TERMS: list[Term] = [
     T("Computer networks", "networking"), T("Agile", "Scrum"), T("Selenium"), T("Cypress"), T("Playwright"),
     T("Automation testing", "test automation", "automated testing"), T("Manual testing", "test cases", "test case"),
     T("API testing", "Postman"), T("JIRA"), T("Responsive design", "responsive"), T("Accessibility", "a11y", "WCAG"),
+    T("Rust"), T("gRPC"), T("WebSockets", "WebSocket"), T("DynamoDB"), T("SQLite"), T("Oracle", "Oracle DB"), T("Statistics", "statistical analysis"),
+    T("NLP", "natural language processing"), T("Computer vision", "OpenCV"), T("LLM", "large language models", "LLMs"), T("MLOps"), T("Ansible"),
+    T("Prometheus"), T("Grafana"), T("Nginx"), T("Distributed systems"), T("Debugging"), T("Problem solving", "problem-solving"),
+    T("Android", "Android Studio"), T("Flutter"), T("React Native"), T("Firebase"), T("Maven", "Gradle"), T("JWT", "OAuth"), T("Hibernate", "JPA"),
+    T("Data visualization", "data visualisation", "dashboards"), T("Jupyter", "Jupyter Notebook"), T("Matplotlib", "Seaborn"), T("OpenAPI", "Swagger"),
+    T("Design patterns", "SOLID"), T("Multithreading", "concurrency", "multi-threading"), T("Caching"), T("Load balancing", "load balancer"),
 ]
 _BY_NAME = {t.name.lower(): t for t in TERMS}
+
+# Naming one skill shows another: a resume that says PostgreSQL shows SQL, Spring Boot shows Java. Used to credit a
+# requirement the exact word missed, and reported as "implied" so the reader can see why.
+IMPLIES: dict[str, tuple[str, ...]] = {
+    "SQL": ("PostgreSQL", "MySQL", "SQLite", "Oracle", "Snowflake", "BigQuery", "Redshift"),
+    "Java": ("Spring Boot", "Hibernate", "Maven"),
+    "Python": ("Django", "Flask", "FastAPI", "Pandas", "NumPy", "scikit-learn", "PyTorch", "TensorFlow", "Jupyter"),
+    "JavaScript": ("React", "Next.js", "Angular", "Vue", "Node.js", "Express", "Redux", "TypeScript", "React Native"),
+    "Node.js": ("Express",),
+    "CI/CD": ("GitHub Actions", "Jenkins"),
+    "REST APIs": ("FastAPI", "Express", "Spring Boot", "Django", "OpenAPI"),
+    "NoSQL": ("MongoDB", "Redis", "DynamoDB"),
+    "Machine learning": ("scikit-learn", "TensorFlow", "PyTorch", "Deep learning"),
+    "HTML": ("React", "Next.js", "Angular", "Vue"),
+    "CSS": ("Tailwind", "React", "Next.js"),
+}
 
 # "Any one of these" requirements, e.g. a backend role needs one server language, not all of them.
 LANG_ANY = T("A core language (Java, Python or C++)", "Java", "Python", "C++", "C#", "Go")
@@ -100,17 +122,20 @@ HEADINGS = {
     "education": ("education", "academic", "academics", "qualification", "qualifications"),
     "experience": ("experience", "work experience", "professional experience", "internship", "internships", "employment", "work history"),
     "projects": ("projects", "project", "personal projects", "academic projects", "key projects"),
-    "skills": ("skills", "technical skills", "core skills", "technologies"),
+    "skills": ("skills", "technical skills", "core skills", "technologies", "tools", "tools and technologies", "tools & technologies", "programming languages", "languages and tools", "tech stack"),
     "certifications": ("certifications", "certification", "certificates", "courses"),
     "achievements": ("achievements", "awards", "honors", "activities", "extracurricular"),
-    "summary": ("summary", "objective", "profile", "about"),
+    "summary": ("summary", "objective", "profile", "about", "career objective", "professional summary"),
+    # sections we do not analyse, listed so they end the section before them instead of being absorbed into it
+    "other": ("interests", "hobbies", "languages", "languages known", "declaration", "references", "links", "publications", "volunteering",
+              "leadership", "positions of responsibility", "coursework", "relevant coursework", "extra curricular", "extracurriculars", "personal details"),
 }
 _HEADING_OF = {alias: key for key, aliases in HEADINGS.items() for alias in aliases}
 _BULLET = re.compile(r"^\s*(?:[-•●▪◦*·]|\d+[.)])\s*")
 _EMPTY = re.compile(r"^(?:none|none yet|n/?a|nil|-)\.?$", re.IGNORECASE)
+_MONTH_DATE = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{4}|(?:0?[1-9]|1[0-2])[/.]\d{4}"
 DATE_RANGE = re.compile(
-    r"((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{4}|\d{4})\s*(?:-|–|—|to)\s*"
-    r"((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{4}|\d{4}|present|current|now)",
+    rf"({_MONTH_DATE}|\d{{4}})\s*(?:-|–|—|to)\s*({_MONTH_DATE}|\d{{4}}|present|current|now)",
     re.IGNORECASE,
 )
 NUMBER = re.compile(r"\d")
@@ -125,6 +150,9 @@ def split_sections(text: str) -> dict[str, list[str]]:
         if not line:
             continue
         key = _HEADING_OF.get(re.sub(r"[:\s]+$", "", line).lower())
+        # an unknown short line in capitals (TOOLS, HOBBIES) is still a heading: it must end the section before it
+        if not key and current and len(line.split()) <= 4 and line.isupper() and not any(ch.isdigit() for ch in line) and not _BULLET.match(line):
+            key = "other"
         if key and len(line.split()) <= 4:
             current = key
             out.setdefault(key, [])
@@ -228,3 +256,139 @@ CITIES = ["Bangalore", "Bengaluru", "Hyderabad", "Chennai", "Pune", "Mumbai", "D
 def location_in(text: str) -> str | None:
     head = "\n".join(text.splitlines()[:8])  # the contact block, so a college's city further down isn't taken as home
     return next((c for c in CITIES if re.search(r"\b" + re.escape(c) + r"\b", head, re.IGNORECASE)), None)
+
+
+# ---------- how skills are shown, and how bullets read ----------
+def implied_by(text: str, term: Term) -> str | None:
+    """A skill the resume names that implies this one (PostgreSQL for SQL), or None."""
+    for src in IMPLIES.get(term.name, ()):
+        t = _BY_NAME.get(src.lower())
+        if t and term_in(text, t):
+            return t.name
+    return None
+
+
+def work_text(structure: dict) -> str:
+    """Everything that shows skills being USED: job and internship entries, and project entries with their stacks."""
+    parts: list[str] = []
+    for e in structure.get("experience", []):
+        parts += [e.get("role", ""), e.get("company", ""), *e.get("achievements", [])]
+    for p in structure.get("projects", []):
+        parts += [p.get("name", ""), p.get("description") or "", *p.get("technologies", []), *p.get("outcomes", [])]
+    return "\n".join(x for x in parts if x)
+
+
+# Opening words of a bullet that read as an action. Past tense of most verbs is caught by the "-ed" rule below.
+ACTION_VERBS = frozenset("""
+built led wrote ran made drove won taught designed developed implemented created optimized optimised architected engineered deployed
+reduced improved automated migrated launched integrated analyzed analysed scaled tested shipped delivered refactored debugged maintained
+managed organized organised coordinated collaborated mentored presented researched trained achieved increased decreased cut saved boosted
+streamlined configured containerized containerised secured monitored documented authored established initiated spearheaded owned revamped
+rebuilt rewrote simplified standardized standardised validated verified visualized visualised modeled modelled processed extracted
+transformed fine-tuned tuned benchmarked profiled upgraded resolved fixed investigated leveraged contributed participated volunteered
+won secured placed ranked earned awarded completed finalised finalized planned prototyped
+""".split())
+NOT_VERBS = frozenset("""
+need speed hundred school seed bed red feed breed proceed exceed succeed indeed shared based related advanced skilled experienced
+""".split())
+WEAK_PHRASES = ("responsible for", "worked on", "helped with", "helped to", "assisted in", "assisted with", "familiar with", "involved in",
+                "duties included", "tasked with", "various", "etc.", "etc", "hard-working", "hard working", "team player", "go-getter", "detail-oriented")
+_FIRST_PERSON = re.compile(r"\b(i|my|me|myself)\b", re.IGNORECASE)
+_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*")
+
+
+def opens_with_action(bullet: str) -> bool:
+    m = _WORD.search(bullet)
+    if not m:
+        return False
+    w = m.group(0).lower()
+    if w in NOT_VERBS:
+        return False
+    return w in ACTION_VERBS or (w.endswith("ed") and len(w) > 4)
+
+
+def weak_phrases_in(bullet: str) -> list[str]:
+    low = bullet.lower()
+    found = [p for p in WEAK_PHRASES if re.search(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])", low)]
+    if _FIRST_PERSON.search(bullet):
+        found.append("first person (I / my)")
+    return found
+
+
+def date_styles(text: str) -> dict[str, int]:
+    """How dates are written: 'Mon YYYY', 'MM/YYYY' or a bare year; a consistent resume uses one style for month dates."""
+    styles = {"month name": 0, "numeric month": 0, "year only": 0}
+    for m in DATE_RANGE.finditer(text):
+        for part in m.groups():
+            if re.match(r"[A-Za-z]", part) and not re.match(r"(?i)present|current|now", part):
+                styles["month name"] += 1
+            elif re.match(r"\d{4}$", part):
+                styles["year only"] += 1
+    styles["numeric month"] = len(re.findall(r"\b(?:0?[1-9]|1[0-2])[/.-](?:19|20)\d{2}\b", text))
+    return styles
+
+
+def start_years(entries: list[dict]) -> list[int]:
+    out = []
+    for e in entries:
+        m = re.search(r"(?:19|20)\d{2}", e.get("dates") or "")
+        out.append(int(m.group(0)) if m else 0)
+    return out
+
+
+LINKEDIN = re.compile(r"linkedin\.com/in/[\w-]+", re.IGNORECASE)
+GITHUB = re.compile(r"github\.com/[\w-]+", re.IGNORECASE)
+PERSONAL = re.compile(r"\b(date of birth|d\.?o\.?b\.?|marital status|father'?s name|mother'?s name|nationality|religion|gender|passport (?:no|number))\b", re.IGNORECASE)
+
+
+# ---------- job descriptions ----------
+_NICE = re.compile(r"\b(preferred|nice[- ]to[- ]have|good to have|bonus|a plus|desirable|optional|added advantage|advantage)\b", re.IGNORECASE)
+_MUST = re.compile(r"\b(required|requirements|must|minimum|essential|responsibilities|you will|what you'll|qualifications|mandatory)\b", re.IGNORECASE)
+
+
+def requirements_from_jd(jd: str) -> tuple[list[Term], list[Term]]:
+    """Required and preferred skills from a job description, without the AI.
+
+    A line that says 'preferred', 'nice to have' or 'bonus' (or sits under such a heading) makes its skills preferred;
+    everything else is required. Skills the posting repeats come first, since repetition is how a posting stresses a skill.
+    """
+    mode = "core"
+    seen: dict[str, int] = {}
+    where: dict[str, str] = {}
+    for line in jd.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        short_heading = len(stripped.split()) <= 8 and stripped.rstrip().endswith(":") or (len(stripped.split()) <= 5 and stripped.isupper())
+        if _NICE.search(stripped):
+            line_mode = "secondary"
+            if short_heading or len(stripped.split()) <= 6:
+                mode = "secondary"
+        elif short_heading and _MUST.search(stripped):
+            mode = line_mode = "core"
+        else:
+            line_mode = mode
+        for t in TERMS:
+            n = mentions(stripped, t)
+            if n:
+                seen[t.name] = seen.get(t.name, 0) + n
+                # a skill asked for as required anywhere stays required
+                where[t.name] = "core" if where.get(t.name) == "core" or line_mode == "core" else "secondary"
+    ranked = sorted(seen, key=lambda k: -seen[k])
+    core = [_BY_NAME[k.lower()] for k in ranked if where[k] == "core"]
+    secondary = [_BY_NAME[k.lower()] for k in ranked if where[k] == "secondary"]
+    return core, secondary
+
+
+_HEADING_WORDS = {a for aliases in HEADINGS.values() for a in aliases}
+
+
+def merged_columns_in(text: str) -> list[str]:
+    """Lines holding two section headings, e.g. 'EXPERIENCE SKILLS': the sign of two columns read across the page."""
+    out = []
+    for line in text.splitlines():
+        words = re.findall(r"[A-Za-z]+", line)
+        hits = [w for w in words if w.lower() in _HEADING_WORDS and (w.isupper() or w.istitle())]
+        if len(hits) >= 2 and len(words) <= 6:
+            out.append(line.strip())
+    return out

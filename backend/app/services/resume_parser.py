@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 from typing import Any
 
 import pypdf
@@ -36,6 +37,94 @@ def normalize_lines(text: str) -> str:
         if line or (out and out[-1]):
             out.append(line)
     return "\n".join(out).strip()
+
+
+def _chunks(page: Any) -> list[tuple[float, float, float, str]]:
+    """Every run of text on a page as (x, y, estimated end x, text), using the PDF's own positions."""
+    out: list[tuple[float, float, float, str]] = []
+
+    def visit(text: str, cm: list[float], tm: list[float], _font: Any, size: float) -> None:
+        if not text or not text.strip():
+            return
+        x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+        y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+        out.append((x, y, x + len(text) * (size or 10) * 0.5 * (cm[0] or 1), text))
+
+    try:
+        page.extract_text(visitor_text=visit)
+    except Exception:  # noqa: BLE001 - positions are a bonus; plain extraction still works
+        return []
+    return out
+
+
+def read_columns(page: Any, width: float) -> tuple[str | None, int]:
+    """Text in reading order for a page laid out in two columns, and the number of columns found (1 or 2).
+
+    Plain extraction reads such a page across, so a left-column heading is followed by a right-column one and the
+    sections of both columns interleave, which is how a parser that does the same mangles the resume. Returns
+    (None, 1) for an ordinary single-column page.
+    """
+    chunks = _chunks(page)
+    if len(chunks) < 12 or width <= 0:
+        return None, 1
+    # group runs into lines by height, then look for a gap that repeats down the page
+    lines: dict[int, list[tuple[float, float, float, str]]] = {}
+    for c in chunks:
+        lines.setdefault(round(c[1] / 3), []).append(c)
+    gap_starts: dict[int, int] = {}
+    for items in lines.values():
+        items.sort(key=lambda c: c[0])
+        for a, b in zip(items, items[1:]):
+            if b[0] - a[2] > width * 0.06 and b[0] > width * 0.3:
+                gap_starts[round(b[0] / 6)] = gap_starts.get(round(b[0] / 6), 0) + 1
+    if not gap_starts:
+        return None, 1
+    key, hits = max(gap_starts.items(), key=lambda kv: kv[1])
+    split = key * 6.0
+    if hits < 5:  # a few wide gaps are tab stops or dates; a column starts on many lines
+        return None, 1
+
+    def side(c: tuple[float, float, float, str]) -> str:
+        if c[0] < split - 6 and c[2] > split + 6:
+            return "span"
+        return "left" if c[0] < split - 6 else "right"
+
+    out: list[str] = []
+    left: list[tuple[float, str]] = []
+    right: list[tuple[float, str]] = []
+
+    def flush() -> None:
+        for buf in (left, right):
+            out.extend(t for _, t in sorted(buf, key=lambda it: -it[0]))
+            buf.clear()
+
+    for yk in sorted(lines, reverse=True):
+        items = sorted(lines[yk], key=lambda c: c[0])
+        sides = {side(c) for c in items}
+        if "span" in sides:
+            flush()
+            out.append(" ".join(c[3].strip() for c in items))
+            continue
+        for sd in ("left", "right"):
+            text = " ".join(c[3].strip() for c in items if side(c) == sd)
+            if text:
+                (left if sd == "left" else right).append((yk, text))
+    flush()
+    return "\n".join(out), 2
+
+
+def link_targets(page: Any) -> list[str]:
+    """Hyperlink addresses on a page; a resume that shows 'LinkedIn' as a link text still gives its URL here."""
+    urls: list[str] = []
+    try:
+        for ref in page.get("/Annots") or []:
+            a = ref.get_object().get("/A")
+            uri = a.get_object().get("/URI") if a else None
+            if uri:
+                urls.append(str(uri))
+    except Exception:  # noqa: BLE001
+        pass
+    return urls
 
 
 class ResumeParser:
@@ -85,9 +174,18 @@ class ResumeParser:
 
         # Extract text from each page
         extracted_text_parts: list[str] = []
+        layout: dict[str, Any] = {"columns": 1, "images": 0, "links": []}
         for page_num, page in enumerate(pdf_reader.pages):
             try:
-                text = page.extract_text() or ""
+                try:
+                    layout["images"] += len(page.images)
+                except Exception:  # noqa: BLE001
+                    pass
+                layout["links"] += link_targets(page)
+                ordered, cols = read_columns(page, float(page.mediabox.width))
+                if cols > 1:
+                    layout["columns"] = cols
+                text = ordered if ordered else (page.extract_text() or "")
                 if text.strip():
                     extracted_text_parts.append(text)
             except Exception as exc:
@@ -113,6 +211,7 @@ class ResumeParser:
             "page_count": total_pages,
             "word_count": word_count,
             "character_count": character_count,
+            "layout": layout,
         }
 
         logger.info(
