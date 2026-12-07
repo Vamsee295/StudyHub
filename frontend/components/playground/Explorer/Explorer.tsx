@@ -3,6 +3,7 @@
 import React from "react";
 import type { TreeNode, ContextMenuTarget } from "@/types/playground";
 import FileTree from "./FileTree";
+import { ChevronsDownUp, ChevronsUpDown, ChevronDown, FilePlus2, Folder, FolderPlus } from "lucide-react";
 
 export interface ExplorerProps {
   projectName: string;
@@ -65,16 +66,18 @@ export default function Explorer({
             className="ide-explorer-icon-action"
             onClick={() => onNewFile()}
             title="New File"
+            aria-label="New File"
           >
-            +📄
+            <FilePlus2 className="size-3.5" />
           </button>
           <button
             type="button"
             className="ide-explorer-icon-action"
             onClick={() => onNewFolder()}
             title="New Folder"
+            aria-label="New Folder"
           >
-            +📁
+            <FolderPlus className="size-3.5" />
           </button>
           {onCollapseAll && (
             <button
@@ -82,8 +85,9 @@ export default function Explorer({
               className="ide-explorer-icon-action"
               onClick={onCollapseAll}
               title="Collapse All Folders"
+              aria-label="Collapse All Folders"
             >
-              ⊟
+              <ChevronsDownUp className="size-3.5" />
             </button>
           )}
           {onExpandAll && (
@@ -92,8 +96,9 @@ export default function Explorer({
               className="ide-explorer-icon-action"
               onClick={onExpandAll}
               title="Expand All Folders"
+              aria-label="Expand All Folders"
             >
-              ⊞
+              <ChevronsUpDown className="size-3.5" />
             </button>
           )}
         </div>
@@ -105,7 +110,8 @@ export default function Explorer({
         onContextMenu={onRootContextMenu}
         title={projectName}
       >
-        <span className="ide-explorer-project-icon">📁</span>
+        <ChevronDown className="size-3.5 text-[#80776d]" aria-hidden />
+        <Folder className="ide-explorer-project-icon size-4 fill-current" aria-hidden />
         <span className="ide-explorer-project-name">{projectName.toUpperCase()}</span>
       </div>
 
@@ -133,23 +139,6 @@ export default function Explorer({
         />
       </div>
 
-      {/* Bottom quick actions */}
-      <div className="ide-explorer-actions">
-        <button
-          className="ide-explorer-action-btn"
-          onClick={() => onNewFile()}
-          title="New File"
-        >
-          <span>+</span> New File
-        </button>
-        <button
-          className="ide-explorer-action-btn"
-          onClick={() => onNewFolder()}
-          title="New Folder"
-        >
-          <span>+</span> New Folder
-        </button>
-      </div>
     </div>
   );
 }

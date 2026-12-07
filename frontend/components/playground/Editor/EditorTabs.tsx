@@ -3,6 +3,7 @@
 import { pressable } from "@/lib/utils";
 import React from "react";
 import type { ProjectFile, EditorTab } from "@/types/playground";
+import { FileBadge } from "./FileBadge";
 
 interface EditorTabsProps {
   tabs: EditorTab[];
@@ -10,21 +11,6 @@ interface EditorTabsProps {
   activeFileId: string | null;
   onSelect: (fileId: string) => void;
   onClose: (fileId: string) => void;
-}
-
-function getFileIcon(name: string): string {
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  const icons: Record<string, string> = {
-    html: "🌐",
-    css: "🎨",
-    js: "📜",
-    ts: "📘",
-    json: "📋",
-    md: "📝",
-    svg: "🖼️",
-    txt: "📄",
-  };
-  return icons[ext] ?? "📄";
 }
 
 export default function EditorTabs({
@@ -56,10 +42,12 @@ export default function EditorTabs({
             {...pressable(() => onSelect(fileId))}
             title={file.path}
           >
-            <span className="ide-tab-icon">{getFileIcon(file.name)}</span>
+            <FileBadge name={file.name} />
             <span className="ide-tab-name">{file.name}</span>
             {isDirty && <span className="ide-tab-dirty" title="Unsaved changes">●</span>}
             <button
+              type="button"
+              aria-label={`Close ${file.name}`}
               className="ide-tab-close"
               onClick={(e) => {
                 e.stopPropagation();

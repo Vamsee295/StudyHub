@@ -2,7 +2,7 @@
 
 import { pressable } from "@/lib/utils";
 import React from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import type {
   ConsoleMessage,
   ProblemEntry,
@@ -43,7 +43,7 @@ const LEVEL_ICONS: Record<string, string> = {
 
 function StatusPill({ status }: { status: CodeExecResult["status"] }) {
   const map: Record<string, { label: string; cls: string }> = {
-    accepted: { label: "✓ Accepted", cls: "code-status-accepted" },
+    accepted: { label: "✓ Exited with code 0", cls: "code-status-accepted" },
     compile_error: { label: "✕ Compile Error", cls: "code-status-error" },
     runtime_error: { label: "✕ Runtime Error", cls: "code-status-error" },
     timeout: { label: "⏱ Time Limit Exceeded", cls: "code-status-timeout" },
@@ -118,18 +118,11 @@ export default function BottomPanel({
         <div className="ide-bottom-tabs-spacer" />
 
         {activeTab === "console" && (
-          <button className="ide-bottom-action" onClick={onClearConsole} title="Clear console">
-            🗑 Clear
+          <button className="ide-bottom-action" onClick={onClearConsole} title="Clear console" aria-label="Clear console">
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         )}
 
-        {activeTab === "output" && execResult && (
-          <div className="ide-bottom-output-meta">
-            <span>{execResult.executionTime}s</span>
-            <span>·</span>
-            <span>{execResult.memory}</span>
-          </div>
-        )}
 
         {onToggleCollapse && (
           <button
@@ -169,40 +162,23 @@ export default function BottomPanel({
 
               {execResult && !isRunning && (
                 <div className="ide-output-content">
-                  {/* Status header */}
+                  {execResult.compileError && <pre className="ide-output-pre ide-output-pre-error">{execResult.compileError}</pre>}
+                  {execResult.stdout && <pre className="ide-output-pre">{execResult.stdout}</pre>}
+                  {execResult.stderr && !execResult.compileError && <pre className="ide-output-pre ide-output-pre-error">{execResult.stderr}</pre>}
+                  {!execResult.stdout && !execResult.stderr && !execResult.compileError && (
+                    <div className="ide-output-none">No output produced.</div>
+                  )}
                   <div className="ide-output-status-row">
                     <StatusPill status={execResult.status} />
-                    <span className="ide-output-time">⏱ {execResult.executionTime}s</span>
-                    <span className="ide-output-mem">📦 {execResult.memory}</span>
+                    <span>·</span>
+                    <span>{Math.round(execResult.executionTime * 1000)} ms</span>
+                    {execResult.memory && (
+                      <>
+                        <span>·</span>
+                        <span>{execResult.memory}</span>
+                      </>
+                    )}
                   </div>
-
-                  {/* Compile error */}
-                  {execResult.compileError && (
-                    <div className="ide-output-section">
-                      <div className="ide-output-section-label error">Compile Error</div>
-                      <pre className="ide-output-pre ide-output-pre-error">{execResult.compileError}</pre>
-                    </div>
-                  )}
-
-                  {/* Stdout */}
-                  {execResult.stdout && (
-                    <div className="ide-output-section">
-                      <div className="ide-output-section-label">Standard Output</div>
-                      <pre className="ide-output-pre">{execResult.stdout}</pre>
-                    </div>
-                  )}
-
-                  {/* Stderr */}
-                  {execResult.stderr && !execResult.compileError && (
-                    <div className="ide-output-section">
-                      <div className="ide-output-section-label error">Standard Error / Traceback</div>
-                      <pre className="ide-output-pre ide-output-pre-error">{execResult.stderr}</pre>
-                    </div>
-                  )}
-
-                  {!execResult.stdout && !execResult.stderr && !execResult.compileError && (
-                    <div className="ide-console-empty">No output produced.</div>
-                  )}
                 </div>
               )}
             </div>

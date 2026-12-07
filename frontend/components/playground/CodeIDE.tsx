@@ -21,7 +21,9 @@ import React, {
   useMemo,
 } from "react";
 import Link from "next/link";
-import { Play, RotateCcw, ChevronLeft, FileCode2 } from "lucide-react";
+import { Play, RotateCcw, ChevronLeft, SquareTerminal, WrapText, Search, Map as MapIcon, Minus, Plus } from "lucide-react";
+import type { OnMount } from "@monaco-editor/react";
+import { useEditorPrefs } from "@/lib/prefs";
 import { getAuthToken } from "@/lib/api/client";
 
 import Explorer from "./Explorer/Explorer";
@@ -261,7 +263,9 @@ export default function CodeIDE() {
 
   // ── Resizable bottom panel ────────────────────────────────────────────────
   const [bottomHeight, setBottomHeight] = useState(220);
-  const [isBottomCollapsed, setIsBottomCollapsed] = useState(true);
+  const [isBottomCollapsed, setIsBottomCollapsed] = useState(false);
+  const [editorPrefs, setEditorPrefs] = useEditorPrefs();
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const dragRef = useRef<{ startY: number; startHeight: number } | null>(null);
 
   const handleDragStart = useCallback((e: React.MouseEvent) => {
@@ -680,6 +684,9 @@ export default function CodeIDE() {
     );
   }
 
+  const activeFile = files.find((f) => f.id === activeFileId) ?? null;
+  const anyDirty = tabs.some((t) => t.isDirty);
+
   return (
     <div className="code-ide-root">
 
@@ -690,9 +697,24 @@ export default function CodeIDE() {
             <ChevronLeft className="w-4 h-4" />
           </Link>
           <div className="code-ide-breadcrumb">
-            <FileCode2 className="w-4 h-4 text-accent" />
-            <span>Code Playground</span>
+            <span className="code-ide-title">Code Playground</span>
+            {project && (
+              <>
+                <span className="code-ide-crumb-sep">/</span>
+                <span className="code-ide-crumb">{project.name.toUpperCase()}</span>
+              </>
+            )}
+            {activeFile && (
+              <>
+                <span className="code-ide-crumb-sep">/</span>
+                <span className="code-ide-crumb code-ide-crumb-file">{activeFile.name}</span>
+              </>
+            )}
           </div>
+          <span className="code-ide-saved" aria-live="polite">
+            <span className={`code-ide-saved-dot ${anyDirty ? "dirty" : ""}`} />
+            {anyDirty ? "Saving…" : "Saved"}
+          </span>
         </div>
 
         <div className="code-ide-toolbar-center">
@@ -713,7 +735,7 @@ export default function CodeIDE() {
             onClick={() => setShowStdin((v) => !v)}
             title="Toggle stdin"
           >
-            <span style={{fontSize:'11px', fontFamily:'monospace', opacity:0.8}}>⌨</span>
+            <SquareTerminal className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Stdin</span>
           </button>
 
@@ -738,6 +760,7 @@ export default function CodeIDE() {
               <Play className="w-3.5 h-3.5 fill-current" />
             )}
             <span>{isRunning ? "Running…" : "Run Code"}</span>
+            <kbd className="code-ide-kbd">Ctrl ↵</kbd>
           </button>
         </div>
       </div>
@@ -776,18 +799,58 @@ export default function CodeIDE() {
 
         {/* CENTER: Monaco editor takes full remaining width */}
         <div className="code-ide-editor-col code-ide-editor-full">
-          <EditorTabs
-            tabs={tabs}
-            files={files}
-            activeFileId={activeFileId}
-            onSelect={selectFile}
-            onClose={closeTab}
-          />
+          <div className="code-ide-tabbar">
+            <EditorTabs
+              tabs={tabs}
+              files={files}
+              activeFileId={activeFileId}
+              onSelect={selectFile}
+              onClose={closeTab}
+            />
+            <div className="code-ide-editor-tools">
+              <button
+                type="button"
+                className={editorPrefs.wordWrap ? "active" : ""}
+                onClick={() => setEditorPrefs({ wordWrap: !editorPrefs.wordWrap })}
+                title="Toggle word wrap"
+                aria-pressed={editorPrefs.wordWrap}
+              >
+                <WrapText className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => { editorRef.current?.focus(); editorRef.current?.getAction("actions.find")?.run(); }}
+                disabled={!activeFile}
+                title="Find (Ctrl+F)"
+              >
+                <Search className="size-3.5" />
+              </button>
+              <span className="code-ide-font-size">
+                <button type="button" onClick={() => setEditorPrefs({ fontSize: Math.max(10, editorPrefs.fontSize - 1) })} title="Smaller text" aria-label="Smaller text">
+                  <Minus className="size-3" />
+                </button>
+                <span>{editorPrefs.fontSize}px</span>
+                <button type="button" onClick={() => setEditorPrefs({ fontSize: Math.min(24, editorPrefs.fontSize + 1) })} title="Larger text" aria-label="Larger text">
+                  <Plus className="size-3" />
+                </button>
+              </span>
+              <button
+                type="button"
+                className={editorPrefs.minimap ? "active" : ""}
+                onClick={() => setEditorPrefs({ minimap: !editorPrefs.minimap })}
+                title="Toggle minimap"
+                aria-pressed={editorPrefs.minimap}
+              >
+                <MapIcon className="size-3.5" />
+              </button>
+            </div>
+          </div>
           <div className="code-ide-monaco-area">
             <MonacoWorkspace
               files={files}
               activeFileId={activeFileId}
               onContentChange={handleContentChange}
+              onEditorMount={(ed) => { editorRef.current = ed; }}
             />
           </div>
         </div>

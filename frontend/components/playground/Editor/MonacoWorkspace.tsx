@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useMemo } from "react";
-import Editor from "@monaco-editor/react";
+import Editor, { type OnMount } from "@monaco-editor/react";
 import type { ProjectFile } from "@/types/playground";
 import { MONACO_THEME, defineMonacoTheme } from "@/lib/monacoTheme";
 import { editorFontCss, useEditorPrefs } from "@/lib/prefs";
@@ -10,12 +10,14 @@ interface MonacoWorkspaceProps {
   files: ProjectFile[];
   activeFileId: string | null;
   onContentChange: (fileId: string, content: string) => void;
+  onEditorMount?: OnMount;
 }
 
 export default function MonacoWorkspace({
   files,
   activeFileId,
   onContentChange,
+  onEditorMount,
 }: MonacoWorkspaceProps) {
   const [editorPrefs] = useEditorPrefs();
   const activeFile = useMemo(
@@ -59,6 +61,7 @@ export default function MonacoWorkspace({
         onChange={handleChange}
         theme={MONACO_THEME}
         beforeMount={defineMonacoTheme}
+        onMount={onEditorMount}
         options={{
           fontSize: editorPrefs.fontSize,
           fontFamily: editorFontCss(editorPrefs.fontFamily),

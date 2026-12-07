@@ -1989,3 +1989,150 @@
 
 
 
+
+/* ============================================================
+   Code Playground refresh (scoped to .code-ide-root)
+   ============================================================ */
+.ide-file-badge {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  min-width: 18px;
+}
+
+.code-ide-root .code-ide-toolbar {
+  height: 48px;
+  min-height: 48px;
+  background: #1b1916;
+  border-bottom-color: #2e2a25;
+}
+.code-ide-root .code-ide-breadcrumb { gap: 8px; font-weight: 400; }
+.code-ide-root .code-ide-title { font-size: 14px; font-weight: 600; color: #f5efe6; letter-spacing: -0.01em; }
+.code-ide-root .code-ide-crumb-sep { color: #5c554e; }
+.code-ide-root .code-ide-crumb { font-family: var(--font-mono, monospace); font-size: 12px; color: #a39a8f; }
+.code-ide-root .code-ide-crumb-file { color: #e2dbd0; font-weight: 500; }
+.code-ide-root .code-ide-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #24211d;
+  border: 1px solid #35302a;
+  font-size: 11px;
+  color: #a39a8f;
+  white-space: nowrap;
+}
+.code-ide-root .code-ide-saved-dot { width: 6px; height: 6px; border-radius: 999px; background: #3f9a8f; }
+.code-ide-root .code-ide-saved-dot.dirty { background: #e3a72f; }
+.code-ide-root .code-ide-lang-select { background: #24211d; border-color: #35302a; min-width: 180px; }
+.code-ide-root .code-ide-btn-ghost { background: #24211d; border-color: #35302a; color: #d6cec3; }
+.code-ide-root .code-ide-btn-ghost.active { border-color: #c8603a; }
+.code-ide-root .code-ide-run-btn:hover:not(:disabled) { transform: none; box-shadow: none; }
+.code-ide-root .code-ide-kbd {
+  margin-left: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.22);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(245, 239, 230, 0.9);
+}
+
+/* explorer */
+.code-ide-root .code-ide-sidebar { width: 240px; max-width: 320px; background: #191714; border-right-color: #2e2a25; }
+.code-ide-root .ide-explorer-header { height: 36px; padding: 0 10px 0 14px; border-bottom: 1px solid #2e2a25; }
+.code-ide-root .ide-explorer-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #a39a8f; }
+.code-ide-root .ide-explorer-icon-action { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; color: #a39a8f; }
+.code-ide-root .ide-explorer-project-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 6px; }
+.code-ide-root .ide-explorer-project-icon { color: #c8603a; font-size: inherit; }
+.code-ide-root .ide-explorer-project-name { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #d6cec3; }
+.code-ide-root .ide-tree-item { margin: 0; border-radius: 0; min-height: 30px; gap: 8px; border-left: 2px solid transparent; }
+.code-ide-root .ide-tree-item:hover { background: #24211d; }
+.code-ide-root .ide-tree-file-active { background: #2b2723 !important; border-left-color: #c8603a; }
+.code-ide-root .ide-tree-name { font-size: 13px; color: #a39a8f; }
+.code-ide-root .ide-tree-file-active .ide-tree-name,
+.code-ide-root .ide-tree-folder .ide-tree-name { color: #e2dbd0; }
+.code-ide-root .ide-tree-icon { color: #80776d; display: inline-flex; }
+.code-ide-root .ide-tree-arrow { display: inline-flex; width: 14px; }
+
+/* editor tab bar + tools */
+.code-ide-root .code-ide-tabbar {
+  display: flex;
+  align-items: stretch;
+  height: 36px;
+  background: #1b1916;
+  border-bottom: 1px solid #2e2a25;
+  flex-shrink: 0;
+}
+.code-ide-root .code-ide-tabbar .ide-tabs,
+.code-ide-root .code-ide-tabbar .ide-tabs-empty { flex: 1; min-width: 0; background: transparent; border-bottom: none; height: 100%; }
+.code-ide-root .ide-tab {
+  height: 36px;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  max-width: 200px;
+  border-right-color: #2e2a25;
+  border-bottom: none;
+  border-top: 2px solid transparent;
+}
+.code-ide-root .ide-tab:hover { background: #211e1b; }
+.code-ide-root .ide-tab-active { background: #151311; border-bottom: none; border-top-color: #c8603a; }
+.code-ide-root .ide-tab-name { font-size: 12px; font-weight: 500; color: #a39a8f; }
+.code-ide-root .ide-tab-active .ide-tab-name { color: #f5efe6; }
+.code-ide-root .ide-tab-dirty { color: #c8603a; font-size: 10px; }
+.code-ide-root .code-ide-editor-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  color: #a39a8f;
+  flex-shrink: 0;
+}
+.code-ide-root .code-ide-editor-tools button {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+.code-ide-root .code-ide-editor-tools button:hover:not(:disabled) { background: #2b2723; color: #f5efe6; }
+.code-ide-root .code-ide-editor-tools button:disabled { opacity: 0.4; cursor: default; }
+.code-ide-root .code-ide-editor-tools button.active { color: #e07a52; }
+.code-ide-root .code-ide-font-size { display: flex; align-items: center; font-family: var(--font-mono, monospace); font-size: 11px; }
+.code-ide-root .code-ide-font-size > span { min-width: 34px; text-align: center; }
+
+/* bottom panel */
+.code-ide-root .code-ide-bottom-area { border-top-color: #2e2a25; background: #171513; }
+.code-ide-root .ide-bottom-tabs { height: 36px; padding: 0 10px 0 6px; gap: 10px; background: #1b1916; border-bottom-color: #2e2a25; }
+.code-ide-root .ide-bottom-tab { height: 100%; padding: 0 8px; letter-spacing: 0.08em; color: #a39a8f; }
+.code-ide-root .ide-bottom-tab.active { color: #f5efe6; border-bottom-color: #c8603a; }
+.code-ide-root .ide-bottom-badge { background: #2b2723; color: #d6cec3; }
+.code-ide-root .ide-bottom-action { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 4px; color: #a39a8f; }
+.code-ide-root .ide-bottom-action:hover { background: #2b2723; color: #f5efe6; }
+.code-ide-root .ide-output-content { padding: 14px 18px; }
+.code-ide-root .ide-output-pre { font-family: var(--font-mono, monospace); font-size: 13px; line-height: 1.7; }
+.code-ide-root .ide-output-pre + .ide-output-pre { margin-top: 8px; }
+.code-ide-root .ide-output-none { color: #80776d; font-size: 12px; font-style: italic; }
+.code-ide-root .ide-output-status-row {
+  margin-top: 14px;
+  padding: 10px 0 0;
+  border-top: 1px solid #2b2723;
+  border-bottom: none;
+  background: none;
+  gap: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: #80776d;
+}
+.code-ide-root .code-status-pill { padding: 0; background: none; border: none; font-size: 12px; font-weight: 600; }
+.code-ide-root .code-status-accepted { color: #4fb3a6; }

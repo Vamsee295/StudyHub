@@ -3,35 +3,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import type { TreeNode, ContextMenuTarget } from "@/types/playground";
 import { useLongPress } from "./useLongPress";
-
-// ── File icons ─────────────────────────────────────────────────────────────────
-
-function getFileIcon(name: string): string {
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  const icons: Record<string, string> = {
-    html: "🌐",
-    htm: "🌐",
-    css: "🎨",
-    js: "📜",
-    mjs: "📜",
-    cjs: "📜",
-    jsx: "⚛️",
-    ts: "📘",
-    tsx: "📘",
-    json: "📋",
-    md: "📝",
-    markdown: "📝",
-    xml: "📄",
-    svg: "🖼️",
-    png: "🖼️",
-    jpg: "🖼️",
-    jpeg: "🖼️",
-    gif: "🖼️",
-    webp: "🖼️",
-    txt: "📄",
-  };
-  return icons[ext] ?? "📄";
-}
+import { ChevronRight, Folder, FolderOpen } from "lucide-react";
+import { FileBadge } from "../Editor/FileBadge";
 
 // ── Single tree item ───────────────────────────────────────────────────────────
 
@@ -228,9 +201,9 @@ function TreeItem({
               onToggleFolder(node.folder.path);
             }}
           >
-            {isOpen ? "▾" : "▸"}
+            <ChevronRight className={`size-3.5 transition-transform ${isOpen ? "rotate-90" : ""}`} />
           </span>
-          <span className="ide-tree-icon">{isOpen ? "📂" : "📁"}</span>
+          <span className="ide-tree-icon">{isOpen ? <FolderOpen className="size-4" /> : <Folder className="size-4" />}</span>
 
           {isRenaming ? (
             <input
@@ -318,7 +291,7 @@ function TreeItem({
       {...longPress}
       title={node.file.path}
     >
-      <span className="ide-tree-icon">{getFileIcon(node.file.name)}</span>
+      <FileBadge name={node.file.name} />
 
       {isRenaming ? (
         <input
