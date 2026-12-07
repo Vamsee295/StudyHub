@@ -8,6 +8,15 @@
         "value": "cubic-bezier(0.2, 1.25, 0.4, 1)",
         "createdAt": "2026-10-30T19:00:33.909Z",
         "reason": "user asked for the reference site's exact text animations (itsflxkzy.com .rv reveal uses this curve)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/practice/ProblemWorkspace.tsx"
+        ],
+        "createdAt": "2026-12-07T17:17:26.513Z",
+        "reason": "assistant: example blocks' left border (accent on first) comes from the user-supplied Daily Question HTML/design spec"
       }
     ]
   }

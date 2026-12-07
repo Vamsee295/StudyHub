@@ -1,7 +1,7 @@
 "use client";
 
 import { editorFontCss, useEditorPrefs } from "@/lib/prefs";
-import { useState, useCallback, useEffect, type ReactNode } from "react";
+import { useState, useCallback, useEffect, useRef, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -23,7 +23,6 @@ import { logSubmission } from "@/lib/problems/submissions";
 import { executeCode, explainError } from "@/lib/execution/executionClient";
 import { MONACO_THEME, defineMonacoTheme } from "@/lib/monacoTheme";
 import { Badge } from "@/components/ui/Badge";
-import { buttonClass } from "@/components/ui/Button";
 import type { ExecutionResult, TestCaseResult } from "@/lib/execution/executionTypes";
 import { errorMessage } from "@/lib/utils";
 
@@ -41,8 +40,28 @@ function readDraft(key?: string): Draft | null {
 
 const chipCls = (on: boolean) =>
   clsx(
-    "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium transition-colors",
-    on ? "bg-ink text-paper" : "bg-paper-2 text-body hover:text-ink"
+    "inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[12px] font-medium transition-colors",
+    on ? "border-ink bg-ink text-paper" : "border-hair bg-card text-body hover:border-ink/30 hover:text-ink"
+  );
+
+// statement text with `code` spans shown as inline code chips
+function withCode(text: string) {
+  return text.split(/(`[^`\n]+`)/).map((part, i) =>
+    part.length > 2 && part.startsWith("`") && part.endsWith("`") ? (
+      <code key={i} className="rounded-[4px] border border-hair bg-paper-2/70 px-1 py-px font-mono text-[0.88em] text-ink">{part.slice(1, -1)}</code>
+    ) : (
+      part
+    )
+  );
+}
+
+// small uppercase section label (EXAMPLE 1, CONSTRAINTS, INPUT…)
+const LABEL = "font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-mute";
+// tab strip: beige track, active tab as a card pill
+const tabCls = (on: boolean) =>
+  clsx(
+    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 py-1 text-[13px] font-medium transition-colors",
+    on ? "bg-card text-ink shadow-sm" : "text-mute hover:text-ink"
   );
 
 // ─── Status helpers ───────────────────────────────────────────────────────────
@@ -201,10 +220,10 @@ function TestCaseDetail({ tc }: { tc: TestCaseResult }) {
     <div className="space-y-3 text-xs font-mono">
       {/* Input */}
       <div>
-        <div className="text-[10px] font-semibold uppercase text-mute mb-1 tracking-wider">
+        <div className={clsx(LABEL, "mb-1.5")}>
           Input
         </div>
-        <div className="bg-paper-2 border-[1.5px] border-hair rounded-lg p-3 space-y-1 text-ink">
+        <div className="rounded-[6px] border border-hair bg-paper-2/70 px-3 py-2.5 space-y-1 text-ink">
           {Object.entries(tc.input).map(([key, val]) => (
             <div key={key}>
               <span className="text-body font-semibold">{key} = </span>
@@ -217,15 +236,15 @@ function TestCaseDetail({ tc }: { tc: TestCaseResult }) {
       {/* Expected vs Actual */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <div className="text-[10px] font-semibold uppercase text-mute mb-1 tracking-wider">
+          <div className={clsx(LABEL, "mb-1.5")}>
             Expected Output
           </div>
-          <div className="bg-paper-2 border-[1.5px] border-hair rounded-lg p-3 text-ink">
+          <div className="rounded-[6px] border border-hair bg-paper-2/70 px-3 py-2.5 text-ink">
             {JSON.stringify(tc.expectedOutput)}
           </div>
         </div>
         <div>
-          <div className="text-[10px] font-semibold uppercase text-mute mb-1 tracking-wider flex items-center justify-between">
+          <div className={clsx(LABEL, "mb-1.5 flex items-center justify-between")}>
             <span>Your Output</span>
             {tc.runtimeMs !== undefined && (
               <span className="normal-case text-mute">{tc.runtimeMs}ms</span>
@@ -316,6 +335,28 @@ export function ProblemWorkspace({
   const [latestSubmission, setLatestSubmission] = useState<string | null>(null);
   const [status, setStatus] = useState(() => problemStorage.getStatus(problemId));
   const [consoleTab, setConsoleTab] = useState<"testCases" | "testResult" | "custom" | "stdout">("testCases");
+  // console height, dragged from the handle between the editor and the console
+  const rightRef = useRef<HTMLDivElement>(null);
+  const [consoleH, setConsoleH] = useState(288);
+  const clampConsole = (h: number) => {
+    const max = (rightRef.current?.clientHeight ?? 700) - 180;
+    return Math.round(Math.min(Math.max(h, 110), Math.max(max, 110)));
+  };
+  const startResize = (e: ReactPointerEvent) => {
+    e.preventDefault();
+    const bottom = rightRef.current?.getBoundingClientRect().bottom ?? 0;
+    const move = (ev: PointerEvent) => setConsoleH(clampConsole(bottom - ev.clientY - 6));
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+    document.body.style.cursor = "row-resize";
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
   const [selectedCase, setSelectedCase] = useState(0);
 
   const getInitialCode = useCallback(() => {
@@ -584,12 +625,13 @@ export function ProblemWorkspace({
       )}
 
       {/* Main Canvas */}
-      <div className="flex-1 w-full px-2 sm:px-4 py-3 sm:py-4 overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 h-full">
+      <div className="w-full flex-1 overflow-hidden p-2 sm:p-4">
+        <div className="grid h-full grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
 
           {/* LEFT: Problem Spec */}
-          <section className="flex h-full flex-col overflow-hidden rounded-2xl border-[1.5px] border-hair bg-card lg:col-span-5">
-            <div role="tablist" aria-label="Problem panel" className="flex shrink-0 gap-1 border-b-[1.5px] border-hair bg-paper-2 px-2 pt-1.5">
+          <section className="flex h-full flex-col overflow-hidden rounded-[10px] border border-hair bg-card shadow-sm lg:col-span-5">
+            <div className="shrink-0 border-b border-hair p-2">
+            <div role="tablist" aria-label="Problem panel" className="flex w-fit gap-0.5 rounded-[8px] bg-paper-2/60 p-1">
               {(
                 [
                   ["description", "Description", FileText],
@@ -603,14 +645,12 @@ export function ProblemWorkspace({
                   role="tab"
                   aria-selected={leftTab === id}
                   onClick={() => setLeftTab(id)}
-                  className={clsx(
-                    "label-cond -mb-[1.5px] inline-flex items-center gap-1.5 rounded-t-lg border-[1.5px] px-3 py-1.5 text-[14px]",
-                    leftTab === id ? "border-hair border-b-card bg-card text-ink" : "border-transparent text-body hover:text-ink"
-                  )}
+                  className={tabCls(leftTab === id)}
                 >
                   <Icon className="size-3.5" /> {label}
                 </button>
               ))}
+            </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
             {leftTab === "submissions" && (
@@ -620,13 +660,13 @@ export function ProblemWorkspace({
             {leftTab === "description" && (
             <div className="space-y-6">
             <header className="flex flex-col gap-3">
-              <h1 className="text-[22px] font-semibold leading-snug text-ink md:text-[24px]">{problem.title}</h1>
+              <h1 className="text-[22px] font-semibold leading-snug tracking-tight text-ink md:text-[24px]">{problem.title}</h1>
               {/* LeetCode-style chip row: difficulty, then toggles for topics, companies and the hint */}
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={clsx(
-                    "rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
-                    problem.difficulty === "Easy" ? "bg-note/15 text-note" : problem.difficulty === "Medium" ? "bg-gold/25 text-warning" : "bg-accent/15 text-accent-ink"
+                    "rounded-[6px] border px-2 py-0.5 text-[12px] font-semibold",
+                    problem.difficulty === "Easy" ? "border-note/30 bg-note/10 text-note" : problem.difficulty === "Medium" ? "border-gold/50 bg-gold/15 text-warning" : "border-accent/30 bg-accent/10 text-accent-ink"
                   )}
                 >
                   {problem.difficulty}
@@ -696,9 +736,9 @@ export function ProblemWorkspace({
             </header>
 
             {/* Problem Body */}
-            <article className="space-y-5 text-[16px] leading-relaxed">
+            <article className="space-y-5 text-[15px] leading-relaxed text-body">
               {problem.description?.map((p, idx) => (
-                <p key={idx} className="whitespace-pre-wrap">{p}</p>
+                <p key={idx} className="whitespace-pre-wrap">{withCode(p)}</p>
               ))}
               {problem.source && (
                 <p className="text-[13px] text-mute">
@@ -709,7 +749,7 @@ export function ProblemWorkspace({
               )}
 
               {problem.objective && (
-                <div className="space-y-1.5 rounded-xl border-[1.5px] border-hair bg-paper-2 p-4">
+                <div className="space-y-1.5 rounded-[6px] border border-hair bg-paper-2/60 p-4">
                   <p className="eyebrow flex items-center gap-1.5">
                     <Target className="size-3.5" /> Goal
                   </p>
@@ -723,8 +763,8 @@ export function ProblemWorkspace({
                 <div className="space-y-5 pt-1">
                   {problem.visibleTests.map((tc, i) => (
                     <div key={tc.id}>
-                      <p className="mb-2 text-[15px] font-semibold text-ink">Example {i + 1}:</p>
-                      <div className="space-y-1.5 border-l-2 border-hair pl-4 font-mono text-[13px] leading-relaxed">
+                      <p className={clsx(LABEL, "mb-2")}>Example {i + 1}</p>
+                      <div className={clsx("space-y-1.5 rounded-r-[6px] border-l-2 bg-paper-2/60 px-4 py-3 font-mono text-[13px] leading-relaxed", i === 0 ? "border-accent" : "border-hair")}>
                         <p>
                           <span className="font-sans font-semibold text-ink">Input: </span>
                           <span className="text-body">{Object.entries(tc.input).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join(", ")}</span>
@@ -747,8 +787,8 @@ export function ProblemWorkspace({
 
               {problem.constraints && problem.constraints.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <p className="text-[15px] font-semibold text-ink">Constraints:</p>
-                  <ul className="space-y-1 font-mono text-xs text-body list-disc pl-5">
+                  <p className={LABEL}>Constraints</p>
+                  <ul className="list-disc space-y-1 pl-5 font-mono text-[12.5px] text-body marker:text-mute">
                     {problem.constraints.map((c, idx) => (
                       <li key={idx}><code className="text-ink">{c}</code></li>
                     ))}
@@ -761,7 +801,7 @@ export function ProblemWorkspace({
 
               {problem.edgeCases && problem.edgeCases.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  <p className="text-[15px] font-semibold text-ink">Edge cases to consider:</p>
+                  <p className={LABEL}>Edge cases to consider</p>
                   <ul className="list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-body">
                     {problem.edgeCases.map((e, idx) => (
                       <li key={idx}>{e}</li>
@@ -771,8 +811,8 @@ export function ProblemWorkspace({
               )}
 
               {related.length > 0 && (
-                <div className="space-y-2 border-t-[1.5px] border-hair pt-4">
-                  <p className="text-[15px] font-semibold text-ink">Practise the same idea:</p>
+                <div className="space-y-2 border-t border-hair pt-4">
+                  <p className={LABEL}>Practise the same idea</p>
                   <ul className="flex flex-col">
                     {related.map((q) => {
                       const st = problemStorage.getStatus(q.id);
@@ -800,16 +840,17 @@ export function ProblemWorkspace({
           </section>
 
           {/* RIGHT: Monaco + Console */}
-          <section className="brut flex h-full flex-col overflow-hidden rounded-2xl bg-card lg:col-span-7">
+          <section ref={rightRef} className="flex h-full min-h-[560px] flex-col lg:col-span-7 lg:min-h-0">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-hair bg-card shadow-sm">
 
             {/* Editor Toolbar */}
-            <div className="h-14 px-3 bg-paper-2 border-b-[1.5px] border-hair flex items-center justify-between gap-4 select-none shrink-0">
+            <div className="flex h-12 shrink-0 select-none items-center justify-between gap-4 border-b border-hair bg-card px-2.5">
               <div className="relative">
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
                   aria-label="Language"
-                  className="h-9 cursor-pointer appearance-none rounded-xl border-2 border-hair bg-card pl-3 pr-8 font-mono text-[12px] focus:border-accent"
+                  className="h-8 cursor-pointer appearance-none rounded-[6px] border border-hair bg-paper-2/60 pl-3 pr-8 font-mono text-[12px] text-ink hover:border-ink/30 focus:border-accent"
                 >
                   <option value="java">Java (OpenJDK 21)</option>
                   <option value="python">Python 3.12</option>
@@ -820,30 +861,33 @@ export function ProblemWorkspace({
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setCode(getInitialCode())}
-                  className={buttonClass("ghost", "sm")}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] px-2.5 text-[13px] font-medium text-mute transition-colors hover:bg-paper-2 hover:text-ink"
                   title="Reset to starter code"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Reset</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleRun}
                   disabled={isExecuting}
-                  className={buttonClass("secondary", "sm")}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-hair bg-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-ink/30 hover:bg-paper-2/60 disabled:opacity-50"
                 >
                   {isRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="size-3.5" />}
                   <span>{isRunning ? "Running…" : "Run"}</span>
-                  <kbd className="ml-1 hidden font-mono text-[10px] normal-case opacity-60 md:inline">⌘↵</kbd>
+                  <kbd className="ml-1 hidden rounded-[4px] border border-hair bg-paper-2/70 px-1 font-mono text-[10px] text-mute md:inline">Ctrl ↵</kbd>
                 </button>
                 <button
+                  type="button"
                   onClick={handleSubmit}
                   disabled={isExecuting}
-                  className={buttonClass("primary", "sm")}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-ink px-3 text-[13px] font-medium text-paper transition-colors hover:bg-ink/85 disabled:opacity-50"
                 >
-                  {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
+                  {isSubmitting ? <Loader2 className="size-3.5 animate-spin text-accent" /> : <UploadCloud className="size-3.5 text-accent" />}
                   <span>{isSubmitting ? "Submitting…" : "Submit"}</span>
-                  <kbd className="ml-1 hidden font-mono text-[10px] normal-case opacity-60 md:inline">⌘⇧↵</kbd>
+                  <kbd className="ml-1 hidden font-mono text-[10px] opacity-60 xl:inline">Ctrl ⇧ ↵</kbd>
                 </button>
               </div>
             </div>
@@ -874,16 +918,37 @@ export function ProblemWorkspace({
                   scrollBeyondLastLine: false,
                   smoothScrolling: true,
                   cursorBlinking: "smooth",
+                  automaticLayout: true,
                 }}
               />
             </div>
+            </div>
+
+            {/* drag to resize the console */}
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize console"
+              aria-valuenow={consoleH}
+              tabIndex={0}
+              onPointerDown={startResize}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setConsoleH((h) => clampConsole(h + (e.key === "ArrowUp" ? 24 : -24)));
+                }
+              }}
+              className="group flex h-3 shrink-0 cursor-row-resize touch-none items-center justify-center outline-none"
+            >
+              <span className="h-1 w-10 rounded-full bg-hair transition-colors group-hover:bg-mute group-focus-visible:bg-accent" />
+            </div>
 
             {/* Execution Console */}
-            <div className="h-72 flex flex-col bg-card shrink-0 border-t border-hair">
+            <div style={{ height: consoleH }} className="flex shrink-0 flex-col overflow-hidden rounded-[10px] border border-hair bg-card shadow-sm">
 
               {/* Console Tabs */}
-              <div className="h-11 px-3 bg-paper-2 border-b-[1.5px] border-hair flex items-center justify-between shrink-0 overflow-x-auto scrollbar-none">
-                <div className="flex items-center gap-0.5 h-full">
+              <div className="scrollbar-none flex shrink-0 items-center justify-between gap-2 overflow-x-auto border-b border-hair p-2">
+                <div className="flex items-center gap-0.5 rounded-[8px] bg-paper-2/60 p-1">
                   {(["testCases", "testResult", "custom", "stdout"] as const).map((tab) => {
                     const labels = { testCases: "Test cases", testResult: "Result", custom: "Custom input", stdout: "Output" };
                     const icons = {
@@ -899,11 +964,9 @@ export function ProblemWorkspace({
                     return (
                       <button
                         key={tab}
+                        type="button"
                         onClick={() => setConsoleTab(tab)}
-                        className={clsx(
-                          "label-cond flex h-full items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors",
-                          consoleTab === tab ? "border-accent bg-card text-ink" : "border-transparent text-body hover:text-ink"
-                        )}
+                        className={tabCls(consoleTab === tab)}
                       >
                         {icons[tab]}
                         {labels[tab]}
@@ -956,10 +1019,10 @@ export function ProblemWorkspace({
                             key={tc.id}
                             onClick={() => { setSelectedCase(i); }}
                             className={clsx(
-                              "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors",
+                              "flex items-center gap-1.5 rounded-[6px] border px-3 py-1 text-[12.5px] font-medium transition-colors",
                               selectedCase === i
-                                ? "bg-paper-2 border-ink/25 text-ink"
-                                : "border-transparent text-body hover:bg-paper-2 hover:text-ink"
+                                ? "border-ink/25 bg-paper-2/70 text-ink"
+                                : "border-hair text-mute hover:border-ink/25 hover:text-ink"
                             )}
                           >
                             Case {i + 1}
@@ -975,8 +1038,8 @@ export function ProblemWorkspace({
                     ) : selectedTestCase ? (
                       <div className="font-mono text-xs space-y-3">
                         <div>
-                          <div className="text-[10px] font-semibold uppercase text-mute mb-1 tracking-wider">Input</div>
-                          <div className="bg-paper-2 border-[1.5px] border-hair rounded-lg p-3 space-y-1 text-ink">
+                          <div className={clsx(LABEL, "mb-1.5")}>Input</div>
+                          <div className="rounded-[6px] border border-hair bg-paper-2/70 px-3 py-2.5 space-y-1 text-ink">
                             {Object.entries(selectedTestCase.input).map(([key, val]) => (
                               <div key={key}>
                                 <span className="text-body font-semibold">{key} = </span>
@@ -986,8 +1049,8 @@ export function ProblemWorkspace({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] font-semibold uppercase text-mute mb-1 tracking-wider">Expected Output</div>
-                          <div className="bg-paper-2 border-[1.5px] border-hair rounded-lg p-3 text-ink">
+                          <div className={clsx(LABEL, "mb-1.5")}>Expected Output</div>
+                          <div className="rounded-[6px] border border-hair bg-paper-2/70 px-3 py-2.5 text-ink">
                             {JSON.stringify(selectedTestCase.expectedOutput)}
                           </div>
                         </div>
@@ -1028,7 +1091,7 @@ export function ProblemWorkspace({
                                   key={tr.id}
                                   onClick={() => { setSelectedCase(i); setConsoleTab("testCases"); }}
                                   className={clsx(
-                                    "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors",
+                                    "flex items-center gap-1.5 rounded-[6px] border px-3 py-1 text-[12.5px] font-medium transition-colors",
                                     tr.status === "passed"
                                       ? "bg-success-soft border-success-line text-note"
                                       : tr.status === "runtime_error" || tr.status === "time_limit"
@@ -1047,8 +1110,8 @@ export function ProblemWorkspace({
                               const failedCase = execResult.testResults.find(r => r.status !== "passed");
                               return failedCase ? (
                                 <div className="pt-1">
-                                  <div className="text-[11px] font-semibold uppercase text-mute tracking-wider mb-2">
-                                    First Failing Test Case
+                                  <div className={clsx(LABEL, "mb-2")}>
+                                    First failing test case
                                   </div>
                                   <TestCaseDetail tc={failedCase} />
                                 </div>
