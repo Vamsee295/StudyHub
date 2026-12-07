@@ -25,7 +25,9 @@ import { buttonClass } from "@/components/ui/Button";
 import type { ExecutionResult, TestCaseResult } from "@/lib/execution/executionTypes";
 import { errorMessage } from "@/lib/utils";
 
-function readDraft(key?: string): { language: string; code: string } | null {
+/** A saved draft: the language last used and its code, plus the code written in every other language. */
+type Draft = { language: string; code: string; byLang?: Record<string, string> };
+function readDraft(key?: string): Draft | null {
   if (!key || typeof window === "undefined") return null;
   try {
     const d = JSON.parse(localStorage.getItem(key) || "null");
@@ -320,6 +322,8 @@ export function ProblemWorkspace({
   }, [problem, language]);
 
   const [code, setCode] = useState(() => draft?.code ?? getInitialCode());
+  // code per language, so switching Java → Python → Java brings your Java back instead of starter code
+  const [byLang, setByLang] = useState<Record<string, string>>(() => (draft ? { ...draft.byLang, [draft.language]: draft.code } : {}));
 
   // Execution state
   const [isRunning, setIsRunning] = useState(false);
@@ -344,8 +348,12 @@ export function ProblemWorkspace({
   // a restored draft counts as already loaded, so it isn't replaced by starter code
   const [loadedKey, setLoadedKey] = useState<string | null>(draft && problem ? `${problem.id}|${draft.language}` : null);
   if (problem && editorKey !== loadedKey) {
+    // keep what was written in the language we're leaving, then restore this language's code if there is any
+    const [prevProblem, prevLang] = loadedKey?.split("|") ?? [];
+    const kept = prevProblem === problem.id && prevLang ? { ...byLang, [prevLang]: code } : byLang;
+    setByLang(kept);
     setLoadedKey(editorKey);
-    setCode(problem.starterCode?.[language] || generateStarterCode(problem.functionSignature, language));
+    setCode(kept[language] ?? (problem.starterCode?.[language] || generateStarterCode(problem.functionSignature, language)));
     setExecResult(null);
     setExecError(null);
     setHasRun(false);
@@ -493,17 +501,18 @@ export function ProblemWorkspace({
     if (!draftKey) return;
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(draftKey, JSON.stringify({ language, code }));
+        localStorage.setItem(draftKey, JSON.stringify({ language, code, byLang: { ...byLang, [language]: code } } satisfies Draft));
       } catch {
         /* storage full or blocked */
       }
     }, 400);
     return () => clearTimeout(t);
-  }, [draftKey, language, code]);
+  }, [draftKey, language, code, byLang]);
 
   /** Puts a past submission's code back in the editor, switching language without loading starter code. */
   const loadCode = (c: string, lang: string) => {
     if (!problem) return;
+    setByLang((b) => ({ ...b, [language]: code })); // don't lose what's in the editor now
     setLanguage(lang);
     setLoadedKey(`${problem.id}|${lang}`);
     setCode(c);
@@ -708,6 +717,12 @@ export function ProblemWorkspace({
                           <span className="font-sans font-semibold text-ink">Output: </span>
                           <span className="text-body">{JSON.stringify(tc.expectedOutput)}</span>
                         </p>
+                        {problem.exampleNotes?.[i] && (
+                          <p className="font-sans text-[14px] leading-relaxed">
+                            <span className="font-semibold text-ink">Explanation: </span>
+                            <span className="text-body">{problem.exampleNotes[i]}</span>
+                          </p>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -720,6 +735,20 @@ export function ProblemWorkspace({
                   <ul className="space-y-1 font-mono text-xs text-body list-disc pl-5">
                     {problem.constraints.map((c, idx) => (
                       <li key={idx}><code className="text-ink">{c}</code></li>
+                    ))}
+                  </ul>
+                  {problem.constraintsFrom === "tests" && (
+                    <p className="text-[12px] text-mute">Ranges taken from the tests this problem is graded on.</p>
+                  )}
+                </div>
+              )}
+
+              {problem.edgeCases && problem.edgeCases.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <p className="text-[15px] font-semibold text-ink">Edge cases to consider:</p>
+                  <ul className="list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-body">
+                    {problem.edgeCases.map((e, idx) => (
+                      <li key={idx}>{e}</li>
                     ))}
                   </ul>
                 </div>

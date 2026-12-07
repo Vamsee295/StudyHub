@@ -11,6 +11,7 @@ import { InterviewDemand } from "@/components/learn/InterviewDemand";
 import { PageHeader, Section, Progress } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { learnService, LearningSubject } from "@/lib/services/learnService";
+import { lastReadLesson } from "@/lib/learn/progress";
 
 const tabs = ["All subjects", "Technical", "Placement", "Core CS", "Aptitude"];
 const categoryIcon = (c: string) => (c === "Core CS" ? Terminal : c === "Technical" ? Code : c === "Placement" ? Briefcase : BookOpen);
@@ -39,7 +40,11 @@ export default function LearnPage() {
   };
 
   const shown = activeTab === "All subjects" ? subjects : subjects.filter((s) => s.category === activeTab);
-  const current = subjects.find((s) => s.progress_percentage > 0 && s.progress_percentage < 100);
+  // same "where you left off" as the dashboard: the course of the lesson read last, else the first course with progress
+  const [last] = useState(lastReadLesson);
+  const current =
+    subjects.find((s) => s.slug === last?.courseSlug) ?? subjects.find((s) => s.progress_percentage > 0 && s.progress_percentage < 100);
+  const resumeHref = current && current.slug === last?.courseSlug ? `/learn/${current.slug}/${last.lessonSlug}` : `/learn/${current?.slug}`;
 
   return (
     <>
@@ -54,7 +59,7 @@ export default function LearnPage() {
 
       <div className="mb-12 grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {current ? (
-          <Link href={`/learn/${current.slug}`} className="brut brut-hover no-press group flex flex-col rounded-2xl bg-card p-6 md:p-8">
+          <Link href={resumeHref} className="brut brut-hover no-press group flex flex-col rounded-2xl bg-card p-6 md:p-8">
             <p className="eyebrow mb-3">
               Continue · {current.completed_topics} of {current.total_topics} topics
             </p>

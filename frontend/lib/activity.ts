@@ -6,6 +6,7 @@
 // Used by the heatmap on Profile → Progress and the streak on the Practice page.
 import { ALL_COURSES } from "@/lib/data/courses";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { recordFor } from "@/lib/learn/progress";
 import { problemStorage } from "@/lib/problems/problemStorage";
 import { getSubmissions } from "@/lib/problems/submissions";
 import { dateKey, dayNumber, getDailyCodeHistory, keyFromDayNumber } from "@/lib/learn/dailyCode";
@@ -29,7 +30,7 @@ export function activityByDay(): ActivityMap {
   for (const c of ALL_COURSES)
     for (const mod of c.modules)
       for (const l of mod.lessons) {
-        const p = store[l.id] ?? store[l.slug];
+        const p = recordFor(store, l); // every key the lesson was saved under, legacy ids included
         if (p?.status === "completed" && p.updatedAt) day(m, dateKey(new Date(p.updatedAt))).lessons++;
       }
 

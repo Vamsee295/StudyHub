@@ -61,12 +61,8 @@ export default function OnboardingPage() {
   }
 
   const handleNext = () => {
-    if (currentStep < 4) {
-      setCurrentStep(currentStep + 1);
-      onboardingService.saveDraft(profile);
-    } else if (currentStep === 4) {
-      setCurrentStep(5); // Show completion overlay
-    }
+    onboardingService.saveDraft(profile);
+    if (currentStep <= 4) setCurrentStep(currentStep + 1); // 5 = completion overlay
   };
 
   const handleBack = () => {

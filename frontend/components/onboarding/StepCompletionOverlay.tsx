@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { UserProfile } from "@/types";
 import { ArrowRight, CheckCircle2, Edit3, Loader2 } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
+import { courseProgress, recommendCourses } from "@/lib/learn/progress";
 
 interface StepCompletionOverlayProps {
   profile: UserProfile;
@@ -9,9 +10,11 @@ interface StepCompletionOverlayProps {
   onEdit: () => void;
 }
 
-/** Last onboarding step: a summary of the choices, then save. (No fake "calibrating" delay: saving is the only work.) */
+/** Last onboarding step: a summary of the choices and what to prepare first, then save. */
 export default function StepCompletionOverlay({ profile, onComplete, onEdit }: StepCompletionOverlayProps) {
   const [saving, setSaving] = useState(false);
+  // same ordering "Your path" uses, so the plan here is the one the profile page keeps showing
+  const [prep] = useState(() => recommendCourses(profile, courseProgress()).slice(0, 4));
   const summary = [
     ["Track", profile.careerTracks[0] || "Software Engineer"],
     ["Placement season", profile.identity?.driveCycle || "Not set"],
@@ -39,6 +42,29 @@ export default function StepCompletionOverlay({ profile, onComplete, onEdit }: S
           <Edit3 className="size-3.5" /> Change something
         </button>
       </dl>
+
+      <div className="w-full text-left">
+        <p className="eyebrow mb-2">Prepare these first</p>
+        <ol className="rounded-2xl border-[1.5px] border-hair bg-paper-2 px-5">
+          {prep.map((c, i) => (
+            <li key={c.slug} className="flex items-baseline gap-3 border-b-[1.5px] border-hair py-2.5 last:border-0">
+              <span className="font-mono text-[12px] text-mute">{i + 1}.</span>
+              <span className="flex-1">
+                <span className="block text-[15px] font-medium">{c.title}</span>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-mute">{c.reason}</span>
+              </span>
+            </li>
+          ))}
+          {profile.targets?.companies?.length ? (
+            <li className="flex items-baseline gap-3 py-2.5">
+              <span className="font-mono text-[12px] text-mute">+</span>
+              <span className="flex-1 text-[15px] font-medium">Company prep: {profile.targets.companies.join(", ")}</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-mute">on Companies</span>
+            </li>
+          ) : null}
+        </ol>
+        <p className="mt-2 font-mono text-[12px] text-mute">Tracked under Profile → Your path as you finish lessons.</p>
+      </div>
 
       <button
         onClick={async () => {

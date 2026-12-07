@@ -156,7 +156,9 @@ export const learnService = {
         category: course.category,
         total_topics: totalLessons,
         completed_topics: completedCount,
-        progress_percentage: Math.max(bSubject?.progress_percentage || 0, progressPercentage),
+        // from completed lessons, like completed_topics and every other progress bar: the backend's own figure
+        // also weighs partly-read lessons, so "2 of 78" would sit next to "10%"
+        progress_percentage: progressPercentage,
         estimated_hours: stats ? Math.round(stats.totalEstimatedMinutes / 60) : 0
       };
     });

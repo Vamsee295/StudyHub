@@ -9,6 +9,7 @@ import { Mail, GraduationCap, Briefcase, MapPin, Sparkles, Edit3, Check, Target,
 import { ProfileNavTabs } from "@/components/profile/ProfileNavTabs";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useProfile } from "@/components/providers/ProfileProvider";
+import { profileCompletion } from "@/lib/services/onboardingService";
 
 export default function ProfilePreferencesPage() {
   const { user } = useAuth();
@@ -48,7 +49,7 @@ export default function ProfilePreferencesPage() {
   }
   const displayRole = profile.identity?.targetRole || profile.careerTracks?.[0] || "Software Development Engineer";
   const displayAvatar = profile.identity?.avatarUrl;
-  const completion = profile.completionPercentage || (profile.profileCompleted ? 100 : 0);
+  const completion = profileCompletion(profile);
 
   return (
     <div className="w-full min-w-0">
@@ -362,13 +363,13 @@ export default function ProfilePreferencesPage() {
                 </div>
                 <div className="p-4 rounded-xl bg-paper-2 border-[1.5px] border-hair/70">
                   <span className="text-[11px] font-mono text-mute uppercase tracking-wider">Engagement Type</span>
-                  <p className="text-sm font-semibold text-ink mt-1">{profile.identity?.preferredJobType || "Full-Time Campus & Off-Campus"}</p>
+                  <p className="text-sm font-semibold text-ink mt-1">{profile.identity?.preferredJobType || "—"}</p>
                 </div>
                 <div className="sm:col-span-2 p-4 rounded-xl bg-paper-2 border-[1.5px] border-hair/70">
                   <span className="text-[11px] font-mono text-mute uppercase tracking-wider">Locations Mapped</span>
                   <p className="text-sm font-semibold text-ink mt-1 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-mute" />
-                    {profile.identity?.locationPreference || "Bangalore / Hyderabad / Pune / Remote"}
+                    {profile.identity?.locationPreference || "—"}
                   </p>
                 </div>
               </div>

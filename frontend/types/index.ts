@@ -279,14 +279,3 @@ export interface UserProfile {
   updatedAt?: string;
 }
 
-export interface RoadmapGenerationResult {
-  stages: {
-    id: string;
-    title: string;
-    description: string;
-    status: 'queued' | 'active' | 'completed';
-  }[];
-  primaryTrack: string;
-  modulesQueued: number;
-  targetRubric: string;
-}

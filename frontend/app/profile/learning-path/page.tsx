@@ -1,21 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { ProfileNavTabs } from "@/components/profile/ProfileNavTabs";
 import { PageHeader, Section, Progress } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 import { useProfile } from "@/components/providers/ProfileProvider";
-import { courseProgress } from "@/lib/learn/progress";
+import { courseProgress, recommendCourses, withServerCounts } from "@/lib/learn/progress";
+import { learnService } from "@/lib/services/learnService";
 
 export default function MyLearningPathPage() {
   const { draftProfile: profile } = useProfile();
   // client-only render (AppLayout), so local progress is readable on first render
-  const [courses] = useState(courseProgress);
-  const active = courses.filter((c) => c.done > 0 && c.pct < 100).sort((a, b) => b.pct - a.pct);
+  const [courses, setCourses] = useState(courseProgress);
+  // then take the server's counts where they are higher (another device, cleared storage)
+  useEffect(() => {
+    learnService.getSubjects().then((s) => setCourses((c) => withServerCounts(c, s))).catch(() => {});
+  }, []);
+  const active = courses.filter((c) => c.started && c.pct < 100).sort((a, b) => b.pct - a.pct);
   const finished = courses.filter((c) => c.total > 0 && c.pct === 100);
-  const upNext = courses.filter((c) => c.done === 0).slice(0, 4);
+  const upNext = recommendCourses(profile, courses.filter((c) => !c.started)).slice(0, 4);
   const track = profile.identity?.targetRole || profile.careerTracks?.[0] || "Software Engineer";
 
   return (
@@ -49,13 +54,13 @@ export default function MyLearningPathPage() {
         ) : (
           <div className="rounded-2xl border-[1.5px] border-dashed border-hair p-8 text-center">
             <p className="note mb-1">nothing started yet</p>
-            <p className="text-[15px] text-body">Open any course and finish a lesson; it shows up here.</p>
+            <p className="text-[15px] text-body">Open a course from Up next and start a lesson; it shows up here.</p>
           </div>
         )}
       </Section>
 
       <div className="grid gap-10 lg:grid-cols-2">
-        <Section title="Up next" kicker="Not started">
+        <Section title="Up next" kicker="Picked for your goals">
           <ul className="border-t-[1.5px] border-hair">
             {upNext.map((c) => (
               <li key={c.slug} className="border-b-[1.5px] border-hair">
@@ -63,7 +68,7 @@ export default function MyLearningPathPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium group-hover:text-accent-ink">{c.title}</span>
                     <span className="font-mono text-[11px] uppercase tracking-wider text-mute">
-                      {c.category} · {c.total} lessons
+                      {c.reason} · {c.total} lessons
                     </span>
                   </span>
                   <ArrowRight className="size-4 text-mute transition-transform group-hover:translate-x-0.5" aria-hidden />

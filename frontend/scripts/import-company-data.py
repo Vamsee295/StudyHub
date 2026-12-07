@@ -327,7 +327,9 @@ def write_asked_by(index: list[dict]):
     dump = "import { problems } from './lib/problems/problemRegistry'; console.log(JSON.stringify(Object.values(problems).map((p) => [p.id, p.title])))"
     out = subprocess.run(f'npx tsx -e "{dump}"', cwd=ROOT, shell=True, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
-    ours = {norm(t): pid for pid, t in json.loads(out)}
+    # exercism warm-ups (ex-*) get no company tags (see problemRegistry.ts), so they must not take a shared
+    # title from the real problem: "Binary Search" is 704, "Triangle" is c-triangle
+    ours = {norm(t): pid for pid, t in json.loads(out) if not pid.startswith("ex-")}
     asked: dict[str, list] = {}
     for ci, c in enumerate(index):
         for q in json.loads((ROOT / "public" / "data" / "companies" / f"{c['id']}.json").read_text(encoding="utf-8"))["questions"]:
@@ -402,4 +404,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--asked-by-only" in sys.argv:  # re-join problems to the saved company files, no network
+        write_asked_by(json.loads((ROOT / "lib" / "data" / "companyIndex.json").read_text(encoding="utf-8"))["companies"])
+    else:
+        main()

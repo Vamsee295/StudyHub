@@ -25,10 +25,10 @@ function readStats() {
     .filter((c) => c.last)
     .sort((a, b) => b.last.at - a.last.at);
   return {
-    courses: [...courses].sort((a, b) => (b.done > 0 ? 1 : 0) - (a.done > 0 ? 1 : 0) || b.pct - a.pct),
+    courses: [...courses].sort((a, b) => b.pct - a.pct || b.done - a.done || Number(b.started) - Number(a.started)),
     lessonsDone: courses.reduce((n, c) => n + c.done, 0),
     lessonsTotal: courses.reduce((n, c) => n + c.total, 0),
-    started: courses.filter((c) => c.done > 0).length,
+    started: courses.filter((c) => c.started).length, // same rule as Your path's "In progress"
     streak: (() => { const m = activityByDay(); return streakOf((k) => activityCount(m[k]) > 0); })(),
     solved: Object.values(problemStorage.getAllStatuses()).filter((s) => s === "solved").length,
     due,

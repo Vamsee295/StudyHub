@@ -9,6 +9,7 @@ import { getCourseBySlug } from "@/lib/data/courses/index";
 import { readingOrderFor } from "@/lib/data/readingOrder";
 import { CROSS_LINKS } from "@/lib/learn/conceptGraph";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { isLessonDone } from "@/lib/learn/progress";
 import { PageHeader, Progress } from "@/components/ui/Page";
 
 export default function ReadingOrderPage() {
@@ -21,7 +22,7 @@ export default function ReadingOrderPage() {
     const store = getStoredProgress();
     return Object.fromEntries(
       course.modules.map((m) => {
-        const n = m.lessons.filter((l) => store[l.id]?.status === "completed" || store[l.slug]?.status === "completed").length;
+        const n = m.lessons.filter((l) => isLessonDone(store, l)).length; // same check as every other progress view
         return [m.slug, m.lessons.length ? n / m.lessons.length : 0];
       })
     );

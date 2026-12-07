@@ -306,7 +306,7 @@ export const PAGE_GUIDES: { match: RegExp; guide: (m: RegExpMatchArray) => PageG
     match: /^\/profile\/progress$/,
     guide: () => ({
       title: "How progress is counted",
-      plain: "Only from what you've actually done: lessons completed, problems solved, questions answered and tests taken. A course counts as done at 80%, so you don't need everything perfect to move on.",
+      plain: "Only from what you've actually done: lessons completed, problems solved, questions answered and tests taken. A course counts as started once you finish or partly read a lesson, and as done when every lesson is complete. A lesson only counts when you mark it complete.",
       steps: ["Look for the course with the lowest bar: that's your next focus", "Clear anything due for review first", "Retake a mock test after reviewing to see the change"],
       related: [
         { label: "Learning path", href: "/profile/learning-path" },

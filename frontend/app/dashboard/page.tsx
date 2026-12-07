@@ -16,8 +16,8 @@ import {
   TerminalSquare,
 } from "lucide-react";
 import { DailyCard } from "@/components/learn/DailyCard";
-import { courseProgress } from "@/lib/learn/progress";
-import { getStoredProgress } from "@/lib/services/learnService";
+import { courseProgress, lastReadLesson, lessonsCompletedSince, withServerCounts } from "@/lib/learn/progress";
+import { learnService } from "@/lib/services/learnService";
 import { problemStorage } from "@/lib/problems/problemStorage";
 import { PageHeader, Section, Progress } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
@@ -72,12 +72,20 @@ export default function DashboardPage() {
   const firstName = fullName.split(" ")[0];
   const track = data?.current_track || profile?.identity?.targetRole || profile?.careerTracks?.[0] || "Software Development Engineer";
   // Real progress: lessons completed across every course (this device's store, synced to the account).
-  const [courses] = useState(courseProgress); // AppLayout renders pages only on the client
+  const [courses, setCourses] = useState(courseProgress); // AppLayout renders pages only on the client
+  // same as Your path: lift to the server's counts where they are higher
+  useEffect(() => {
+    learnService.getSubjects().then((s) => setCourses((c) => withServerCounts(c, s))).catch(() => {});
+  }, []);
   const lessonsDone = courses.reduce((n, c) => n + c.done, 0);
   const lessonsTotal = courses.reduce((n, c) => n + c.total, 0);
   const overallPct = lessonsTotal ? Math.round((100 * lessonsDone) / lessonsTotal) : 0;
 
-  const cont = data?.continue_learning || { module: "Start your first module", topic: `Begin your ${track} path`, progress: 0, has_started: false };
+  // where you left off: worked out locally (same as Learn's Continue card), the server's answer when there's none
+  const [last] = useState(lastReadLesson);
+  const cont = last
+    ? { module: last.moduleTitle, topic: last.title, progress: last.progress, has_started: true, subject_slug: last.courseSlug, topic_slug: last.lessonSlug }
+    : data?.continue_learning || { module: "Start your first module", topic: `Begin your ${track} path`, progress: 0, has_started: false };
   const contHref = cont.has_started && cont.subject_slug && cont.topic_slug ? `/learn/${cont.subject_slug}/${cont.topic_slug}` : "/learn";
   // courses you've started first (most done first), topped up with the rest
   const subjects = [...courses].sort((a, b) => b.pct - a.pct || b.done - a.done).slice(0, 6);
@@ -98,9 +106,7 @@ export default function DashboardPage() {
   startOfDay.setHours(0, 0, 0, 0);
   const dayStartMs = startOfDay.getTime();
   const todayProblems = Object.values(problemStorage.getSolvedAt()).filter((t) => t >= dayStartMs).length;
-  const todayLessons = Object.values(getStoredProgress()).filter(
-    (p) => p.status === "completed" && p.updatedAt && Date.parse(p.updatedAt) >= dayStartMs
-  ).length;
+  const todayLessons = lessonsCompletedSince(dayStartMs);
   const driveDaysLeft = (() => {
     if (!studyPrefs.driveDate) return null;
     const targetMs = Date.parse(`${studyPrefs.driveDate}T00:00:00`);

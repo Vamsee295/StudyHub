@@ -10,6 +10,8 @@ import { useProfile } from "@/components/providers/ProfileProvider";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { COMPANIES, SEGMENTS, companyByName } from "@/lib/data/companyData";
 import { markChanged } from "@/lib/sync/userSync";
+import { companySolved } from "@/lib/data/companyPrep";
+import { problemStorage } from "@/lib/problems/problemStorage";
 
 const LEGACY_KEY = "pathward_tracked_companies_list"; // older builds kept the list here as objects with a name
 
@@ -26,6 +28,7 @@ export default function TargetCompaniesPage() {
   const [filter, setFilter] = useState("");
   const [adding, setAdding] = useState(false);
   const [pick, setPick] = useState("");
+  const [statuses] = useState(() => problemStorage.getAllStatuses());
 
   const save = (next: string[]) => {
     setNames(next);
@@ -109,6 +112,19 @@ export default function TargetCompaniesPage() {
                       <dd className="font-mono text-[15px] font-semibold">{entry.counts.d90}</dd>
                     </div>
                   </dl>
+                  {(() => {
+                    const { done, total } = companySolved(entry.name, statuses);
+                    return total > 0 ? (
+                      <div>
+                        <p className="text-[13px] text-body">
+                          <b className="font-mono text-[15px] text-ink">{done}</b> of {total} of their questions solved here
+                        </p>
+                        <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-paper-2" aria-hidden>
+                          <span className="block h-full rounded-full bg-accent" style={{ width: `${(100 * done) / total}%` }} />
+                        </span>
+                      </div>
+                    ) : null;
+                  })()}
                   <div className="flex flex-wrap gap-1.5">
                     {entry.topTopics.slice(0, 4).map((t) => (
                       <span key={t} className="rounded-md border-[1.5px] border-hair bg-paper-2 px-2 py-0.5 text-[12px] text-body">

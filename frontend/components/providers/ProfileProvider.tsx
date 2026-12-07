@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import { UserProfile } from '@/types';
 import { useAuth } from './AuthProvider';
 import { profileApi } from '@/lib/api/profile';
-import { BLANK_USER_PROFILE } from '@/lib/services/onboardingService';
+import { BLANK_USER_PROFILE, profileCompletion } from '@/lib/services/onboardingService';
 import { errorMessage } from "@/lib/utils";
 
 type ProfileState = {
@@ -114,6 +114,7 @@ export const ProfileProvider = ({ children }: { children: React.ReactNode }) => 
         },
         targets: {
           ...BLANK_USER_PROFILE.targets,
+          objectives: cachedProfile?.targets?.objectives?.length ? cachedProfile.targets.objectives : BLANK_USER_PROFILE.targets.objectives,
           companies: (targetsRes.companies && targetsRes.companies.length > 0) ? targetsRes.companies : (cachedProfile?.targets?.companies || [])
         },
         completionPercentage: dbRes.completion_percentage || cachedProfile?.completionPercentage || (isCompleted ? 100 : 0),
@@ -224,8 +225,8 @@ export const ProfileProvider = ({ children }: { children: React.ReactNode }) => 
         locationPreference: targetProfile.identity?.locationPreference,
         career_tracks: targetProfile.careerTracks,
         careerTracks: targetProfile.careerTracks,
-        completion_percentage: targetProfile.completionPercentage || 100,
-        completionPercentage: targetProfile.completionPercentage || 100
+        completion_percentage: profileCompletion(targetProfile),
+        completionPercentage: profileCompletion(targetProfile)
       });
 
 

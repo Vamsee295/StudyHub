@@ -2,6 +2,7 @@
 // lesson completion, mock test scores and the spaced-repetition review queue.
 import { ALL_COURSES } from "@/lib/data/courses/index";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { isLessonDone } from "@/lib/learn/progress";
 import { dueItems, getAttempts, getReviewItems } from "@/lib/learn/study";
 import { loadInterviews } from "@/lib/tools/interviewSessions";
 import { loadSessions } from "@/lib/tools/aptitudeSessions";
@@ -58,7 +59,7 @@ export function subjectReadiness(now = Date.now()): SubjectReadiness[] {
   const store = getStoredProgress();
   return ALL_COURSES.map((c) => {
     const all = c.modules.flatMap((m) => m.lessons);
-    const completed = all.filter((l) => store[l.id]?.status === "completed" || store[l.slug]?.status === "completed").length;
+    const completed = all.filter((l) => isLessonDone(store, l)).length;
     const coverage = all.length ? completed / all.length : 0;
 
     const attempts = getAttempts(c.slug);

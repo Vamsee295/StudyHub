@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Circle, ListChecks } from "lucide-react";
 import { prerequisitesFor } from "@/lib/learn/lessonPrereqs";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { lessonState } from "@/lib/learn/progress";
 
 /** "Before this lesson" panel: prerequisite lessons with completion state from saved progress. */
 export function LessonPrereqs({ course, lesson }: { course: string; lesson: string }) {
@@ -13,7 +14,7 @@ export function LessonPrereqs({ course, lesson }: { course: string; lesson: stri
   const done = useMemo(() => {
     const store = getStoredProgress();
     return new Set(items
-      .filter((p) => store[p.lessonId]?.status === "completed" || store[p.lesson]?.status === "completed")
+      .filter((p) => lessonState(store, p.course, p.lesson).done)
       .map((p) => `${p.course}/${p.lesson}`));
   }, [items]);
 

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, CheckCircle2, Circle, Clock, Search } from 'lucide-react';
 import { dsaCatalog, DSA_STAGES, DsaProblem } from '@/lib/data/dsaCatalog';
 import { roadmapApi, DsaProblemProgress } from '@/lib/api/roadmaps';
+import { problemStorage } from '@/lib/problems/problemStorage';
 import { DsaProblemDetailModal } from './DsaProblemDetailModal';
 
 /** `embedded`: shown inside the roadmap page, which already titles the section. */
@@ -21,7 +22,19 @@ export const DsaRoadmapView = ({ embedded = false }: { embedded?: boolean }) => 
   useEffect(() => {
     roadmapApi
       .getDsaProgress()
-      .then((data) => setProgress(data.progress || {}))
+      .then((data) => {
+        // This is a checklist you tick for LeetCode problems. The few it shares with Practice (same id) also count
+        // when you solve them there, so the two never disagree; ticks here never mark Practice problems solved.
+        const merged = { ...(data.progress || {}) };
+        const practice = problemStorage.getAllStatuses();
+        for (const p of dsaCatalog) {
+          const st = practice[String(p.id)];
+          const mine = merged[p.id]?.status;
+          if (st === "solved" ? mine !== "solved" : st === "attempted" && (!mine || mine === "not_started"))
+            merged[p.id] = { ...(merged[p.id] ?? { notes: null, attempts: 0, solved_at: null, attempted_at: null }), status: st };
+        }
+        setProgress(merged);
+      })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, []);

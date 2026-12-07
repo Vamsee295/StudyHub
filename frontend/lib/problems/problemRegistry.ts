@@ -75,10 +75,18 @@ export interface ProblemDefinition {
   starterCode?: Record<string, string>;
   functionSignature: FunctionSignature;
   visibleTests: TestCase[];
-  hiddenTests: TestCase[];
+  /** Never filled in the browser: hidden tests live only on the server (backend problem_registry.py), which adds
+   *  them on Submit. Shipping them here would hand out the answers. */
+  hiddenTests?: TestCase[];
   /** Beginner warm-up ladder position (problems imported by scripts/import-exercism.py). */
   ladder?: number;
   hiddenCount?: number;
+  /** One beginner-friendly explanation per visible example, in order (core problems: scripts/core_problems/notes.py). */
+  exampleNotes?: string[];
+  /** Cases worth thinking about before submitting. */
+  edgeCases?: string[];
+  /** "tests": the constraints were read off the graded tests, not written by hand, and the page says so. */
+  constraintsFrom?: "tests";
   source?: { name: string; license: string; url: string };
 }
 
@@ -194,18 +202,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: [0, 1]
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums: [1, 5, 8, 3], target: 8 },
-        expectedOutput: [1, 3]
-      },
-      {
-        id: "hidden-2",
-        input: { nums: [3, 2, 3], target: 6 },
-        expectedOutput: [0, 2]
-      }
-    ]
+    hiddenCount: 2
   },
 
   "2": {
@@ -254,13 +251,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: [8, 9, 9, 9, 0, 0, 0, 1]
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { l1: [2, 4, 9], l2: [5, 6, 4] },
-        expectedOutput: [7, 0, 4, 1]
-      }
-    ]
+    hiddenCount: 1
   },
 
   "3": {
@@ -303,18 +294,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: 3
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { s: "" },
-        expectedOutput: 0
-      },
-      {
-        id: "hidden-2",
-        input: { s: "au" },
-        expectedOutput: 2
-      }
-    ]
+    hiddenCount: 2
   },
 
   "4": {
@@ -360,18 +340,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: 2.5
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums1: [0, 0], nums2: [0, 0] },
-        expectedOutput: 0.0
-      },
-      {
-        id: "hidden-2",
-        input: { nums1: [], nums2: [1] },
-        expectedOutput: 1.0
-      }
-    ]
+    hiddenCount: 2
   },
 
   "15": {
@@ -415,13 +384,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: [[0, 0, 0]]
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums: [-2, 0, 1, 1, 2] },
-        expectedOutput: [[-2, 0, 2], [-2, 1, 1]]
-      }
-    ]
+    hiddenCount: 1
   },
 
   "20": {
@@ -465,18 +428,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: false
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { s: "([])" },
-        expectedOutput: true
-      },
-      {
-        id: "hidden-2",
-        input: { s: "([)]" },
-        expectedOutput: false
-      }
-    ]
+    hiddenCount: 2
   },
 
   "21": {
@@ -525,13 +477,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: [0]
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { list1: [2], list2: [1] },
-        expectedOutput: [1, 2]
-      }
-    ]
+    hiddenCount: 1
   },
 
   "26": {
@@ -571,18 +517,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: 5
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums: [1] },
-        expectedOutput: 1
-      },
-      {
-        id: "hidden-2",
-        input: { nums: [1, 2, 3] },
-        expectedOutput: 3
-      }
-    ]
+    hiddenCount: 2
   },
 
   "33": {
@@ -633,18 +568,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: -1
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums: [1, 3], target: 3 },
-        expectedOutput: 1
-      },
-      {
-        id: "hidden-2",
-        input: { nums: [5, 1, 3], target: 5 },
-        expectedOutput: 0
-      }
-    ]
+    hiddenCount: 2
   },
 
   "53": {
@@ -687,13 +611,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: 23
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums: [-1, -2, -3] },
-        expectedOutput: -1
-      }
-    ]
+    hiddenCount: 1
   },
 
   "121": {
@@ -733,18 +651,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: 0
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { prices: [2, 4, 1] },
-        expectedOutput: 2
-      },
-      {
-        id: "hidden-2",
-        input: { prices: [1, 2] },
-        expectedOutput: 1
-      }
-    ]
+    hiddenCount: 2
   },
 
   "704": {
@@ -788,18 +695,7 @@ export const problems: Record<string, ProblemDefinition> = {
         expectedOutput: -1
       }
     ],
-    hiddenTests: [
-      {
-        id: "hidden-1",
-        input: { nums: [5], target: 5 },
-        expectedOutput: 0
-      },
-      {
-        id: "hidden-2",
-        input: { nums: [2, 5], target: 5 },
-        expectedOutput: 1
-      }
-    ]
+    hiddenCount: 2
   }
 };
 

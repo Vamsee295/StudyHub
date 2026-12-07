@@ -9,7 +9,7 @@ export interface GraphNode {
   courseTitle: string;
   module: string;
   title: string;
-  lessons: { slug: string; id: string; title: string }[];
+  lessons: { slug: string; id: string; title: string; legacyId?: string; legacySlug?: string }[]; // legacy keys: progress saved before the rewrite
 }
 export interface GraphEdge { from: string; to: string; kind: "sequence" | "prerequisite" | "cross"; reason: string }
 
@@ -62,7 +62,7 @@ export function buildConceptGraph(): { nodes: GraphNode[]; edges: GraphEdge[] } 
     c.modules.forEach((m, i) => {
       nodes.push({
         id: `${c.slug}:${m.slug}`, course: c.slug, courseTitle: c.title, module: m.slug, title: m.title,
-        lessons: m.lessons.map((l) => ({ slug: l.slug, id: l.id, title: l.title })),
+        lessons: m.lessons.map((l) => ({ slug: l.slug, id: l.id, title: l.title, legacyId: l.legacyId, legacySlug: l.legacySlug })),
       });
       if (i > 0) add({ from: `${c.slug}:${c.modules[i - 1].slug}`, to: `${c.slug}:${m.slug}`, kind: "sequence", reason: `Next module in ${c.title}` });
       // Explicit prerequisite sections link to modules of the same course by slug.

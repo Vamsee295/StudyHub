@@ -11,6 +11,7 @@ import { ASKED_IN_CAVEAT, COMPANY_PROFILES } from "@/lib/data/askedIn";
 import { ALL_COURSES } from "@/lib/data/courses/index";
 import { COMPANIES, COMPANY_DATA_AS_OF, companyById, companyByName } from "@/lib/data/companyData";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { isLessonDone } from "@/lib/learn/progress";
 import { useProfile } from "@/components/providers/ProfileProvider";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -37,8 +38,8 @@ export default function CompanyPrepPage() {
       const course = ALL_COURSES.find((c) => c.slug === a.course);
       if (!course) return [];
       const modules = course.modules.filter((m) => a.modules === "*" || a.modules.includes(m.slug)).map((m) => {
-        const done = m.lessons.filter((l) => store[l.id]?.status === "completed" || store[l.slug]?.status === "completed").length;
-        const nextLesson = m.lessons.find((l) => !(store[l.id]?.status === "completed" || store[l.slug]?.status === "completed"));
+        const done = m.lessons.filter((l) => isLessonDone(store, l)).length;
+        const nextLesson = m.lessons.find((l) => !isLessonDone(store, l));
         return { slug: m.slug, title: m.title, total: m.lessons.length, done, next: nextLesson?.slug ?? m.lessons[0]?.slug };
       });
       return [{ course: course.slug, title: course.title, whole: a.modules === "*", modules }];

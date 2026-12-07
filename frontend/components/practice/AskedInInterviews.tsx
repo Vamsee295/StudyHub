@@ -10,6 +10,7 @@ import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { askedAt, problems } from "@/lib/problems/problemRegistry";
 import { problemStorage } from "@/lib/problems/problemStorage";
 import { COMPANIES, companyById, companyByName } from "@/lib/data/companyData";
+import { companySolved } from "@/lib/data/companyPrep";
 
 const TOP = 12;
 const POPULAR = ["google", "amazon", "microsoft", "tcs-prime"];
@@ -30,11 +31,9 @@ export function AskedInInterviews() {
     .slice(0, TOP);
 
   const mine = (draftProfile.targets?.companies ?? []).map(companyByName).filter((c) => !!c);
-  const targets = [...new Map((mine.length ? mine : POPULAR.map(companyById)).filter((c) => !!c).map((c) => [c!.id, c!])).values()].slice(0, 4);
-  const targetRows = targets.map((c) => {
-    const ids = all.filter((p) => p.companies?.includes(c.name)).map((p) => p.id);
-    return { c, total: ids.length, done: ids.filter(solved).length };
-  });
+  // every target you track (the grid wraps); the popular fallback stays at one row of four
+  const targets = [...new Map((mine.length ? mine : POPULAR.map(companyById).slice(0, 4)).filter((c) => !!c).map((c) => [c!.id, c!])).values()];
+  const targetRows = targets.map((c) => ({ c, ...companySolved(c.name, statuses) }));
 
   return (
     <>

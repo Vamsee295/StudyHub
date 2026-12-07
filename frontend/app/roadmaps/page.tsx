@@ -7,8 +7,10 @@ import { clsx } from "clsx";
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Clock, Flag, ListChecks } from "lucide-react";
 import { roadmapModules, type RoadmapModule, type RoadmapPhase } from "@/lib/data/roadmapModules";
 import { getCourseBySlug } from "@/lib/data/courses";
-import type { Course, CourseLesson, CourseModule } from "@/lib/data/courses/types";
+import type { Course, CourseModule } from "@/lib/data/courses/types";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { isLessonDone, resumeIn, TRACK_COURSES } from "@/lib/learn/progress";
+import { useProfile } from "@/components/providers/ProfileProvider";
 import { questionBank } from "@/lib/learn/study";
 import { PageHeader, Progress } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
@@ -26,7 +28,7 @@ const PHASES: { name: RoadmapPhase; blurb: string }[] = [
   { name: "Get hired", blurb: "Projects, resume, tests and interviews." },
 ];
 
-const lessonDone = (store: Store, l: CourseLesson) => store[l.id]?.status === "completed" || store[l.slug]?.status === "completed";
+const lessonDone = isLessonDone; // same lookup as Learn, dashboard and Your path (includes legacy lesson ids)
 const hours = (minutes: number) => (minutes < 90 ? `${Math.round(minutes)} min` : `${Math.round(minutes / 60)} h`);
 const isExternal = (href: string) => href.startsWith("http");
 
@@ -38,7 +40,8 @@ function measure(m: RoadmapModule, store: Store) {
   const done = lessons.filter((x) => lessonDone(store, x.lesson)).length;
   const pct = lessons.length ? Math.round((100 * done) / lessons.length) : 0;
   const status: Status = !lessons.length ? "upcoming" : pct === 100 ? "completed" : done > 0 ? "in-progress" : "upcoming";
-  const next = lessons.find((x) => !lessonDone(store, x.lesson));
+  const resume = resumeIn(store, lessons.map((x) => x.lesson)); // same rule as Your path and the subject page
+  const next = lessons.find((x) => x.lesson === resume);
   return {
     ...m,
     courseList: courses,
@@ -48,6 +51,8 @@ function measure(m: RoadmapModule, store: Store) {
     status,
     tracked: lessons.length > 0,
     minutes: lessons.reduce((n, x) => n + (x.lesson.estimatedMinutes || 0), 0),
+    // reading time of the lessons not finished yet: the time plan takes off exactly what you've done
+    minutesLeft: lessons.filter((x) => !lessonDone(store, x.lesson)).reduce((n, x) => n + (x.lesson.estimatedMinutes || 0), 0),
     quizCount: m.courses.reduce((n, slug) => n + questionBank(slug).length, 0),
     next: next ? { title: next.lesson.title, href: `/learn/${next.course.slug}/${next.lesson.slug}` } : null,
   };
@@ -528,13 +533,23 @@ function RoadmapContent() {
     phase: s.phase,
     done: s.status === "completed",
     current: s.slug === currentSlug,
-    hoursLeft: s.tracked ? (s.minutes * (1 - s.pct / 100)) / 60 : (SELF_PACED_HOURS[s.slug] ?? 0),
+    hoursLeft: s.tracked ? s.minutesLeft / 60 : (SELF_PACED_HOURS[s.slug] ?? 0),
     estimated: !s.tracked,
   }));
 
+  // one roadmap for every track: for other tracks, name the stages that track leans on most
+  const { draftProfile } = useProfile();
+  const track = draftProfile.careerTracks?.[0] ?? "Software Engineer";
+  const trackCourses = TRACK_COURSES[track] ?? [];
+  const keyStages = track === "Software Engineer" ? [] : stages.filter((s) => s.courses.some((c) => trackCourses.includes(c)));
+
   return (
     <div className="w-full min-w-0">
-      <PageHeader eyebrow="Software engineer track · 12 stages" title="Your placement" hl="roadmap">
+      <PageHeader
+        eyebrow={`${track === "Software Engineer" ? "Software engineer track" : "Software engineer roadmap"} · ${stages.length} stages`}
+        title="Your placement"
+        hl="roadmap"
+      >
         <dl className="flex gap-8">
           <div>
             <dt className="font-mono text-[11px] uppercase tracking-wider text-mute">Stages done</dt>
@@ -552,6 +567,22 @@ function RoadmapContent() {
           </div>
         </dl>
       </PageHeader>
+
+      {keyStages.length > 0 && (
+        <p className="mb-8 max-w-3xl rounded-2xl border-[1.5px] border-hair bg-card-2 px-5 py-4 text-[15px] leading-relaxed text-body">
+          <span className="font-semibold text-ink">On the {track} track?</span> This roadmap covers what every placement round asks.
+          Give extra time to{" "}
+          {keyStages.map((s, i) => (
+            <span key={s.slug}>
+              {i > 0 && (i === keyStages.length - 1 ? " and " : ", ")}
+              <button type="button" onClick={() => pick(s.slug)} className="font-semibold text-accent-ink underline-offset-2 hover:underline">
+                {stageName(s)}
+              </button>
+            </span>
+          ))}
+          : your track leans on {keyStages.length === 1 ? "it" : "them"} most.
+        </p>
+      )}
 
       <RoadmapOverview items={mapStages} />
 

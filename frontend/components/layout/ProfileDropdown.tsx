@@ -16,6 +16,7 @@ import {
 import { Progress } from "@/components/ui/Page";
 import { UserProfile } from "@/types";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { profileCompletion } from "@/lib/services/onboardingService";
 
 interface ProfileDropdownProps {
   isOpen: boolean;
@@ -81,7 +82,7 @@ export function ProfileDropdown({
 
   const email = profile.identity?.email || user?.email || "";
   const avatarUrl = profile.identity?.avatarUrl;
-  const completion = profile.completionPercentage || (profile.profileCompleted ? 100 : 0);
+  const completion = profileCompletion(profile);
   const companies = profile.targets?.companies ?? [];
   const rows = [
     { path: "/profile/preferences", label: "About you", hint: primaryRole, icon: User },

@@ -1,4 +1,4 @@
-import { UserProfile, RoadmapGenerationResult } from '@/types';
+import { UserProfile } from '@/types';
 import { profileApi } from '@/lib/api/profile';
 
 const DRAFT_KEY = 'pathward-onboarding-draft';
@@ -38,6 +38,18 @@ export const BLANK_USER_PROFILE: UserProfile = {
 
 export const DEFAULT_USER_PROFILE = BLANK_USER_PROFILE;
 
+/** Share of the profile's fields that are filled in (avatar and branch are optional). Measured, never stored as a
+ *  fixed 100, so "Profile complete" can't claim a field is filled when it shows "—". */
+export function profileCompletion(p: Partial<UserProfile>): number {
+  const id = p.identity;
+  const fields = [
+    id?.fullName, id?.email, id?.college, id?.degree, id?.currentSemester, id?.graduationYear, id?.driveCycle,
+    id?.targetRole, id?.preferredJobType, id?.locationPreference,
+    p.careerTracks?.length, p.targets?.objectives?.length, p.targets?.companies?.length,
+  ];
+  return Math.round((100 * fields.filter((f) => (typeof f === "string" ? f.trim() : f)).length) / fields.length);
+}
+
 export const onboardingService = {
   // LocalStorage methods for draft
   saveDraft(data: Partial<UserProfile>) {
@@ -68,13 +80,13 @@ export const onboardingService = {
   },
 
   // Save the final completed profile
-  async completeOnboarding(profile: UserProfile, userId?: string): Promise<RoadmapGenerationResult> {
+  async completeOnboarding(profile: UserProfile, userId?: string): Promise<void> {
     const finalProfile: UserProfile = {
       ...profile,
       profileCompleted: true,
       onboardingCompletedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      completionPercentage: 100
+      completionPercentage: profileCompletion(profile)
     };
 
     if (typeof window !== 'undefined') {
@@ -117,75 +129,5 @@ export const onboardingService = {
     } catch (e) {
       console.error("Failed to sync profile to backend", e);
     }
-
-    return this.generateInitialRoadmap(finalProfile);
   },
-
-
-
-
-  // Deterministic Roadmap Generation
-  generateInitialRoadmap(profile: UserProfile): RoadmapGenerationResult {
-    const primaryTrack = profile.careerTracks && profile.careerTracks.length > 0 ? profile.careerTracks[0] : "Software Engineer";
-    
-    // Core stages always included
-    const stages: RoadmapGenerationResult['stages'] = [
-      {
-        id: "programming-foundations",
-        title: "Programming & OOP Foundations",
-        description: "Core syntax, classes, memory lifecycle.",
-        status: profile.skillBaseline?.programming === "Advanced" ? "completed" : "active" as const
-      },
-      {
-        id: "dsa-patterns",
-        title: "DSA & Algorithmic Patterns",
-        description: "Trees, Graphs, DP, Sliding Window.",
-        status: profile.skillBaseline?.dsa === "Advanced" ? "completed" : "queued" as const
-      },
-      {
-        id: "sql-databases",
-        title: "SQL & Relational Databases",
-        description: "Complex joins, subqueries, normalization.",
-        status: profile.skillBaseline?.sql === "Advanced" ? "completed" : "queued" as const
-      },
-      {
-        id: "core-cs",
-        title: "Core Computer Science",
-        description: "Operating Systems, DBMS internals, Computer Networks.",
-        status: profile.skillBaseline?.coreCS === "Advanced" ? "completed" : "queued" as const
-      },
-      {
-        id: "aptitude",
-        title: "Quantitative & Logical Aptitude",
-        description: "Speed math, analytical reasoning.",
-        status: profile.skillBaseline?.aptitude === "Advanced" ? "completed" : "queued" as const
-      }
-    ];
-
-    // Add company preparation stage if any companies selected
-    if (profile.targets?.companies && profile.targets.companies.length > 0) {
-      stages.push({
-        id: "company-prep",
-        title: "Target Company Preparation",
-        description: `Preparation strategies for ${profile.targets.companies.join(', ')}`,
-        status: "queued" as const
-      });
-    }
-
-    const queuedModules = stages.filter(s => s.status !== "completed").length;
-    
-    // Simple heuristic for target rubric
-    const targetRubric = profile.targets?.objectives?.includes("Campus Placements") 
-      ? `Campus ${profile.identity?.graduationYear || '2026'}` 
-      : "Off-Campus Readiness";
-
-    const companyCount = profile.targets?.companies?.length || 0;
-
-    return {
-      stages,
-      primaryTrack,
-      modulesQueued: queuedModules,
-      targetRubric: `${targetRubric} (${companyCount} company patterns synced)`
-    };
-  }
 };

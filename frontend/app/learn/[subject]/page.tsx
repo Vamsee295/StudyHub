@@ -58,7 +58,7 @@ export default function SubjectPage() {
   const allTopics = subject.modules.flatMap((m) => m.topics.map((t) => ({ ...t, moduleTitle: m.title })));
   // the unfinished lesson read most recently, else the first one not done
   const lastRead = allTopics
-    .filter((t) => t.status === "in_progress")
+    .filter((t) => t.status === "in_progress" && t.progress > 0) // opened but unread (0%) doesn't count, as everywhere else
     .sort((a, b) => (b.last_read ?? "").localeCompare(a.last_read ?? ""))[0];
   const next = lastRead ?? allTopics.find((t) => t.status !== "completed");
   const tools = [

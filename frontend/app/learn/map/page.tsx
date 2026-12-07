@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import { buildConceptGraph, GraphNode } from "@/lib/learn/conceptGraph";
 import { forceLayout } from "@/lib/learn/forceLayout";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { isLessonDone } from "@/lib/learn/progress";
 import { PageHeader } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 
@@ -32,7 +33,7 @@ export default function ConceptMapPage() {
   const [listMode, setListMode] = useState(false);
   const [progress] = useState<Record<string, number>>(() => {
     const store = getStoredProgress();
-    const done = (n: GraphNode) => n.lessons.filter((l) => store[l.id]?.status === "completed" || store[l.slug]?.status === "completed").length;
+    const done = (n: GraphNode) => n.lessons.filter((l) => isLessonDone(store, l)).length;
     return Object.fromEntries(nodes.map((n) => [n.id, n.lessons.length ? done(n) / n.lessons.length : 0]));
   });
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);

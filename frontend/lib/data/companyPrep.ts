@@ -128,13 +128,23 @@ export function prepFor(tags: string[]): PrepLink[] {
   return out;
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/^sql:\s*/, "").replace(/[^a-z0-9]+/g, " ").trim();
+// drop every non-alphanumeric, as scripts/import-company-data.py does ("1's" = "1s"), so both join titles alike
+const norm = (s: string) => s.toLowerCase().replace(/^sql:\s*/, "").replace(/[^a-z0-9]+/g, "");
 let titleIndex: Map<string, string> | null = null;
 
 /** The problem in our bank with this title, if any ("Number of Islands" → its id). */
 export function problemIdForTitle(title: string): string | undefined {
-  titleIndex ??= new Map(Object.values(problems).map((p) => [norm(p.title), p.id]));
+  // exercism warm-ups (ex-*) are left out: the registry gives them no company tags, and a shared title is a
+  // different problem (exercism's Spiral Matrix builds one; LeetCode's walks one), or a clash ("Binary Search" is 704)
+  titleIndex ??= new Map(Object.values(problems).filter((p) => !p.id.startsWith("ex-")).map((p) => [norm(p.title), p.id]));
   return titleIndex.get(norm(title));
+}
+
+/** Of this company's reported questions in our problem set, how many you've solved. Practice's target cards and
+ *  Profile → Targets both use it; /companies counts the same problems (scripts/check-company-progress.ts). */
+export function companySolved(companyName: string, statuses: Record<string, string>) {
+  const ids = Object.values(problems).filter((p) => p.companies?.includes(companyName)).map((p) => p.id);
+  return { total: ids.length, done: ids.filter((id) => statuses[id] === "solved").length };
 }
 
 /** Where to go for a sample question we don't have as a coding problem, by its domain. */

@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2, X } from "lucide-react";
 import { BOOKMARKS_EVENT, getBookmarks, LessonBookmark, toggleBookmark } from "@/lib/learn/bookmarks";
 import { lessonRef } from "@/lib/learn/lessonPrereqs";
 import { getStoredProgress } from "@/lib/services/learnService";
+import { lessonState } from "@/lib/learn/progress";
 import { PageHeader } from "@/components/ui/Page";
 import { buttonClass } from "@/components/ui/Button";
 
@@ -21,13 +22,13 @@ export default function SavedLessonsPage() {
 
   const store = getStoredProgress();
   // Group by course, keeping the most recently saved course first.
-  const groups = new Map<string, { title: string; rows: { b: LessonBookmark; title: string; done: boolean }[] }>();
+  const groups = new Map<string, { title: string; rows: { b: LessonBookmark; title: string; done: boolean; read: number }[] }>();
   for (const b of items) {
     const ref = lessonRef(`${b.course}/${b.lesson}`);
     if (!ref) continue;
     if (!groups.has(b.course)) groups.set(b.course, { title: ref.courseTitle, rows: [] });
-    const done = store[ref.id]?.status === "completed" || store[b.lesson]?.status === "completed";
-    groups.get(b.course)!.rows.push({ b, title: ref.title, done });
+    const { done, read } = lessonState(store, b.course, b.lesson); // same lookup as the lesson and subject pages
+    groups.get(b.course)!.rows.push({ b, title: ref.title, done, read });
   }
 
   return (
@@ -52,7 +53,7 @@ export default function SavedLessonsPage() {
               {g.title} <span className="font-mono text-[12px] font-normal text-mute">{g.rows.length}</span>
             </h2>
             <ul className="border-t-[1.5px] border-hair">
-              {g.rows.map(({ b, title, done }) => {
+              {g.rows.map(({ b, title, done, read }) => {
                 const key = `${b.course}/${b.lesson}`;
                 return (
                   <li key={key} className="flex items-center gap-3 border-b-[1.5px] border-hair px-1 py-3">
@@ -64,6 +65,7 @@ export default function SavedLessonsPage() {
                     <Link href={`/learn/${key}`} className="min-w-0 flex-1 truncate text-[15px] font-medium hover:text-accent-ink">
                       {title}
                     </Link>
+                    {!done && read > 0 && <span className="shrink-0 font-mono text-[12px] tabular-nums text-mute">{read}% read</span>}
                     <button
                       type="button"
                       onClick={() => toggleBookmark(b.course, b.lesson)}
