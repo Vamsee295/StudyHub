@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Search, CheckCircle2, Circle, CircleDot, ArrowRight, Compass } from "lucide-react";
+import { Search, CheckCircle2, Circle, CircleDot, ArrowRight, Compass, BookOpenCheck } from "lucide-react";
 import { clsx } from "clsx";
 
 import { CATEGORY_ORDER, categoryOf, problemOrder, problems as registryProblems, type ProblemCategory } from "@/lib/problems/problemRegistry";
@@ -63,6 +63,7 @@ export default function ProblemBankPage() {
             topics: p.topics,
             category: categoryOf(p),
             companies: p.companies || [],
+            explained: !!p.exampleNotes?.length, // step-by-step explanations under its examples
           };
         })
     );
@@ -139,6 +140,7 @@ export default function ProblemBankPage() {
   for (const p of allProblems) for (const c of p.companies) companyCounts.set(c, (companyCounts.get(c) ?? 0) + 1);
   const companyChips = [...companyCounts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
   const askedCount = allProblems.filter((p) => p.companies.length > 0).length;
+  const explainedCount = allProblems.filter((p) => p.explained).length;
 
   return (
     <>
@@ -215,6 +217,11 @@ export default function ProblemBankPage() {
           </div>
         )}
       </div>
+
+      <p className="mb-3 flex items-center gap-1.5 text-[13px] text-body">
+        <BookOpenCheck aria-hidden className="size-4 text-note" />
+        {explainedCount === totalCount ? "Every problem" : `${explainedCount} of ${totalCount} problems`} comes with step-by-step explanations of its examples, edge cases and hints.
+      </p>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
@@ -303,6 +310,12 @@ export default function ProblemBankPage() {
                         <Link href={`/practice/problems/${prob.id}`} className="flex items-baseline gap-2.5">
                           <span className="w-8 shrink-0 font-mono text-[12px] text-mute">{String(i + 1).padStart(2, "0")}</span>
                           <span className="text-[15px] font-semibold group-hover:text-accent-ink">{prob.title}</span>
+                          {prob.explained && (
+                            <span title="Step-by-step explanations inside" className="self-center">
+                              <BookOpenCheck aria-hidden className="size-3.5 text-note" />
+                              <span className="sr-only">(explained)</span>
+                            </span>
+                          )}
                         </Link>
                       </td>
                       <td className="py-3 pr-4">
