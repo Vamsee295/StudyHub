@@ -2,6 +2,8 @@
 #   examples: one beginner-friendly explanation per visible example, in order (the build checks the count)
 #   edge:     cases worth thinking about before submitting
 #   desc:     a clearer statement; only where the original was ambiguous, and never changing what is asked
+#   hints:    step-by-step hints revealed one at a time (observation, then pattern, then the key trick); without
+#             them the page nudges towards the topics and then shows the spec's one-line hint
 # Started 2026-12-07 with the daily questions for 7 Dec 2026 - 5 Jan 2027. Concrete claims in "edge" are checked
 # against the reference solutions by scripts/check-core-notes.py.
 
@@ -322,6 +324,251 @@ NOTES = {
         edge=[
             "\"0\" is allowed only as the whole number when n = 1; otherwise no leading zero.",
             "For an odd n, the middle digit must be 0, 1 or 8, since 6 and 9 change when rotated on their own.",
+        ],
+    ),
+    # ---- batch 2: daily questions for 6 Jan - 4 Feb 2027 (core ones; the rest are in lib/problems/extraNotes.ts) ----
+    "path-minimum-effort": dict(
+        examples=[
+            "Go 1 -> 3 -> 5 -> 3 -> 5 (down the left column, then along the bottom row). Every step changes the height by 2, so the biggest step is 2. Any path through the 8 has a jump of at least 5, so 2 is the minimum.",
+            "Go along the top row and down the right column: 1 -> 2 -> 3 -> 4 -> 5. Every step changes the height by exactly 1, so the effort is 1.",
+        ],
+        edge=[
+            "A grid with a single cell needs no steps, so the effort is 0.",
+            "Effort is the largest single step on the path, not the total; a long gentle path can beat a short steep one.",
+        ],
+    ),
+    "reveal-cards-increasing": dict(
+        examples=[
+            "Simulate with the answer as the deck: reveal 2, move 13 to the bottom; reveal 3, move 11 down; reveal 5, move 17 down; reveal 7, move 13 down; reveal 11, move 17 down; reveal 13; reveal 17. They come out as 2, 3, 5, 7, 11, 13, 17: increasing.",
+            "Reveal 1, move 1000 to the bottom (it is the only card left), then reveal 1000. Already increasing.",
+        ],
+        edge=[
+            "A single card is revealed straight away.",
+            "Work backwards from positions: simulate the reveal on positions 0..n-1, and the k-th position revealed gets the k-th smallest card.",
+        ],
+    ),
+    "critical-connections": dict(
+        examples=[
+            "Vertices 0, 1 and 2 form a triangle: removing any one of its edges still leaves another way round. But 3 is only connected through the edge 1-3, so removing it cuts 3 off. The only bridge is [1, 3].",
+            "With just two vertices and one edge, removing that edge disconnects them, so [0, 1] is a bridge.",
+        ],
+        edge=[
+            "An edge that is part of any cycle is never a bridge.",
+            "In a simple path like 0-1-2, every edge is a bridge.",
+            "Write each bridge with the smaller vertex first, and sort the list.",
+        ],
+    ),
+    "rotate-list": dict(
+        examples=[
+            "Rotating right by 2 moves the last two nodes (4 and 5) to the front: [4, 5, 1, 2, 3].",
+            "The list has 3 nodes, so rotating by 3 gives back the same list. That makes k = 4 the same as k = 1: the last node 2 moves to the front, giving [2, 0, 1].",
+        ],
+        edge=[
+            "An empty list stays empty.",
+            "When k is a multiple of the length, the list doesn't change. Use k % length so a huge k doesn't mean a huge loop.",
+        ],
+    ),
+    "max-score-split-string": dict(
+        examples=[
+            "Split as \"0\" | \"11101\": the left part has one 0 and the right part has four 1s, so the score is 1 + 4 = 5. No other split does better.",
+            "Split as \"00\" | \"111\": two 0s on the left plus three 1s on the right gives 5.",
+        ],
+        edge=[
+            "Both parts must be non-empty, so you can't put the whole string on one side. For \"00\" the only split is \"0\" | \"0\", which scores 1.",
+        ],
+    ),
+    "count-and-say": dict(
+        examples=[
+            "The first term is defined as \"1\".",
+            "Read each term aloud: \"1\" is one 1, so the next is \"11\"; that is two 1s, so \"21\"; that is one 2 then one 1, so \"1211\".",
+        ],
+        edge=[
+            "Group runs of the same digit: \"111221\" is three 1s, two 2s and one 1, which gives \"312211\".",
+        ],
+    ),
+    "merge-two-trees": dict(
+        examples=[
+            "Overlay node by node: roots 1 + 2 = 3; left children 3 + 1 = 4; right children 2 + 3 = 5. Below that, 5 only exists in the first tree and 4 and 7 only in the second, so they are copied as they are: [3, 4, 5, 5, 4, null, 7].",
+            "Roots 1 + 1 = 2, and the second tree's left child 2 is copied over: [2, 2].",
+        ],
+        edge=[
+            "If one tree is empty, the answer is simply the other tree.",
+        ],
+    ),
+    "sort-k-sorted": dict(
+        examples=[
+            "Sorted, the values are [2, 3, 5, 6, 8, 9, 10]. Each was at most 3 places from that spot; 2, for example, starts at index 3 and ends at index 0.",
+            "Here no value is more than 2 places from its sorted spot, and sorting gives 1 to 10 in order.",
+        ],
+        edge=[
+            "k = 0 means the array is already sorted.",
+            "Why a heap of size k + 1 works: the smallest remaining value must be within the next k + 1 elements, so it is always in the heap.",
+        ],
+    ),
+    "binary-subarrays-with-sum": dict(
+        examples=[
+            "The subarrays that add up to 2 are [1, 0, 1] at the start, [1, 0, 1, 0], [0, 1, 0, 1] and [1, 0, 1] at the end. That is 4.",
+            "Every subarray of five 0s sums to 0, and an array of length 5 has 5 + 4 + 3 + 2 + 1 = 15 subarrays.",
+        ],
+        edge=[
+            "goal = 0 counts subarrays made only of 0s, so an array with no 0s gives 0.",
+            "Subarrays are contiguous: you can't skip elements.",
+        ],
+    ),
+    "concatenated-binary": dict(
+        examples=[
+            "1 in binary is \"1\", which is 1.",
+            "Join 1, 10 and 11 to get 11011, which is 16 + 8 + 2 + 1 = 27.",
+        ],
+        edge=[
+            "Take the modulo after every step; the joined number gets huge very fast.",
+            "Joining i means shifting the total left by i's number of bits: for n = 4 that is 27 shifted by 3 bits plus 4, which is 220.",
+        ],
+    ),
+    "kth-smallest-element": dict(
+        examples=[
+            "Sorted: 3, 4, 7, 10, 15, 20. The 3rd smallest is 7.",
+            "Sorted: 4, 7, 10, 15, 20. The 4th smallest is 15.",
+        ],
+        edge=[
+            "Duplicates count separately: in [2, 2, 1] the 2nd smallest is 2.",
+            "k = 1 is the minimum.",
+        ],
+    ),
+    "sort-by-bits": dict(
+        examples=[
+            "Count the 1 bits: 0 has none; 1, 2, 4 and 8 have one; 3, 5 and 6 have two; 7 has three. Group by that count and sort each group by value: [0, 1, 2, 4, 8, 3, 5, 6, 7].",
+            "Every value is a power of two, so each has exactly one 1 bit. They all tie, so they are sorted by value from 1 to 1024.",
+        ],
+        edge=[
+            "When two numbers have the same number of 1 bits, the smaller value goes first.",
+        ],
+    ),
+    "different-ways-parentheses": dict(
+        examples=[
+            "There are two ways to group: (2 - 1) - 1 = 0 and 2 - (1 - 1) = 2. Sorted: [0, 2].",
+            "The five groupings give 2 * (3 - (4 * 5)) = -34, (2 * 3) - (4 * 5) = -14, (2 * (3 - 4)) * 5 = -10, 2 * ((3 - 4) * 5) = -10 and ((2 * 3) - 4) * 5 = 10. Both -10s are kept.",
+        ],
+        edge=[
+            "An expression that is just a number has one result: the number itself.",
+            "Different groupings can give the same value; keep every one.",
+        ],
+    ),
+    "xor-l-to-r": dict(
+        examples=[
+            "3 ^ 4 = 011 ^ 100 = 111, which is 7. Then 7 ^ 5 = 111 ^ 101 = 010, which is 2.",
+            "1 ^ 2 = 3, and 3 ^ 3 = 0.",
+        ],
+        edge=[
+            "l = r gives just l.",
+            "XOR from 1 to n repeats every 4 numbers (n, 1, n + 1, 0 for n % 4 = 0, 1, 2, 3), which is how you avoid looping over a huge range. 1 ^ 2 ^ 3 ^ 4 = 4.",
+        ],
+    ),
+    "topological-sort": dict(
+        examples=[
+            "4 and 5 have nothing before them; take the smaller, 4. Next only 5 is free, so take it. That frees 0 and 2: take 0, then 2, which frees 3, which frees 1. Order: [4, 5, 0, 2, 3, 1].",
+            "1, 2 and 3 all point at 0, so they go first in increasing order and 0 comes last: [1, 2, 3, 0].",
+        ],
+        edge=[
+            "With no edges, every vertex is free from the start, so the answer is 0, 1, ..., n - 1.",
+            "Use a min-heap instead of a plain queue, so you always take the smallest free vertex.",
+        ],
+    ),
+    "height-checker": dict(
+        examples=[
+            "Sorted, the heights would be [1, 1, 1, 2, 3, 4]. Compared with [1, 1, 4, 2, 1, 3], positions 2, 4 and 5 hold the wrong height: 3.",
+            "Sorted is [1, 2, 3, 4, 5], and every position in [5, 1, 2, 3, 4] differs from it: 5.",
+        ],
+        edge=[
+            "Heights already in order give 0.",
+        ],
+    ),
+    "partition-list": dict(
+        examples=[
+            "The values below 3 are 1, 2, 2 in their original order, and the rest are 4, 3, 5 in theirs. Join them: [1, 2, 2, 4, 3, 5].",
+            "Only 1 is below 2, so it goes first: [1, 2].",
+        ],
+        edge=[
+            "If no value (or every value) is below x, the list keeps its order.",
+            "Keep the original order inside each part; this is not a sort.",
+        ],
+    ),
+    "grid-game": dict(
+        examples=[
+            "If robot 1 goes down in column 0, robot 2 can take the top 5 + 4 = 9. Down in column 1 leaves the top 4 or the bottom 1, so robot 2 gets 4. Down in column 2 leaves the bottom 1 + 5 = 6. Robot 1 picks column 1, so robot 2 gets 4.",
+            "Down in column 0 leaves robot 2 the top 3 + 1 = 4; column 1 leaves the bottom 8; column 2 leaves the bottom 8 + 5 = 13. The best for robot 1 is column 0, so robot 2 gets 4.",
+        ],
+        edge=[
+            "Robot 1 is not trying to collect the most; it is trying to leave robot 2 the least.",
+            "After robot 1 goes down at column i, robot 2 can only take the top cells after i or the bottom cells before i, never both.",
+        ],
+    ),
+    "merge-strings-alternately": dict(
+        examples=[
+            "Take one letter from each in turn: a, p, b, q, c, r gives \"apbqcr\".",
+            "Alternate a, p, b, q; word1 runs out, so the rest of word2, \"rs\", goes at the end: \"apbqrs\".",
+        ],
+        edge=[
+            "If word2 is empty, the answer is just word1.",
+        ],
+    ),
+    "diameter-tree": dict(
+        examples=[
+            "The longest path is 4 -> 2 -> 1 -> 3 (or 5 -> 2 -> 1 -> 3), which uses 3 edges.",
+            "There are two nodes and one edge between them, so the diameter is 1.",
+        ],
+        edge=[
+            "A single node has diameter 0: the answer counts edges, not nodes.",
+            "The longest path doesn't have to pass through the root, so track the best path at every node.",
+        ],
+    ),
+    "row-with-max-ones": dict(
+        examples=[
+            "The rows have 3, 2, 4 and 0 ones. The most is 4, in row 2.",
+            "Row 0 has no 1s and row 1 has two, so the answer is 1.",
+        ],
+        edge=[
+            "A matrix with no 1s gives -1.",
+            "If rows tie, return the first one.",
+        ],
+    ),
+    "sum-subarray-minimums": dict(
+        examples=[
+            "The 10 subarrays have minimums 3, 1, 2, 4 (single elements), 1, 1, 2 (pairs), 1, 1 (triples) and 1 (the whole array). Their sum is 17.",
+            "Count how many subarrays each value is the minimum of: 3 for 5 of them (every subarray ending at it), 11 for 4, 81 for 2, 94 for 1 and 43 for 3. So 15 + 44 + 162 + 94 + 129 = 444.",
+        ],
+        edge=[
+            "With equal values, count each subarray's minimum only once: use \"less than\" on one side and \"less than or equal\" on the other.",
+            "Take the modulo as you add; the sum can get large.",
+        ],
+    ),
+    "projection-area": dict(
+        examples=[
+            "From the top, all 4 cells have cubes: 4. From the front, the tallest in each column: 3 + 4 = 7. From the side, the tallest in each row: 2 + 4 = 6. Total 4 + 7 + 6 = 17.",
+            "One tower of height 2: 1 from the top, 2 from the front and 2 from the side, so 5.",
+        ],
+        edge=[
+            "A cell with 0 cubes adds nothing to the top view.",
+        ],
+    ),
+    "power-of-three": dict(
+        examples=[
+            "27 = 3 x 3 x 3, so it is a power of three: true.",
+            "No power of three is 0 (dividing 0 by 3 never reaches 1): false.",
+        ],
+        edge=[
+            "1 = 3^0 counts as a power of three.",
+            "Negative numbers are never powers of three.",
+        ],
+    ),
+    "reverse-pairs": dict(
+        examples=[
+            "Check each pair where the first number is more than double the second. Both 3s are more than double the last 1 (3 > 2), and that's all: 2 pairs.",
+            "The last value is 1, and 4, 3 and 5 are all more than 2 x 1 = 2, which makes 3 pairs. No other pair works.",
+        ],
+        edge=[
+            "\"More than double\" is strict: [2, 1] has no pair, because 2 is not more than 2.",
+            "With negatives, double can be smaller: -1 > -2, so [-1, -1] has 1 pair.",
         ],
     ),
 }

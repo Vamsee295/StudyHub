@@ -3,6 +3,7 @@ import { dsaCatalog } from "../data/dsaCatalog";
 import ladder from "./ladder.json";
 import core from "./core.json";
 import askedBy from "./askedBy.json";
+import { EXTRA_NOTES } from "./extraNotes";
 
 /** Topic sections of the problem set, in the order a beginner should learn them. */
 export const CATEGORY_ORDER = [
@@ -83,6 +84,8 @@ export interface ProblemDefinition {
   hiddenCount?: number;
   /** One beginner-friendly explanation per visible example, in order (core problems: scripts/core_problems/notes.py). */
   exampleNotes?: string[];
+  /** Step-by-step hints, revealed one at a time (see lib/problems/learning.ts hintSteps for the fallback). */
+  hints?: string[];
   /** Cases worth thinking about before submitting. */
   edgeCases?: string[];
   /** "tests": the constraints were read off the graded tests, not written by hand, and the page says so. */
@@ -729,6 +732,15 @@ const TOY_WARMUPS = new Set(
     .map((s) => `ex-${s}`)
 );
 for (const [id, p] of Object.entries(ladder as unknown as Record<string, ProblemDefinition>)) if (!TOY_WARMUPS.has(id)) problems[id] = p;
+
+// Teaching notes for the problems no generator writes notes for (core ones come in core.json).
+for (const [id, n] of Object.entries(EXTRA_NOTES)) {
+  const p = problems[id];
+  if (!p) continue;
+  if (n.examples) p.exampleNotes = n.examples;
+  if (n.edge) p.edgeCases = n.edge;
+  if (n.hints) p.hints = n.hints;
+}
 
 export const getProblem = (id: string): ProblemDefinition | null => {
   if (problems[id]) {

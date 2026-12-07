@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Building, Target, Lightbulb, Tag, Compass,
   Play, UploadCloud, ChevronDown, RotateCcw, CheckCircle2, XCircle, ListChecks,
-  Terminal, Loader2, AlertTriangle, Clock, MemoryStick, ChevronLeft, ChevronRight, Shuffle, FileText, History, NotebookPen
+  Terminal, Loader2, AlertTriangle, Clock, MemoryStick, ChevronLeft, ChevronRight, Shuffle, FileText, History, NotebookPen, Pencil
 } from "lucide-react";
 import { clsx } from "clsx";
 import Editor, { type Monaco, type OnMount } from "@monaco-editor/react";
 import { getProblem, generateStarterCode, problemOrder, categoryOf, askedAt } from "@/lib/problems/problemRegistry";
 import { PatternGuideCard } from "@/components/practice/PatternGuideCard";
+import { CustomInputPanel } from "@/components/practice/CustomInputPanel";
+import { hintSteps, relatedProblems } from "@/lib/problems/learning";
 import { SubmissionsPanel } from "@/components/practice/SubmissionsPanel";
 import { ProblemNotes } from "@/components/practice/ProblemNotes";
 import { problemStorage } from "@/lib/problems/problemStorage";
@@ -304,6 +306,7 @@ export function ProblemWorkspace({
     if (!draft) setLanguage(editorPrefs.language);
   }
   const [panel, setPanel] = useState<"topics" | "companies" | "hint" | "pattern" | null>(null);
+  const [hintsShown, setHintsShown] = useState(0); // revealed one at a time; back to none on another problem
   // Left panel tabs, like LeetCode's Description / Submissions; ?submission=<id> opens one directly
   const [openSubmission, setOpenSubmission] = useState<string | null>(() =>
     typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("submission")
@@ -312,7 +315,7 @@ export function ProblemWorkspace({
   const [subsRefresh, setSubsRefresh] = useState(0);
   const [latestSubmission, setLatestSubmission] = useState<string | null>(null);
   const [status, setStatus] = useState(() => problemStorage.getStatus(problemId));
-  const [consoleTab, setConsoleTab] = useState<"testCases" | "testResult" | "stdout">("testCases");
+  const [consoleTab, setConsoleTab] = useState<"testCases" | "testResult" | "custom" | "stdout">("testCases");
   const [selectedCase, setSelectedCase] = useState(0);
 
   const getInitialCode = useCallback(() => {
@@ -359,6 +362,7 @@ export function ProblemWorkspace({
     setHasRun(false);
     setSelectedCase(0);
     setPanel(null);
+    if (loadedKey?.split("|")[0] !== problem.id) setHintsShown(0);
   }
 
   // Apply monaco markers when execResult changes
@@ -389,6 +393,8 @@ export function ProblemWorkspace({
   ) ?? {};
 
   const visibleTests = problem?.visibleTests ?? [];
+  const hints = problem ? hintSteps(problem) : [];
+  const related = problem ? relatedProblems(problem) : [];
 
   const handleRun = useCallback(async () => {
     if (!problem || isRunning) return;
@@ -635,11 +641,9 @@ export function ProblemWorkspace({
                     <Building className="size-3.5" /> Asked at {problem.companies.length}
                   </button>
                 )}
-                {problem.hint && (
-                  <button type="button" onClick={() => setPanel(panel === "hint" ? null : "hint")} aria-expanded={panel === "hint"} className={chipCls(panel === "hint")}>
-                    <Lightbulb className="size-3.5" /> Hint
-                  </button>
-                )}
+                <button type="button" onClick={() => setPanel(panel === "hint" ? null : "hint")} aria-expanded={panel === "hint"} className={chipCls(panel === "hint")}>
+                  <Lightbulb className="size-3.5" /> Hints
+                </button>
                 <button type="button" onClick={() => setPanel(panel === "pattern" ? null : "pattern")} aria-expanded={panel === "pattern"} className={chipCls(panel === "pattern")}>
                   <Compass className="size-3.5" /> Pattern: {categoryOf(problem)}
                 </button>
@@ -674,8 +678,20 @@ export function ProblemWorkspace({
                 </div>
               )}
               {panel === "pattern" && <PatternGuideCard category={categoryOf(problem)} compact />}
-              {panel === "hint" && problem.hint && (
-                <div className="fade-in rounded-xl border-[1.5px] border-warning-line bg-warning-soft p-3.5 text-[14px] leading-relaxed text-ink">{problem.hint}</div>
+              {panel === "hint" && (
+                <div className="fade-in flex flex-col gap-2 rounded-xl border-[1.5px] border-warning-line bg-warning-soft p-3.5 text-[14px] leading-relaxed text-ink">
+                  {hints.slice(0, hintsShown).map((h, i) => (
+                    <p key={i}>
+                      <span className="font-semibold">Hint {i + 1}: </span>
+                      {h}
+                    </p>
+                  ))}
+                  {hintsShown < hints.length && (
+                    <button type="button" onClick={() => setHintsShown((n) => n + 1)} className="self-start font-mono text-[12px] uppercase tracking-wider text-accent-ink hover:underline">
+                      {hintsShown === 0 ? "Show the first hint" : `Show hint ${hintsShown + 1} of ${hints.length}`}
+                    </button>
+                  )}
+                </div>
               )}
             </header>
 
@@ -750,6 +766,30 @@ export function ProblemWorkspace({
                     {problem.edgeCases.map((e, idx) => (
                       <li key={idx}>{e}</li>
                     ))}
+                  </ul>
+                </div>
+              )}
+
+              {related.length > 0 && (
+                <div className="space-y-2 border-t-[1.5px] border-hair pt-4">
+                  <p className="text-[15px] font-semibold text-ink">Practise the same idea:</p>
+                  <ul className="flex flex-col">
+                    {related.map((q) => {
+                      const st = problemStorage.getStatus(q.id);
+                      return (
+                        <li key={q.id}>
+                          <Link href={`/practice/problems/${q.id}`} className="group flex items-center gap-2 py-1.5 text-[14px]">
+                            {st === "solved" ? (
+                              <CheckCircle2 aria-label="Solved" className="size-4 shrink-0 text-note" />
+                            ) : (
+                              <span aria-label={st === "attempted" ? "Attempted" : "Not started"} className={clsx("block size-3.5 shrink-0 rounded-full border-2", st === "attempted" ? "border-warning" : "border-ink/25")} />
+                            )}
+                            <span className="min-w-0 flex-1 truncate group-hover:text-accent-ink">{q.title}</span>
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-mute">{q.difficulty}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
@@ -844,8 +884,8 @@ export function ProblemWorkspace({
               {/* Console Tabs */}
               <div className="h-11 px-3 bg-paper-2 border-b-[1.5px] border-hair flex items-center justify-between shrink-0 overflow-x-auto scrollbar-none">
                 <div className="flex items-center gap-0.5 h-full">
-                  {(["testCases", "testResult", "stdout"] as const).map((tab) => {
-                    const labels = { testCases: "Test cases", testResult: "Result", stdout: "Output" };
+                  {(["testCases", "testResult", "custom", "stdout"] as const).map((tab) => {
+                    const labels = { testCases: "Test cases", testResult: "Result", custom: "Custom input", stdout: "Output" };
                     const icons = {
                       testCases: <ListChecks className="w-3.5 h-3.5" />,
                       testResult: execResult
@@ -853,6 +893,7 @@ export function ProblemWorkspace({
                           ? <CheckCircle2 className="w-3.5 h-3.5 text-note" />
                           : <XCircle className="w-3.5 h-3.5 text-danger" />
                         : <CheckCircle2 className="w-3.5 h-3.5" />,
+                      custom: <Pencil className="w-3.5 h-3.5" />,
                       stdout: <Terminal className="w-3.5 h-3.5" />,
                     };
                     return (
@@ -1023,6 +1064,8 @@ export function ProblemWorkspace({
                     )}
                   </div>
                 )}
+
+                {consoleTab === "custom" && <CustomInputPanel key={problem.id} problem={problem} code={code} language={language} />}
 
                 {/* ── STDOUT TAB ── */}
                 {consoleTab === "stdout" && !execError && (

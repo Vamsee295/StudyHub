@@ -17,6 +17,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from derived_constraints import derived_constraints  # scripts/ is on sys.path when run as a script
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -252,7 +253,8 @@ def build(src):
         pid = f"ex-{slug}"
         out[pid] = {
             "id": pid, "slug": slug, "title": title, "difficulty": diff, "topics": topics,
-            "ladder": n, "description": paras, "constraints": [],
+            "ladder": n, "description": paras,
+            "constraints": derived_constraints([(p["name"], p["type"]) for p in params], tests), "constraintsFrom": "tests",
             "hint": hint,
             "objective": f"Write {rtype} {ident(prop)}({', '.join(p['type'] + ' ' + p['name'] for p in params)}). The tests call only this method.",
             "source": {"name": "exercism/problem-specifications", "license": "MIT",
@@ -266,7 +268,22 @@ def build(src):
     return out, hidden, skipped
 
 
+def constraints_only():
+    """Offline: add constraints read off the saved tests to ladder.json, without a problem-specifications clone."""
+    path = ROOT / "frontend/lib/problems/ladder.json"
+    out = json.loads(path.read_text(encoding="utf-8"))
+    hidden = json.loads((ROOT / "backend/data/ladder_hidden_tests.json").read_text(encoding="utf-8"))
+    for pid, p in out.items():
+        params = [(x["name"], x["type"]) for x in p["functionSignature"]["parameters"]]
+        p["constraints"] = derived_constraints(params, p["visibleTests"] + hidden.get(pid, []))
+        p["constraintsFrom"] = "tests"
+    path.write_text(json.dumps(out, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"constraints for {len(out)} problems")
+
+
 def main():
+    if "--constraints-only" in sys.argv:
+        return constraints_only()
     src = Path(sys.argv[1])
     if "--probe" in sys.argv:
         for d in sorted((src / "exercises").iterdir()):
