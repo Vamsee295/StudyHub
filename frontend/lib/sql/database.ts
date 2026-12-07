@@ -126,13 +126,17 @@ export function getSchema(): SQLTable[] {
     for (const name of tableNames) {
       const infoRes = db.exec(`PRAGMA table_info("${name}")`);
       if (infoRes.length > 0) {
+        const fkRes = db.exec(`PRAGMA foreign_key_list("${name}")`);
+        const foreign = new Set((fkRes[0]?.values ?? []).map(r => r[3] as string));
         const columns: SQLColumn[] = infoRes[0].values.map(row => ({
           name: row[1] as string,
           type: row[2] as string,
           notNull: Boolean(row[3]),
-          isPrimary: Boolean(row[5])
+          isPrimary: Boolean(row[5]),
+          isForeign: foreign.has(row[1] as string)
         }));
-        tables.push({ name, columns });
+        const countRes = db.exec(`SELECT COUNT(*) FROM "${name}"`);
+        tables.push({ name, columns, rowCount: Number(countRes[0]?.values[0]?.[0] ?? 0) });
       }
     }
     

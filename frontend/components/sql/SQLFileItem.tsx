@@ -89,18 +89,18 @@ export default function SQLFileItem({
 
   return (
     <div
-      className={`flex items-center justify-between px-3 py-1.5 cursor-pointer group transition-colors select-none ${
+      className={`group flex cursor-pointer select-none items-center justify-between rounded-[6px] px-2.5 py-1 transition-colors ${
         isActive
-          ? "bg-accent/10 text-accent-ink font-medium"
-          : "text-ink hover:bg-paper-2"
+          ? "bg-accent/10 font-medium text-accent-ink"
+          : "text-body hover:bg-paper-2 hover:text-ink"
       }`}
       onContextMenu={handleContextMenu}
       {...longPressHandlers}
     >
       <div className="flex items-center gap-2 overflow-hidden flex-1 mr-2 min-w-0">
         <FileCode2
-          className={`w-4 h-4 shrink-0 ${
-            isActive ? "text-accent" : "text-body"
+          className={`size-3.5 shrink-0 ${
+            isActive ? "text-accent" : "text-mute"
           }`}
         />
 
@@ -118,7 +118,7 @@ export default function SQLFileItem({
             onTouchStart={(e) => e.stopPropagation()}
           />
         ) : (
-          <span className="text-sm truncate select-none">
+          <span className="truncate select-none text-[13px]">
             {file.name}
           </span>
         )}

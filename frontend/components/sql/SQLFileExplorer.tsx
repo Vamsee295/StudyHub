@@ -133,28 +133,28 @@ export default function SQLFileExplorer({
   }, [workspace.activeFileId, workspace.files, onDuplicateFile]);
 
   return (
-    <div className="flex flex-col flex-1 bg-card border-b border-hair overflow-hidden">
+    <div className="flex max-h-[40%] shrink-0 flex-col overflow-hidden border-b border-hair bg-paper">
       {/* Explorer Header */}
-      <div className="h-10 flex shrink-0 items-center justify-between px-4 border-b border-hair">
-        <span className="text-xs font-semibold text-body uppercase tracking-wider flex items-center gap-2">
-          <Folder className="w-3.5 h-3.5" /> Workspace
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-hair bg-paper-2/50 px-3">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-body">
+          <Folder className="size-3.5 text-mute" /> Workspace
         </span>
 
         {onNewFile && (
           <button
             type="button"
             onClick={onNewFile}
-            className="p-1 rounded text-body hover:text-ink hover:bg-paper-2 transition-colors cursor-pointer"
+            className="cursor-pointer rounded p-1 text-mute transition-colors hover:bg-paper-2 hover:text-ink"
             title="New SQL File"
             aria-label="New SQL File"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="size-3.5" />
           </button>
         )}
       </div>
 
       {/* File List */}
-      <div className="flex-1 overflow-auto py-2">
+      <div className="flex-1 space-y-0.5 overflow-auto p-1.5">
         {Object.values(workspace.files).map(file => {
           const isActive = file.id === workspace.activeFileId;
           const isRenaming = file.id === editingId;

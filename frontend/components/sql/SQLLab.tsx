@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { pressable } from "@/lib/utils";
 import Link from "next/link";
-import { Database, Play, RotateCcw, Plus, FileCode2, Terminal, PanelLeft, X } from "lucide-react";
+import { Database, Play, RotateCcw, Plus, FileCode2, Terminal, PanelLeft, X, Search, Check } from "lucide-react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 
 import { 
@@ -40,6 +40,10 @@ export default function SQLLab() {
   const [schema, setSchema] = useState<SQLTable[]>([]);
   const [execResult, setExecResult] = useState<SQLExecutionResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  // this session's runs, newest first (not saved)
+  const [history, setHistory] = useState<{ sql: string; ms: number; rows: number; error?: string; at: number }[]>([]);
+  const [resultsTab, setResultsTab] = useState<"results" | "history">("results");
+  const [copied, setCopied] = useState(false);
 
   // Workspace State
   const [workspace, setWorkspace] = useState<SQLWorkspace | null>(null);
@@ -89,6 +93,11 @@ export default function SQLLab() {
     try {
       const res = await executeSQL(activeFile.content);
       setExecResult(res);
+      setResultsTab("results");
+      setHistory((h) => [
+        { sql: activeFile.content.trim(), ms: res.executionTime, rows: res.results.reduce((n, r) => n + r.values.length, 0), error: res.error, at: Date.now() },
+        ...h,
+      ].slice(0, 50));
       // Refresh schema in case of DDL
       setSchema(getSchema());
     } finally {
@@ -313,6 +322,29 @@ export default function SQLLab() {
     }
   };
 
+  // first result set as rows of text, for Copy and Export CSV
+  const firstSet = execResult && !execResult.error ? execResult.results[0] : undefined;
+  const rowsOf = () => (firstSet ? [firstSet.columns, ...firstSet.values.map((r) => r.map((c) => (c === null ? "" : String(c))))] : []);
+
+  const copyResults = async () => {
+    if (!firstSet) return;
+    await navigator.clipboard.writeText(rowsOf().map((r) => r.join("\t")).join("\n"));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
+  };
+
+  const exportCsv = () => {
+    if (!firstSet) return;
+    const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const csv = rowsOf().map((r) => r.map(esc).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(workspace?.activeFileId && workspace.files[workspace.activeFileId]?.name.replace(/\.sql$/, "")) || "results"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // ── Render ──
 
   if (!mounted || isInitializing || !workspace) {
@@ -326,47 +358,49 @@ export default function SQLLab() {
   const activeFile = workspace.activeFileId ? workspace.files[workspace.activeFileId] : null;
 
   return (
-    <div className="flex h-full w-full flex-col bg-paper-2">
+    <div className="flex h-full w-full flex-col bg-paper">
       
       {/* TOOLBAR */}
-      <div className="h-14 border-b border-hair bg-card flex items-center justify-between px-4 shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-hair bg-paper px-4">
+        <div className="flex items-center gap-2 text-sm">
           <button
             type="button"
-            className="md:hidden p-1.5 rounded-lg text-body hover:text-ink hover:bg-paper-2 transition-colors cursor-pointer"
+            className="cursor-pointer rounded-[6px] p-1.5 text-body transition-colors hover:bg-paper-2 hover:text-ink md:hidden"
             onClick={() => setIsMobileSidebarOpen(prev => !prev)}
             aria-label="Toggle SQL Explorer"
           >
-            <PanelLeft className="w-4 h-4" />
+            <PanelLeft className="size-4" />
           </button>
-          
-          <Link href="/practice" className="text-body hover:text-ink font-medium text-sm">
+          <Link href="/practice" className="font-medium text-mute hover:text-ink">
             Practice
           </Link>
           <span className="text-ink/25">/</span>
-          <div className="flex items-center gap-2 text-ink font-bold text-sm">
-            <Database className="w-4 h-4 text-note" /> SQL Lab
-          </div>
+          <span className="flex items-center gap-1.5 font-semibold text-ink">
+            <Database className="size-4 text-note" /> SQL Lab
+          </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={handleResetDatabase} 
-            className="text-body hover:text-ink bg-paper-2 hover:bg-hair h-8 px-3 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleResetDatabase}
+            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] border border-hair bg-paper-2/70 px-3 text-xs font-medium text-body transition-colors hover:bg-paper-2 hover:text-ink"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset DB
+            <RotateCcw className="size-3.5" /> Reset DB
           </button>
-          <button 
-            onClick={runQuery} 
-            disabled={isRunning || !activeFile?.content.trim()} 
-            className="bg-accent hover:bg-accent text-paper h-8 px-4 rounded text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          <button
+            type="button"
+            onClick={runQuery}
+            disabled={isRunning || !activeFile?.content.trim()}
+            className="flex h-8 cursor-pointer items-center gap-2 rounded-[6px] bg-accent px-3.5 text-xs font-semibold text-paper shadow-sm transition-colors hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isRunning ? (
-               <span className="w-3.5 h-3.5 border-2 border-card/30 border-t-white rounded-full animate-spin"></span>
+              <span className="size-3.5 animate-spin rounded-full border-2 border-paper/30 border-t-paper"></span>
             ) : (
-              <Play className="w-3.5 h-3.5" />
+              <Play className="size-3.5 fill-current" />
             )}
             Run Query
+            <kbd className="hidden rounded bg-paper/20 px-1.5 py-0.5 font-mono text-[10px] sm:inline">Ctrl ↵</kbd>
           </button>
         </div>
       </div>
@@ -381,7 +415,7 @@ export default function SQLLab() {
             onClick={() => setIsMobileSidebarOpen(false)}
           >
             <div 
-              className="w-72 h-full bg-card border-r border-hair flex flex-col shadow-2xl animate-in slide-in-from-left duration-200"
+              className="flex h-full w-72 flex-col border-r border-hair bg-paper shadow-2xl animate-in slide-in-from-left duration-200"
               onClick={e => e.stopPropagation()}
             >
               <div className="h-12 border-b border-hair px-4 flex items-center justify-between">
@@ -421,7 +455,7 @@ export default function SQLLab() {
 
         {/* LEFT: Explorer & Schema (Desktop) */}
         <div 
-          className="border-r border-hair bg-card shrink-0 hidden md:flex flex-col" 
+          className="hidden shrink-0 flex-col border-r border-hair bg-paper md:flex" 
           style={{ width: schemaWidth }}
         >
           <SQLFileExplorer 
@@ -445,38 +479,57 @@ export default function SQLLab() {
         />
 
         {/* RIGHT: Editor + Results */}
-        <div className="flex-1 flex flex-col min-w-0 bg-[#151311]">
+        <div className="flex min-w-0 flex-1 flex-col bg-[#151311]">
           
-          {/* TABS */}
-          <div className="flex items-center bg-[#151311] overflow-x-auto overflow-y-hidden border-b border-[#2b2723] shrink-0">
-            {workspace.openTabIds.map(id => {
-              const file = workspace.files[id];
-              if (!file) return null;
-              const isActive = id === workspace.activeFileId;
-              return (
-                <div 
-                  key={id}
-                  {...pressable(() => switchTab(id))}
-                  className={`flex items-center h-9 px-4 gap-2 text-xs cursor-pointer border-r border-[#2b2723] select-none ${isActive ? 'bg-[#151311] text-accent border-t-2 border-t-accent' : 'text-mute hover:bg-[#221f1c] border-t-2 border-t-transparent'}`}
-                >
-                  <FileCode2 className="w-3.5 h-3.5" />
-                  <span>{file.name}</span>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); closeFile(id); }}
-                    className="ml-2 opacity-50 hover:opacity-100 hover:text-paper p-0.5 rounded hover:bg-card/10"
+          {/* TABS + editor toolbar */}
+          <div className="flex h-9 shrink-0 items-center justify-between border-b border-white/10 bg-[#1e1c1a]">
+            <div className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden">
+              {workspace.openTabIds.map(id => {
+                const file = workspace.files[id];
+                if (!file) return null;
+                const isActive = id === workspace.activeFileId;
+                return (
+                  <div
+                    key={id}
+                    {...pressable(() => switchTab(id))}
+                    className={`flex h-full shrink-0 cursor-pointer select-none items-center gap-2 border-t-2 px-3 text-xs font-medium transition-colors ${isActive ? "border-t-accent bg-[#151311] text-accent" : "border-t-transparent text-mute hover:bg-white/5 hover:text-paper"}`}
                   >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
-            <button 
-              onClick={createNewFile}
-              className="h-9 px-3 flex items-center justify-center text-mute hover:text-paper hover:bg-[#221f1c] transition-colors"
-              title="New SQL File"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+                    <FileCode2 className="size-3.5" />
+                    <span>{file.name}</span>
+                    <button
+                      type="button"
+                      aria-label={`Close ${file.name}`}
+                      onClick={(e) => { e.stopPropagation(); closeFile(id); }}
+                      className="ml-1 rounded px-0.5 text-mute hover:bg-white/10 hover:text-paper"
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                onClick={createNewFile}
+                className="flex h-full shrink-0 items-center justify-center px-3 text-mute transition-colors hover:bg-white/5 hover:text-paper"
+                title="New SQL File"
+                aria-label="New SQL File"
+              >
+                <Plus className="size-3.5" />
+              </button>
+            </div>
+            <div className="flex shrink-0 items-center gap-1 px-2 text-[11px] text-mute">
+              <button
+                type="button"
+                onClick={() => { editorRef.current?.focus(); editorRef.current?.getAction("actions.find")?.run(); }}
+                disabled={!activeFile}
+                className="flex items-center gap-1 rounded px-2 py-1 transition-colors hover:bg-white/10 hover:text-paper disabled:opacity-40"
+              >
+                <Search className="size-3" /> Find
+              </button>
+              <span className="hidden items-center gap-1 px-2 py-1 sm:flex" title="Files save automatically as you type">
+                <Check className="size-3" /> Saved
+              </span>
+            </div>
           </div>
 
           {/* EDITOR */}
@@ -503,7 +556,8 @@ export default function SQLLab() {
                   cursorStyle: editorPrefs.cursorStyle,
                   padding: { top: 16 },
                   scrollBeyondLastLine: false,
-                  renderWhitespace: "selection"
+                  renderWhitespace: "selection",
+                  automaticLayout: true
                 }}
               />
             ) : (
@@ -521,32 +575,87 @@ export default function SQLLab() {
           </div>
 
           {/* BOTTOM RESULTS DRAG HANDLE */}
-          <div 
-            className="h-1 cursor-row-resize bg-[#2b2723] hover:bg-accent/50 active:bg-accent transition-colors z-20 shrink-0" 
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize results"
+            className="group z-20 flex h-1.5 shrink-0 cursor-row-resize items-center justify-center border-y border-hair bg-paper-2 transition-colors hover:bg-accent/30"
             onMouseDown={handleBottomDragStart}
-          />
+          >
+            <span className="h-0.5 w-8 rounded-full bg-mute/40" />
+          </div>
 
           {/* BOTTOM RESULTS PANEL */}
-          <div 
-            className="bg-card flex flex-col shrink-0"
-            style={{ height: bottomHeight }}
-          >
-            <div className="h-9 border-b border-hair bg-paper-2 flex items-center justify-between px-4 shrink-0">
-              <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-wider text-body">
-                <span className="flex items-center gap-1.5 text-ink border-b-2 border-accent h-9">
-                  <Terminal className="w-3.5 h-3.5" /> Results
-                </span>
+          <div className="flex shrink-0 flex-col bg-paper" style={{ height: bottomHeight }}>
+            <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-hair bg-paper-2/60 px-4">
+              <div className="flex h-full min-w-0 items-center gap-5">
+                <div role="tablist" aria-label="Results panel" className="flex h-full items-center gap-4 text-xs font-semibold">
+                  {(["results", "history"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="tab"
+                      aria-selected={resultsTab === t}
+                      onClick={() => setResultsTab(t)}
+                      className={`flex h-full items-center gap-1.5 border-b-2 uppercase tracking-wide ${resultsTab === t ? "border-accent text-ink" : "border-transparent text-mute hover:text-ink"}`}
+                    >
+                      {t === "results" && <Terminal className="size-3.5 text-mute" />}
+                      {t}
+                      {t === "history" && history.length > 0 && <span className="font-mono text-[10px] font-normal text-mute">{history.length}</span>}
+                    </button>
+                  ))}
+                </div>
+                {execResult && (
+                  <>
+                    <span className="h-3.5 w-px bg-hair" />
+                    <span className="flex items-center gap-1.5 truncate font-mono text-xs text-body">
+                      <span className={`size-2 shrink-0 rounded-full ${execResult.error ? "bg-danger" : "bg-note"}`} />
+                      {execResult.error
+                        ? "Error"
+                        : `${execResult.results.reduce((acc, r) => acc + r.values.length, 0)} rows · ${execResult.executionTime} ms`}
+                    </span>
+                  </>
+                )}
               </div>
-              
-              {execResult && !execResult.error && (
-                <div className="text-[10px] text-mute flex gap-3">
-                  <span>{execResult.results.reduce((acc, r) => acc + r.values.length, 0)} rows</span>
-                  <span>{execResult.executionTime} ms</span>
+              {resultsTab === "results" && (
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={copyResults} disabled={!firstSet} className="rounded-[6px] px-2.5 py-1 text-xs font-medium text-body transition-colors hover:bg-paper-2 hover:text-ink disabled:opacity-40">
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                  <button type="button" onClick={exportCsv} disabled={!firstSet} className="rounded-[6px] px-2.5 py-1 text-xs font-medium text-body transition-colors hover:bg-paper-2 hover:text-ink disabled:opacity-40">
+                    Export CSV
+                  </button>
+                  <button type="button" onClick={() => setExecResult(null)} disabled={!execResult} className="rounded-[6px] px-2.5 py-1 text-xs font-medium text-mute transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-40">
+                    Clear
+                  </button>
                 </div>
               )}
             </div>
-            
-            <SQLResults result={execResult} isRunning={isRunning} />
+
+            {resultsTab === "results" ? (
+              <SQLResults result={execResult} isRunning={isRunning} />
+            ) : (
+              <div className="flex-1 space-y-2 overflow-auto p-4 text-xs">
+                {history.length === 0 ? (
+                  <p className="py-4 text-center text-mute">Queries you run this session appear here.</p>
+                ) : (
+                  history.map((h) => (
+                    <button
+                      key={h.at}
+                      type="button"
+                      onClick={() => handleInsertText(h.sql + "\n")}
+                      title="Insert this query at the cursor"
+                      className="flex w-full items-center justify-between gap-4 rounded-[6px] border border-hair bg-card p-2.5 text-left hover:border-ink/25"
+                    >
+                      <span className={`truncate font-mono ${h.error ? "text-danger" : "text-ink"}`}>{h.sql.replace(/\s+/g, " ")}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-mute">
+                        {h.error ? "error" : `${h.rows} rows · ${h.ms} ms`} · {new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
           </div>
 
         </div>

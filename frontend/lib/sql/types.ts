@@ -4,12 +4,14 @@ export interface SQLColumn {
   name: string;
   type: SQLColumnType;
   isPrimary: boolean;
+  isForeign?: boolean;
   notNull: boolean;
 }
 
 export interface SQLTable {
   name: string;
   columns: SQLColumn[];
+  rowCount?: number;
 }
 
 export interface SQLResult {
