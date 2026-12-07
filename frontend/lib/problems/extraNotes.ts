@@ -65,4 +65,540 @@ export const EXTRA_NOTES: Record<string, ProblemNotes> = {
       "2000 is divisible by 400, so it is a leap year.",
     ],
   },
+  // ---- batch 3: daily questions for 5 Feb - 6 Mar 2027 ----
+  "ex-rotational-cipher": {
+    examples: [
+      "A key of 0 shifts nothing, so \"a\" stays \"a\".",
+      "A key of 1 moves each letter one step along the alphabet: \"a\" becomes \"b\".",
+      "26 steps go all the way round the alphabet and back to the start, so \"a\" is \"a\" again.",
+    ],
+    edge: [
+      "Letters wrap around: shifting z by 1 gives a. Use (position + key) % 26.",
+      "Keep upper case upper and lower case lower, and leave spaces, digits and punctuation as they are.",
+    ],
+  },
+  "ex-scrabble-score": {
+    examples: [
+      "a is worth 1 point, so the score is 1.",
+      "Upper and lower case score the same, so \"A\" is also 1.",
+      "f is worth 4 points: 4.",
+    ],
+    edge: [
+      "Treat upper and lower case the same, for example by lower-casing the word first.",
+      "A word's score is the sum of its letters, so repeated letters count every time.",
+    ],
+  },
+  "ex-allergies": {
+    examples: [
+      "A score of 0 means no allergies at all, so not eggs either: false.",
+      "Eggs are worth 1, and a score of 1 is exactly eggs: true.",
+      "3 = 1 + 2, which is eggs plus peanuts, so the person is allergic to eggs: true.",
+    ],
+    edge: [
+      "Each allergen is one bit of the score (eggs 1, peanuts 2, shellfish 4, ...), so test it with score & value.",
+      "The eight values add up to 255, so a score of 255 means allergic to everything on the list.",
+    ],
+  },
+  // ---- batch 4: daily questions for 7 Mar - 5 Apr 2027 ----
+  "ex-roman-numerals": {
+    examples: [
+      "1 is written with a single I: \"I\".",
+      "2 is 1 + 1, so two I's: \"II\".",
+      "3 is 1 + 1 + 1: \"III\".",
+    ],
+    edge: [
+      "4 and 9 use subtraction: 4 is IV (5 - 1) and 9 is IX (10 - 1), not IIII or VIIII.",
+      "Build from the largest value down, including the subtractive pairs (900 CM, 400 CD, 90 XC, 40 XL, 9 IX, 4 IV): 27 is XXVII and 3999 is MMMCMXCIX.",
+    ],
+  },
+  "1": {
+    examples: [
+      "2 + 7 = 9, and they are at indices 0 and 1: [0, 1].",
+      "2 + 4 = 6, at indices 1 and 2. 3 + 3 would also be 6, but there is only one 3, and you can't use the same element twice.",
+      "The two 3s are different elements at indices 0 and 1, so together they make 6: [0, 1].",
+    ],
+    edge: [
+      "Don't pair an element with itself; check for the complement before adding the current number to the map.",
+      "Return indices, not values.",
+    ],
+  },
+  "2": {
+    examples: [
+      "The lists hold 342 and 465 with digits reversed. 342 + 465 = 807, which reversed is [7, 0, 8].",
+      "0 + 0 = 0: [0].",
+      "9999999 + 9999 = 10009998. Reversed that is [8, 9, 9, 9, 0, 0, 0, 1]: every column carries a 1, and the last carry adds an extra digit.",
+    ],
+    edge: [
+      "The lists can have different lengths; treat a missing digit as 0.",
+      "A carry left over at the end becomes one more node.",
+    ],
+  },
+  // ---- batch 5: daily questions for 6 Apr - 5 May 2027 ----
+  "ex-change": {
+    examples: [
+      "A single 1 coin makes 1: [1].",
+      "25 is itself a coin, so one coin is enough: [25].",
+      "5 + 10 = 15 uses two coins, and no single coin is 15: [5, 10] (listed smallest first).",
+    ],
+    edge: [
+      "Taking the biggest coin first can fail: with coins [1, 4, 15, 20, 50] and target 23, greedy gives 20 + 1 + 1 + 1 (4 coins), but 4 + 4 + 15 needs only 3. Build up the best answer for every amount instead.",
+      "A target of 0 needs no coins: an empty list.",
+    ],
+  },
+  "ex-isogram": {
+    examples: [
+      "An empty phrase has no letters, so none can repeat: true.",
+      "Every letter of \"isogram\" appears once: true.",
+      "e appears three times in \"eleven\": false.",
+    ],
+    edge: [
+      "Case doesn't matter: \"Alphabet\" is false, because A and a count as the same letter.",
+      "Spaces and hyphens may repeat: \"six-year-old\" is an isogram.",
+    ],
+  },
+  "ex-minesweeper": {
+    examples: [
+      "An empty board stays empty: [].",
+      "A board with one empty row stays as it is: [\"\"].",
+      "There are no mines, so every square has 0 mines next to it and stays blank: the board doesn't change.",
+    ],
+    edge: [
+      "Count all 8 neighbours, including diagonals: one mine in the middle of a 3 x 3 board gives \"111\", \"1*1\", \"111\".",
+      "A square surrounded by mines gets 8; squares with no neighbouring mines stay blank, and mines stay \"*\".",
+    ],
+  },
+  // ---- batch 6: daily questions for 6 May - 4 Jun 2027 ----
+  "704": {
+    examples: [
+      "Look at the middle (3); 9 is bigger, so search the right half. The middle of 5, 9, 12 is 9: found at index 4.",
+      "Check the middle (3); 2 is smaller, so search the left part [-1, 0]. Both are smaller than 2, so the range runs out without finding it: -1.",
+    ],
+    edge: [
+      "Each step halves what's left, which is what makes it O(log n).",
+      "Compute the middle as left + (right - left) / 2 so left + right can't overflow.",
+    ],
+  },
+  "ex-difference-of-squares": {
+    examples: [
+      "This method returns only the square of the sum (the first half of the exercise). For 1 that is 1^2 = 1.",
+      "1 + 2 + 3 + 4 + 5 = 15, and 15^2 = 225.",
+      "1 + 2 + ... + 100 = 100 x 101 / 2 = 5050, and 5050^2 = 25502500.",
+    ],
+    edge: [
+      "Use n(n + 1) / 2 for the sum instead of a loop, then square it.",
+      "The description covers the whole exercise (square of the sum minus sum of the squares), but the tests here check only squareOfSum.",
+    ],
+  },
+  // ---- batch 7: daily questions for 5 Jun - 3 Aug 2027 ----
+  "ex-atbash-cipher": {
+    examples: [
+      "Each letter swaps with its mirror in the alphabet: y -> b, e -> v, s -> h, giving \"bvh\".",
+      "n -> m and o -> l: \"ml\".",
+      "Capitals become lower case first: o -> l, m -> n, g -> t, giving \"lnt\".",
+    ],
+    edge: [
+      "Longer output is split into groups of 5 letters: \"mindblowingly\" becomes \"nrmwy oldrm tob\".",
+      "Digits are kept and punctuation and spaces are dropped: \"Testing,1 2 3, testing.\" becomes \"gvhgr mt123 gvhgr mt\".",
+    ],
+  },
+  "ex-largest-series-product": {
+    examples: [
+      "The only pair is 2 and 9: 2 x 9 = 18.",
+      "Of all neighbouring pairs, 8 x 9 = 72 is the biggest.",
+      "The pairs give 35, 42, 48, 0, 0, 8, 4 and 12; the biggest is 6 x 8 = 48.",
+    ],
+    edge: [
+      "Any window containing a 0 has product 0: \"99099\" with span 3 gives 0.",
+      "A span of 0 multiplies nothing, which is 1.",
+    ],
+  },
+  "ex-acronym": {
+    examples: [
+      "First letters of Portable, Network and Graphics: \"PNG\".",
+      "Small words count too, as capitals: Ruby, on, Rails gives \"ROR\".",
+      "The comma is just punctuation, so the words are First, In, First, Out: \"FIFO\".",
+    ],
+    edge: [
+      "A hyphen starts a new word: \"Complementary metal-oxide semiconductor\" gives \"CMOS\".",
+      "An apostrophe doesn't: \"Halley's Comet\" gives \"HC\". Underscores are ignored, so \"_Not_\" gives N.",
+    ],
+  },
+  "121": {
+    examples: [
+      "Buy at 1 (day 2) and sell at 6 (day 5): 6 - 1 = 5. No other pair does better.",
+      "The price only falls, so any trade loses money. Don't trade: 0.",
+    ],
+    edge: [
+      "You must buy before you sell, so you can't pair a later low with an earlier high.",
+      "Keep the lowest price seen so far; each day, check what selling today would earn.",
+    ],
+  },
+  "15": {
+    examples: [
+      "-1 + -1 + 2 = 0 and -1 + 0 + 1 = 0. There are two -1s, but [-1, 0, 1] is listed only once: [[-1, -1, 2], [-1, 0, 1]].",
+      "0 + 1 + 1 = 2, the only possible sum, so there's no triplet: [].",
+      "0 + 0 + 0 = 0 uses three different elements, so it counts: [[0, 0, 0]].",
+    ],
+    edge: [
+      "Sort first, then skip equal neighbours so the same triplet isn't listed twice.",
+      "The two pointers move toward each other: if the sum is too small move the left one, if too big the right one.",
+    ],
+  },
+  "ex-rail-fence-cipher": {
+    examples: [
+      "With 2 rails, letters alternate between the top and bottom rail: all the X's go on top and the O's below. Reading the rails in order gives \"XXXXXXXXXOOOOOOOOO\".",
+      "Write the message in a zig-zag over 3 rails and read each rail left to right: WECRLTE + ERDSOEEFEAOC + AIVDEN = \"WECRLTEERDSOEEFEAOCAIVDEN\".",
+      "With 4 rails the zig-zag puts E, S on rail 1, X, I, E on rail 2, E, C, S on rail 3 and R on rail 4: \"ESXIEECSR\".",
+    ],
+    edge: [
+      "The direction flips at the top and bottom rails, so the pattern repeats every 2 x (rails - 1) letters.",
+    ],
+  },
+  // ---- batch 8: daily questions for 4 Aug - 2 Oct 2027 ----
+  "ex-pythagorean-triplet": {
+    examples: [
+      "3 + 4 + 5 = 12 and 9 + 16 = 25 = 5^2, so [3, 4, 5] is the only triplet: [[3, 4, 5]].",
+      "27 + 36 + 45 = 108, and it is [3, 4, 5] scaled by 9: [[27, 36, 45]].",
+      "200 + 375 + 425 = 1000, and 200^2 + 375^2 = 40000 + 140625 = 180625 = 425^2: [[200, 375, 425]].",
+    ],
+    edge: [
+      "Some sums have no triplet (1001 gives []), and some have several (840 has eight).",
+      "Loop a and b with a < b and work out c = n - a - b, instead of trying every c too.",
+    ],
+  },
+  "ex-run-length-encoding": {
+    examples: [
+      "An empty string encodes to an empty string: \"\".",
+      "Every run has length 1, and a count of 1 isn't written, so \"XYZ\" stays \"XYZ\".",
+      "Two A's, three B's and four C's: \"2A3B4C\".",
+    ],
+    edge: [
+      "Counts can have more than one digit: twelve W's become \"12W\".",
+      "Spaces are characters too: \"  hsqq qww  \" encodes to \"2 hs2q q2w2 \".",
+    ],
+  },
+  "ex-matching-brackets": {
+    examples: [
+      "The [ is closed by ]: true.",
+      "An empty string has no brackets to mismatch: true.",
+      "Both [ are opened but never closed: false.",
+    ],
+    edge: [
+      "Brackets must close in the right order: \"([{])\" is false, while \"{[]}\" is true.",
+      "Other characters are ignored: \"(((185 + 223.85) * 15) - 543)/2\" is true. A closer with nothing open, like \"}{\", is false.",
+    ],
+  },
+  // ---- batch 9: daily questions for 3 Oct - 1 Dec 2027 ----
+  "ex-triangle": {
+    examples: [
+      "3, 4, 4 is a valid triangle with two equal sides (the 4s): true.",
+      "The same sides in another order: still two 4s, true.",
+      "Order doesn't matter: [4, 3, 4] also has two equal sides, true.",
+    ],
+    edge: [
+      "An equilateral triangle also counts, since \"at least two\" sides are equal: [4, 4, 4] is true.",
+      "Check it is a triangle first: [1, 1, 3] has two equal sides, but 1 + 1 is less than 3, so it is false.",
+    ],
+  },
+  "ex-collatz-conjecture": {
+    examples: [
+      "1 is already the goal, so 0 steps.",
+      "16 -> 8 -> 4 -> 2 -> 1 halves every time: 4 steps.",
+      "12 -> 6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1: 9 steps.",
+    ],
+    edge: [
+      "Odd numbers jump up (3n + 1), so the count can be surprisingly long: 1,000,000 takes 152 steps.",
+    ],
+  },
+  "ex-pangram": {
+    examples: [
+      "An empty sentence has no letters at all: false.",
+      "All 26 letters appear once each: true.",
+      "\"the quick brown fox jumps over the lazy dog\" uses every letter at least once: true.",
+    ],
+    edge: [
+      "Case doesn't matter: \"abcdefghijklm ABCDEFGHIJKLM\" only covers a to m, so it is false.",
+      "Only letters count: underscores and digits are ignored, so a sentence with digits in place of letters can miss some.",
+    ],
+  },
+  // ---- batch 10: daily questions for 2 Dec 2027 - 30 Jan 2028 ----
+  "ex-anagram": {
+    examples: [
+      "None of these words uses exactly the letters of \"diaper\": [].",
+      "\"lemons\" and \"melons\" use the same six letters as \"solemn\"; \"cherry\" doesn't: [\"lemons\", \"melons\"].",
+      "\"dog\" is missing an o and \"goody\" has an extra y, so neither matches: [].",
+    ],
+    edge: [
+      "Case doesn't matter: for \"nose\", both \"Eons\" and \"ONES\" are anagrams.",
+      "Letter counts must match exactly: \"patter\" isn't an anagram of \"tapper\".",
+    ],
+  },
+  "ex-series": {
+    examples: [
+      "The only slice of length 1: [\"1\"].",
+      "Each digit on its own, left to right: [\"1\", \"2\"].",
+      "The whole string is the only slice of length 2: [\"35\"].",
+    ],
+    edge: [
+      "Overlapping slices are all listed, even repeats: \"777777\" in threes gives \"777\" four times.",
+      "A string of n digits has n - length + 1 slices.",
+    ],
+  },
+  "ex-square-root": {
+    examples: [
+      "1 x 1 = 1: 1.",
+      "2 x 2 = 4: 2.",
+      "5 x 5 = 25: 5.",
+    ],
+    edge: [
+      "Binary search between 1 and the number: compare mid x mid with the target.",
+      "Bigger inputs work the same way: 65025 gives 255.",
+    ],
+  },
+  "ex-sum-of-multiples": {
+    examples: [
+      "Nothing positive is below 1: 0.",
+      "Below 4, only 3 is a multiple of 3 or 5: 3.",
+      "Below 7, the multiples of 3 are 3 and 6: 3 + 6 = 9.",
+    ],
+    edge: [
+      "A number that is a multiple of several factors counts once: with [4, 6] below 15, 12 is counted once, giving 4 + 6 + 8 + 12 = 30.",
+      "The limit itself isn't included.",
+    ],
+  },
+  "ex-sieve": {
+    examples: [
+      "There are no primes up to 1: [].",
+      "The limit counts, and 2 is prime: [2].",
+      "Cross out multiples of 2 and 3; what's left up to 10 is 2, 3, 5, 7: [2, 3, 5, 7].",
+    ],
+    edge: [
+      "Start crossing out at p x p; smaller multiples were already crossed out by smaller primes.",
+    ],
+  },
+  "21": {
+    examples: [
+      "Take the smaller front node each time: 1, 1, 2, 3, 4, 4.",
+      "Two empty lists merge into an empty list: [].",
+      "One list is empty, so the answer is the other: [0].",
+    ],
+    edge: [
+      "A dummy node at the front saves special-casing the first node.",
+      "When one list runs out, attach the rest of the other in one step.",
+    ],
+  },
+  "ex-hamming": {
+    examples: [
+      "Two empty strands have nothing to compare: 0.",
+      "A and A match: 0.",
+      "G and T differ: 1.",
+    ],
+    edge: [
+      "Compare position by position; a strand shifted by one letter can differ almost everywhere (one test gets 9).",
+    ],
+  },
+  "ex-game-of-life": {
+    examples: [
+      "An empty board stays empty: [].",
+      "The single live cell has no live neighbours, so it dies (underpopulation): all 0s.",
+      "Each of the two live cells has only one live neighbour, fewer than 2, so both die: all 0s.",
+    ],
+    edge: [
+      "Count neighbours on the old board and write the new one separately; updating in place would change the counts.",
+      "A full 3 x 3 board keeps only its corners: each corner has 3 neighbours, every other cell has more than 3.",
+    ],
+  },
+  // ---- batch 11: daily questions for 31 Jan - 30 Mar 2028 ----
+  "ex-grains": {
+    examples: [
+      "The first square holds 1 grain.",
+      "Each square doubles the one before: 2.",
+      "Square 3 doubles again: 4.",
+    ],
+    edge: [
+      "Square n holds 2^(n - 1) grains: square 4 has 8 and square 16 has 32768.",
+    ],
+  },
+  "ex-armstrong-numbers": {
+    examples: [
+      "0 has one digit, and 0^1 = 0: true.",
+      "5 has one digit, and 5^1 = 5: true.",
+      "10 has two digits, and 1^2 + 0^2 = 1, not 10: false.",
+    ],
+    edge: [
+      "The power is the number of digits: 153 = 1^3 + 5^3 + 3^3 is true, and 9474 = 9^4 + 4^4 + 7^4 + 4^4 is true, while 9475 is false.",
+    ],
+  },
+  "ex-pascals-triangle": {
+    examples: [
+      "Zero rows: [].",
+      "The first row is just [1]: [[1]].",
+      "The second row has a 1 at each end: [[1], [1, 1]].",
+    ],
+    edge: [
+      "Each inside value is the sum of the two above it: the 4th row is [1, 3, 3, 1].",
+    ],
+  },
+  "ex-nth-prime": {
+    examples: [
+      "The first prime is 2.",
+      "The second prime is 3.",
+      "The primes go 2, 3, 5, 7, 11, 13, so the 6th is 13.",
+    ],
+    edge: [
+      "Check divisors only up to the square root of each candidate; the 10001st prime is 104743.",
+    ],
+  },
+  "ex-raindrops": {
+    examples: [
+      "1 isn't divisible by 3, 5 or 7, so it stays a number: \"1\".",
+      "3 is divisible by 3: \"Pling\".",
+      "5 is divisible by 5: \"Plang\".",
+    ],
+    edge: [
+      "Sounds join in order: 15 gives \"PlingPlang\" and 21 gives \"PlingPlong\".",
+      "A number with none of these factors stays a number: 8 gives \"8\".",
+    ],
+  },
+  "ex-prime-factors": {
+    examples: [
+      "1 has no prime factors: [].",
+      "2 is prime, so it is its only factor: [2].",
+      "3 is prime: [3].",
+    ],
+    edge: [
+      "Repeated factors are listed every time: 8 gives [2, 2, 2] and 12 gives [2, 2, 3].",
+      "Divide by each factor as long as it goes in, then try the next.",
+    ],
+  },
+  "ex-all-your-base": {
+    examples: [
+      "1 in base 2 is 1 in base 10: [1].",
+      "101 in base 2 is 4 + 0 + 1 = 5: [5].",
+      "5 in base 10 is 101 in base 2: [1, 0, 1].",
+    ],
+    edge: [
+      "No digits, or only zeros, means the number 0: the answer is [0].",
+      "Leading zeros are ignored: [0, 6, 0] in base 7 is 42, giving [4, 2] in base 10.",
+    ],
+  },
+  // ---- batch 12: daily questions for 31 Mar - 29 May 2028 ----
+  "ex-spiral-matrix": {
+    examples: [
+      "A size-0 matrix has no rows: [].",
+      "One cell holds 1: [[1]].",
+      "Fill 1, 2 along the top, 3 down the right, then 4 back along the bottom: [[1, 2], [4, 3]].",
+    ],
+    edge: [
+      "Keep turning right and moving the borders inward: size 3 gives [[1, 2, 3], [8, 9, 4], [7, 6, 5]].",
+    ],
+  },
+  "53": {
+    examples: [
+      "[4, -1, 2, 1] adds up to 6, and no other stretch does better.",
+      "One number: 1.",
+      "The whole array adds up to 23; the -1 is worth keeping because 7 and 8 come after it.",
+    ],
+    edge: [
+      "With only negatives, the best is the single largest number.",
+      "Kadane's idea: at each number, either extend the current stretch or start fresh from here, whichever is bigger.",
+    ],
+  },
+  "4": {
+    examples: [
+      "Merged, the values are 1, 2, 3, so the median is the middle one: 2.",
+      "Merged, the values are 1, 2, 3, 4. With an even count, the median is the average of the middle two: (2 + 3) / 2 = 2.5.",
+    ],
+    edge: [
+      "One array can be empty.",
+      "For O(log(m + n)), binary search how many elements to take from the shorter array.",
+    ],
+  },
+  "ex-luhn": {
+    examples: [
+      "A single digit is never valid: false.",
+      "A lone 0 is also too short: false.",
+      "From the right: 9, then 5 doubled is 10, which becomes 1, then 0. 9 + 1 + 0 = 10, which divides by 10: true.",
+    ],
+    edge: [
+      "Spaces are allowed and ignored: \"055 444 285\" is valid.",
+      "Any other character makes it invalid: \"059a\" and \"055-444-285\" are false.",
+    ],
+  },
+  "ex-isbn-verifier": {
+    examples: [
+      "Weights 10 down to 1 give a total that divides by 11: true.",
+      "Changing the last digit to 9 breaks the check: false.",
+      "X stands for 10 in the last position, and the total divides by 11: true.",
+    ],
+    edge: [
+      "Hyphens are optional: \"3598215088\" is valid.",
+      "X is allowed only as the last character, and there must be exactly 10 digits: \"3-598-2X507-9\" and \"359821507\" are false.",
+    ],
+  },
+  "ex-reverse-string": {
+    examples: [
+      "An empty string stays empty: \"\".",
+      "Read \"robot\" backwards: \"tobor\".",
+      "Capital letters move with their letter: \"nemaR\".",
+    ],
+    edge: [
+      "Punctuation and spaces are reversed too: \"I'm hungry!\" becomes \"!yrgnuh m'I\".",
+    ],
+  },
+  "20": {
+    examples: [
+      "( is closed by ): true.",
+      "Each pair opens and closes in turn: true.",
+      "( is closed by ], the wrong type: false.",
+    ],
+    edge: [
+      "Order matters: \"([)]\" is false.",
+      "Leftover open brackets at the end also mean false.",
+    ],
+  },
+  // ---- batch 13 (final): daily questions for 30 May - 22 Aug 2028 ----
+  "ex-secret-handshake": {
+    examples: [
+      "1 is binary 1, the \"wink\" bit: [\"wink\"].",
+      "2 is binary 10, the \"double blink\" bit: [\"double blink\"].",
+      "4 is binary 100, the \"close your eyes\" bit: [\"close your eyes\"].",
+    ],
+    edge: [
+      "Several bits give several actions in order: 3 is [\"wink\", \"double blink\"].",
+      "The 16 bit reverses the list: 19 is [\"double blink\", \"wink\"], and 16 on its own gives [].",
+    ],
+  },
+  "33": {
+    examples: [
+      "0 sits at index 4, just after the rotation point: 4.",
+      "3 isn't in the array: -1.",
+      "The only value is 1, not 0: -1.",
+    ],
+    edge: [
+      "Each time you split the range, at least one half is sorted; check whether the target falls inside that half.",
+    ],
+  },
+  "ex-binary-search": {
+    examples: [
+      "The only value is 6, at index 0.",
+      "Look at the middle (6) first: found at index 3.",
+      "1 is smaller than the middle, so keep searching left until index 0.",
+    ],
+    edge: [
+      "Compute the middle as low + (high - low) / 2 to avoid overflow.",
+      "The last element is found too: 11 in [1, 3, 4, 6, 8, 9, 11] is at index 6.",
+    ],
+  },
+  "3": {
+    examples: [
+      "\"abc\" has no repeats; any longer window repeats a letter: 3.",
+      "Every letter is b, so the best is a single \"b\": 1.",
+      "\"wke\" is 3 long with no repeats. \"pwke\" isn't a substring (it skips a letter), so 3.",
+    ],
+    edge: [
+      "When a letter repeats, move the window's start just past its previous copy.",
+      "An empty string gives 0.",
+    ],
+  },
 };

@@ -24,22 +24,14 @@ must leave those files byte-identical.
 | Related problems | 625 / 625 | same pattern topic, ranked by shared topics and difficulty (`learning.ts`) |
 | Custom input | 625 / 625 | console tab, public Run endpoint, never graded or counted (`CustomInputPanel.tsx`) |
 | Language drafts | all | per problem and language in one draft (`ProblemWorkspace.tsx`) |
-| Example explanations + edge cases | 60 / 625 | written by hand: every daily question from 7 Dec 2026 to 4 Feb 2027 |
+| Example explanations + edge cases | 625 / 625 | written by hand for every problem (13 batches, in daily-question order) |
 | Clearer descriptions | 8 rewritten; 69 core descriptions still under 80 characters | `desc` in `notes.py` |
 
-## Next batches (content)
+## Keeping it complete
 
-Explanations need writing per problem, so they go in batches of about 30, checked before each commit:
-
-1. **Daily order first** (what students see next): 5 Feb 2027 onward, 30 at a time. List the dates with the
-   snippet in `scripts/` history (dailyProblem over a date range).
-2. **Then by topic** for the remaining core problems, easiest topics first (Basics, Arrays, Strings, ...), so a
-   learner working through a topic finds every problem explained.
-3. **Short descriptions**: fold the 69 into the batches above as their problems come up.
-4. **3-step hints** (observation, pattern, key trick) for Hard problems first, via `hints` in the notes.
-
-Per batch: write the notes, run both checks, rebuild with `build-core-problems.py`, confirm the hidden-test files
-are unchanged, look at one problem in the browser, commit.
+Every problem now has example explanations and edge cases. When a problem is added or its examples change, add its
+notes in the same change (`notes.py` for core, `extraNotes.ts` otherwise) and run both checks. Still open: 69 short
+core descriptions, and 3-step hints for Hard problems (`hints` in the notes).
 
 ## Not started (later phases, in order)
 
