@@ -1,9 +1,9 @@
-import { AppLayout } from "@/components/layout/AppLayout";
+import { HelpFrame } from "./HelpFrame";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Help — StudyHub",
-  description: "Placement preparation support, frequently asked questions, problem reports, and student assistance.",
+  description: "What StudyHub is, how it works, and answers to common questions about accounts, practice, the SQL Lab, the AI assistant and your data.",
 };
 
 export default function HelpLayout({
@@ -11,5 +11,5 @@ export default function HelpLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AppLayout>{children}</AppLayout>;
+  return <HelpFrame>{children}</HelpFrame>;
 }

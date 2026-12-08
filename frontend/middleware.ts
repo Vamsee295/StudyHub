@@ -13,7 +13,6 @@ const protectedRoutes = [
   '/progress',
   '/profile',
   '/settings',
-  '/help',
   '/admin'
 ];
 
