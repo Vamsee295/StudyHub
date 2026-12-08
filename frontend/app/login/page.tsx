@@ -1,6 +1,5 @@
 "use client";
 
-import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { FormEvent, useState, Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -15,6 +14,7 @@ import { GoogleButton, AuthDivider } from "@/components/auth/AuthShared";
 import { StudyHubLogo } from "@/components/ui/StudyHubLogo";
 import { supabase } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/utils";
+import { markBrowserAlive, rememberDevice, safeRedirect, setAuthHint } from "@/lib/auth/session";
 
 function AuthTabs({ active, onChange }: { active: "login" | "signup", onChange: (mode: "login" | "signup") => void }) {
   return (
@@ -69,26 +69,31 @@ function AuthForm() {
   const [errors, setErrors] = useState<{ email?: string; password?: string; name?: string; confirm?: string }>({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  // true until we know there's no session; a signed-in student never sees the form, only the loader, then their page
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [existingUser, setExistingUser] = useState<User | null>(null);
+  const target = safeRedirect(searchParams.get("redirect"));
 
-
-  // Check if user is already authenticated
+  // Already signed in (opened /login directly, or just came back from Google): go straight on.
   useEffect(() => {
-    async function checkAuth() {
+    let cancelled = false;
+    (async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
-          setExistingUser(session.user);
+        if (session?.user && !cancelled) {
+          markBrowserAlive();
+          setAuthHint(session);
+          window.location.replace(target); // full reload so the middleware sees the hint cookie; replace keeps Back out of /login
+          return;
         }
       } catch (error) {
         console.error("Error checking auth:", error);
-      } finally {
-        setIsCheckingAuth(false);
       }
-    }
-    checkAuth();
-  }, []);
+      if (!cancelled) setIsCheckingAuth(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [target]);
 
 
   async function handleSubmit(e: FormEvent) {
@@ -119,9 +124,8 @@ function AuthForm() {
         if (error) throw error;
 
         if (data.session) {
-          if (typeof document !== "undefined") {
-            document.cookie = "auth-session=true; path=/; max-age=2592000; SameSite=Lax";
-          }
+          rememberDevice(remember);
+          setAuthHint(data.session);
 
           // Fetch profile to check onboarding status
           try {
@@ -134,7 +138,7 @@ function AuthForm() {
 
             // Route based on onboarding completion
             if (profileData.profile_completed) {
-              const targetUrl = searchParams.get("redirect") || "/dashboard";
+              const targetUrl = target;
               window.location.replace(targetUrl); // full reload: middleware re-reads the auth cookies; replace() keeps Back out of /login
             } else {
               window.location.replace("/onboarding");
@@ -142,7 +146,7 @@ function AuthForm() {
           } catch (profileError) {
             console.error("Error fetching profile:", profileError);
             // Fallback to dashboard if profile fetch fails
-            const targetUrl = searchParams.get("redirect") || "/dashboard";
+            const targetUrl = target;
             window.location.replace(targetUrl);
           }
           return;
@@ -161,9 +165,8 @@ function AuthForm() {
         if (error) throw error;
 
         if (data.session) {
-          if (typeof document !== "undefined") {
-            document.cookie = "auth-session=true; path=/; max-age=2592000; SameSite=Lax";
-          }
+          rememberDevice(true);
+          setAuthHint(data.session);
           setMessage("Account created! Redirecting to setup...");
           // New users always go to onboarding
           window.location.replace("/onboarding");
@@ -192,74 +195,21 @@ function AuthForm() {
     }
   }
 
-  async function handleLogout() {
-    setLoading(true);
-    try {
-      await supabase.auth.signOut();
-      if (typeof document !== "undefined") {
-        document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
-      }
-      setExistingUser(null);
-      setMessage("Logged out successfully");
-    } catch (error) {
-      console.error("Logout error:", error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // If user is already authenticated, show authenticated state UI
-  if (!isCheckingAuth && existingUser) {
+  // Checking for a saved session (or about to leave for the dashboard): show a loader, never a flash of the form
+  if (isCheckingAuth) {
     return (
       <main className="w-full min-h-screen flex flex-col lg:flex-row flex-1">
         <BrandPanel />
         <AuthRightPanel>
-          <div className="mb-6 flex w-full items-center justify-between border-b-[1.5px] border-hair pb-3 lg:hidden">
-            <StudyHubLogo href="/" size="sm" />
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-wider text-mute hover:text-ink"
-            >
-              <ArrowLeft size={13} />
-              Home
-            </Link>
-          </div>
-
-          <div className="w-full max-w-[440px] flex flex-col items-center gap-6 text-center">
-            <div className="grid size-16 place-items-center rounded-full border-[2.4px] border-line bg-accent">
-              <div className="display text-[28px] text-paper">
-                {existingUser.email?.[0].toUpperCase() || "U"}
-              </div>
-            </div>
-
-            <div>
-              <h2 className="display mb-2 text-[40px]">You&apos;re signed in</h2>
-              <p className="text-[15px] text-body">
-                Signed in as <span className="font-semibold text-ink">{existingUser.email}</span>
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 w-full">
-              <Link
-                href="/dashboard"
-                className="btn-primary auth-btn flex items-center justify-center gap-2"
-              >
-                Continue to Dashboard <ArrowRight size={15} />
-              </Link>
-
-              <button
-                onClick={handleLogout}
-                disabled={loading}
-                className="btn-secondary auth-btn"
-              >
-                {loading ? <Loader2 size={16} className="animate-spin mx-auto" /> : "Switch Account / Logout"}
-              </button>
-            </div>
+          <div className="flex w-full max-w-[440px] flex-col items-center gap-3 text-center" role="status" aria-live="polite">
+            <Loader2 className="size-7 animate-spin text-accent" aria-hidden />
+            <p className="text-[14px] text-mute">Checking your session…</p>
           </div>
         </AuthRightPanel>
       </main>
     );
   }
+
 
   return (
     <main className="w-full min-h-screen flex flex-col lg:flex-row flex-1">

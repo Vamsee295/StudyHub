@@ -22,13 +22,6 @@ async function getAuthToken(): Promise<string | null> {
   const now = Date.now();
   if (cachedToken && now - cachedTokenTime < TOKEN_CACHE_DURATION) return cachedToken;
 
-  const legacyToken = window.localStorage.getItem("pathward_access_token");
-  if (legacyToken) {
-    cachedToken = legacyToken;
-    cachedTokenTime = now;
-    return legacyToken;
-  }
-
   try {
     const { supabase } = await import("@/lib/supabase/client");
     const { data } = await supabase.auth.getSession();

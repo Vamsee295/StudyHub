@@ -17,16 +17,8 @@ export async function getAuthToken(): Promise<string | null> {
     return _cachedToken;
   }
 
-  const legacyToken = localStorage.getItem('pathward_access_token');
-  if (legacyToken) {
-    _cachedToken = legacyToken;
-    _cachedTokenTime = now;
-    return legacyToken;
-  }
-
-  // Use Supabase client to ensure token is refreshed if expired
-
-
+  // Only the live Supabase session counts. (An old "pathward_access_token" left in localStorage by an earlier
+  // auth system used to win here, which could send a stale or different account's token.)
   try {
     const { supabase } = await import('@/lib/supabase/client');
     const { data: { session } } = await supabase.auth.getSession();

@@ -244,7 +244,7 @@ export function DataSettings({
     if (!ok) return;
     try {
       const { supabase } = await import("@/lib/supabase/client");
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
     } catch {}
     document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
     document.cookie = "onboarding-complete=; path=/; max-age=0; SameSite=Lax";

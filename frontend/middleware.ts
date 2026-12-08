@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { AUTH_HINT_COOKIE, safeRedirect } from '@/lib/auth/session';
 
 const protectedRoutes = [
   '/dashboard',
@@ -19,7 +20,7 @@ const protectedRoutes = [
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
-  const hasAuthCookie = request.cookies.has('auth-session');
+  const hasAuthCookie = request.cookies.has(AUTH_HINT_COOKIE);
   const hasSupabaseCookie = request.cookies.getAll().some(
     (c) => (c.name.startsWith('sb-') && c.name.includes('-auth-token')) || c.name === 'supabase-auth-token'
   );
@@ -45,8 +46,13 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // 3. For auth routes (/login, /signup), allow the page to render so client-side AuthProvider can validate the real session.
-  // We do not force-redirect in middleware to prevent ping-pong loops between server cookies and client session state.
+  // 3. Signed-in students skip the landing and login pages and land on their dashboard (or where ?redirect= points).
+  // The hint cookie isn't proof of a session: if it's stale, the app finds no session, clears the cookie and sends the
+  // student to /login, which then renders normally because the cookie is gone. That's one hop, never a loop.
+  if (isAuthenticated && (pathname === '/' || pathname === '/login' || pathname === '/signup')) {
+    const target = safeRedirect(request.nextUrl.searchParams.get('redirect'));
+    return NextResponse.redirect(new URL(target, request.url));
+  }
 
   // NOTE: Onboarding completion state is no longer checked in middleware because it depends on the authoritative database profile.
   // The AppLayout and OnboardingPage components will enforce strict routing based on the database response.

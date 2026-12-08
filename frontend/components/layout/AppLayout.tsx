@@ -1,6 +1,7 @@
 "use client";
 
 import { useStudyPrefs } from "@/lib/prefs";
+import { clearSessionPrefs, setAuthHint } from "@/lib/auth/session";
 import { Avatar } from "@/components/ui/Avatar";
 import { useState, useEffect, useSyncExternalStore, ViewTransition } from "react";
 import Link from "next/link";
@@ -219,15 +220,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     try {
-      const { supabase } = await import("@/lib/supabase/client");
-      await supabase.auth.signOut();
+      // ends this device's session on the server (its refresh token stops working) and clears it locally
+      await authApi.logout();
     } catch (e) {
       console.warn("Supabase signOut error:", e);
     }
-    try {
-      await authApi.logout();
-    } catch {}
-    document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
+    setAuthHint(null);
+    clearSessionPrefs();
     document.cookie = "onboarding-complete=; path=/; max-age=0; SameSite=Lax";
     localStorage.clear();
     sessionStorage.clear();

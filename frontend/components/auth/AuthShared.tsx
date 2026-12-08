@@ -6,6 +6,8 @@ export function GoogleButton({ label = "Continue with Google" }: { label?: strin
   const handleGoogleSignIn = async () => {
     try {
       const { supabase } = await import('@/lib/supabase/client');
+      const { rememberDevice } = await import('@/lib/auth/session');
+      rememberDevice(true); // Google sign-ins are always remembered (there's no checkbox on that path)
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

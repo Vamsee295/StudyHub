@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Send, Bot, User, Loader2, Sparkles } from "lucide-react";
+import { getAuthToken } from "@/lib/api/client";
 
 interface Message {
   role: "user" | "assistant";
@@ -44,8 +45,7 @@ export function AITutorChat({ questionId }: AITutorChatProps) {
       // Add empty assistant message that will be populated via stream
       setMessages(prev => [...prev, { role: "assistant", content: "" }]);
       
-      const token = localStorage.getItem("pathward_access_token") || "";
-      // In a real app we might get the token from supabase session properly
+      const token = (await getAuthToken()) || "";
       
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api'}/practice/questions/${questionId}/tutor`, {
         method: "POST",

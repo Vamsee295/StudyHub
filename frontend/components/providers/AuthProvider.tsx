@@ -1,9 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { Session, User } from '@supabase/supabase-js';
 import { useRouter, usePathname } from 'next/navigation';
+import { clearSessionPrefs, isPastMaxAge, markBrowserAlive, sessionOnlyEnded, setAuthHint } from '@/lib/auth/session';
 
 type AuthState = {
   user: User | null;
@@ -46,54 +46,62 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (onLanding) return;
     let mounted = true;
     let unsubscribe = () => {};
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-    async function getInitialSession(supabase: SupabaseClient) {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (mounted) {
-          setSession(session);
-          setUser(session?.user ?? null);
-          setLoading(false);
-          if (typeof document !== 'undefined') {
-            if (session) {
-              document.cookie = "auth-session=true; path=/; max-age=2592000; SameSite=Lax";
-            } else {
-              document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
-            }
-          }
+    const apply = (next: Session | null) => {
+      if (!mounted) return;
+      setSession(next);
+      setUser(next?.user ?? null);
+      setLoading(false);
+      setAuthHint(next);
+    };
+
+    Promise.all([import('@/lib/supabase/client'), import('@supabase/supabase-js')]).then(([{ supabase }, { isAuthRetryableFetchError }]) => {
+      if (!mounted) return;
+
+      // A stored session that has passed the 30-day limit, or a "don't remember me" session after the browser
+      // was closed, is ended here, before any page treats the student as signed in.
+      const enforce = async (stored: Session | null) => {
+        if (stored && (isPastMaxAge(stored) || sessionOnlyEnded())) {
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+          clearSessionPrefs();
+          return null;
         }
-      } catch (error) {
-        console.error("Error getting session:", error);
+        if (stored) markBrowserAlive();
+        return stored;
+      };
+
+      // getSession restores the session from storage and refreshes an expired access token. If the auth server
+      // can't be reached (laptop just woke up, flaky Wi-Fi), keep waiting instead of treating the student as signed out.
+      const restore = async (attempt = 0): Promise<void> => {
+        const { data, error } = await supabase.auth.getSession();
+        if (error && isAuthRetryableFetchError(error) && attempt < 4) {
+          retryTimer = setTimeout(() => void restore(attempt + 1), 1000 * 2 ** attempt);
+          return;
+        }
+        apply(await enforce(data.session));
+      };
+      restore().catch((error) => {
+        console.error('Error restoring session:', error);
         if (mounted) setLoading(false);
-      }
-    }
+      });
 
-    import('@/lib/supabase/client').then(({ supabase }) => {
-    if (!mounted) return;
-    getInitialSession(supabase);
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        if (mounted) {
-          setSession(session);
-          setUser(session?.user ?? null);
-          setLoading(false);
-
-          if (typeof document !== 'undefined') {
-            if (session) {
-              document.cookie = "auth-session=true; path=/; max-age=2592000; SameSite=Lax";
-            } else {
-              document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
-            }
-          }
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+        if (event === 'INITIAL_SESSION') return; // restore() handles the first read
+        // A tab left open keeps refreshing its token every hour; end it here once it passes 30 days. Supabase calls
+        // can't run inside this callback (they wait on the same lock), so sign out on the next tick.
+        if (next && isPastMaxAge(next)) {
+          setTimeout(() => void supabase.auth.signOut({ scope: 'local' }).catch(() => {}).finally(clearSessionPrefs), 0);
+          return;
         }
-      }
-    );
-    unsubscribe = () => subscription.unsubscribe();
+        apply(next); // SIGNED_IN, TOKEN_REFRESHED, USER_UPDATED, SIGNED_OUT
+      });
+      unsubscribe = () => subscription.unsubscribe();
     });
 
     return () => {
       mounted = false;
+      if (retryTimer) clearTimeout(retryTimer);
       unsubscribe();
     };
   }, [onLanding]);
@@ -107,18 +115,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     // Unauthenticated users trying to access protected routes → redirect to login
     if (!user && (isProtectedRoute || isOnboardingRoute)) {
-      if (typeof document !== 'undefined') {
-        document.cookie = "auth-session=; path=/; max-age=0; SameSite=Lax";
-      }
+      setAuthHint(null);
 
       const loginUrl = `/login${pathname !== '/dashboard' && pathname !== '/onboarding' ? `?redirect=${encodeURIComponent(pathname)}` : ''}`;
       router.replace(loginUrl);
       return;
     }
 
-    // REMOVED: The automatic redirect from /login to /dashboard
-    // Authenticated users CAN access /login page
-    // The login page itself will handle showing appropriate UI for authenticated users
+    // Signed-in students on /login are sent on by the middleware (hint cookie) and by the login page itself.
 
   }, [user, loading, pathname, router]);
 

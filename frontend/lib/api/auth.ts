@@ -20,7 +20,7 @@ export const authApi = {
   
   logout: async () => {
     const { supabase } = await import('@/lib/supabase/client');
-    return supabase.auth.signOut();
+    return supabase.auth.signOut({ scope: 'local' }); // this device only; Settings has "Sign out of all devices"
   },
   
   getUser: async () => {
